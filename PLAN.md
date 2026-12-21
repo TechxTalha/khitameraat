@@ -92,16 +92,14 @@ khitameraat/
    - Added `GET /sitemap.xml` (static public routes + published project slugs) and `GET /robots.txt`, verified alongside Flyway `V3__khitameraat_domain_tables.sql` in `Phase2DomainIntegrationTest`.
 
 ### Phase 3 — Modernized Vite + Three.js Frontend (`client/`)
-1. **Foundation & Design System *(Scaffolded)*:**
-   - Scaffolded `client/` with **Vite 8 + React 19 + TypeScript + Tailwind CSS v4** (`@tailwindcss/vite`), React Router v7 routes (`/`, `/services`, `/projects`, `/team`, `/testimonials`, `/contact`, `/admin`, `*` 404), high-contrast brand theme tokens (`#0b1b17`–`#1f4037` / `#99f2c8`), semantic `<button>` mobile navigation, `prefers-reduced-motion` support, and `/api` + `/uploads` dev proxy.
-2. **3D & Motion Experience:**
-   - Lightweight Three.js hero architectural scene (e.g., interactive 3D wireframe/building elevation + subtle lighting) paired with GSAP ScrollTrigger section choreography.
-   - Respect `prefers-reduced-motion`, lazy-load 3D bundles, and provide low-power mobile fallbacks so conversions never stall.
-3. **Public Pages:**
-   - `/` (Home — replacing unfinished placeholder), `/services`, `/projects` & `/projects/:slug` (category/city filters, lazy-loaded WebP galleries, lightbox), `/team`, `/testimonials`, `/contact` (Turnstile form, both clickable `tel:` links, clean social URLs, Google Maps embed, floating WhatsApp CTA).
-   - Per-route `<title>`/description/OpenGraph metadata, canonical tags, and `LocalBusiness` JSON-LD using **static build-time prerendering** for public routes.
-4. **Admin Portal (`/admin`):**
-   - Authenticated dashboard for uploading/reordering project images, managing projects/team/testimonials, and triaging incoming client leads.
+1. **Foundation & Design System *(Completed)*:**
+   - Scaffolded `client/` with **Vite 8 + React 19 + TypeScript + Tailwind CSS v4** (`@tailwindcss/vite`), React Router v7 routes (`/`, `/services`, `/projects`, `/projects/:slug`, `/team`, `/testimonials`, `/contact`, `/admin`, `*` 404), high-contrast brand theme tokens (`#0b1b17`–`#1f4037` / `#99f2c8`), semantic `<button>` mobile navigation, `prefers-reduced-motion` support, and `/api` + `/uploads` dev proxy.
+2. **3D & Motion Experience *(Completed)*:**
+   - Lazy-loaded **Three.js** procedural architectural model (`HeroArchitectureCanvas`) with `Solid`, `Blueprint`, and `Exploded` interactive views, pointer drag/orbit, `IntersectionObserver` pausing, WebGL/reduced-motion fallback, and **GSAP** + `ScrollTrigger` scroll choreography (`useGsapReveal`).
+3. **Public Pages *(Completed)*:**
+   - Implemented `/` (`HomePage`), `/services` (`ServicesPage`), `/projects` (`ProjectsPage` with category/status/search filters and pagination), `/projects/:slug` (`ProjectDetailPage` with keyboard-accessible WebP Lightbox), `/team` (`TeamPage`), `/testimonials` (`TestimonialsPage` with pauseable featured slider), `/contact` (`ContactPage` wired to `POST /api/v1/leads` + Turnstile + map), `WhatsAppWidget`, `PageMeta`, and `LocalBusiness` JSON-LD.
+4. **Admin Portal (`/admin`) & Build-Time Pre-rendering *(Next)*:**
+   - Authenticated `/admin` CMS dashboard (multi-image WebP upload, Project/Gallery editor, Team/Testimonial CRUD, Leads triage) and static build-time pre-rendering for public routes.
 
 ### Phase 4 — Contabo VPS Deployment & Operations
 1. Containerize `client` (multi-stage build served via Nginx) and `server` (Spring Boot JAR).
