@@ -7,7 +7,7 @@ Rebuild and modernize **khitameraat.com** (KHI Tameraat (PVT) LTD — residentia
 1. **Modernized 3D & Animated Frontend (`client/`):** Vite + React + TypeScript + Three.js / GSAP with architectural 3D visuals, smooth scroll choreography, mobile-safe GPU performance, accessibility compliance, and proper contrast/copy fixes.
 2. **Backend CMS & Media Pipeline (`server/`):** Evolve the Spring Boot backend so authorized admins can upload and manage **Projects & Galleries**, **Team Members**, **Testimonials**, and **Contact/Quote Leads** — with automatic server-side **image resizing and WebP conversion** (eliminating the current site's ~78.6 MB media bloat).
 3. **Lead Capture & Security:** Replace exposed client-side EmailJS with a rate-limited, Turnstile/CAPTCHA-protected Spring Boot API backed by DB persistence and SMTP notifications.
-4. **SEO & Production Readiness:** Valid `/sitemap.xml`, `/robots.txt`, canonical redirects, OpenGraph + `LocalBusiness` JSON-LD metadata, proper `404` handling, security headers, and Docker + Nginx deployment on Contabo VPS.
+4. **SEO & Production Readiness:** Valid `/sitemap.xml`, `/robots.txt`, canonical redirects, OpenGraph + `LocalBusiness` JSON-LD metadata, proper `404` handling, security headers, and native systemd + Nginx deployment on Contabo VPS.
 
 ---
 
@@ -50,7 +50,7 @@ The current repository (`c088ed1 Initial commit`) contains only the initial Spri
 khitameraat/
 ├── client/                  # Vite + React + TypeScript + Three.js/GSAP + Admin UI
 ├── server/                  # Spring Boot REST API, Security, Media/WebP pipeline, Flyway
-├── infra/                   # Dockerfiles, docker-compose, Nginx & Contabo VPS scripts
+├── infra/                   # Nginx site config, systemd service unit & Contabo VPS scripts
 ├── PLAN.md
 └── README.md
 ```
@@ -77,7 +77,7 @@ khitameraat/
    - Added Flyway `V2__harden_schema_and_constraints.sql` (unique `user.email` and `permission.name`, foreign keys with `ON DELETE CASCADE`, `is_deleted` boolean alignment, and core RBAC permission seeds).
    - Added `SecurityAndUserManagementIntegrationTest` running with H2 (`MODE=MySQL`) and `@ActiveProfiles("test")`.
 
-*(Remaining in Phase 0/1 ops: optional package rename from `com.muhaimintech.boilerplate` if desired, and `docker-compose.yml` for containerized local MySQL.)*
+*(Remaining in Phase 0/1 ops: optional package rename from `com.muhaimintech.boilerplate` if desired.)*
 
 ### Phase 2 — KHI Tameraat Domain APIs & Media Pipeline (`server/`) *(Completed)*
 1. **Media Upload & WebP Pipeline:**
@@ -98,14 +98,16 @@ khitameraat/
    - Lazy-loaded **Three.js** procedural architectural model (`HeroArchitectureCanvas`) with `Solid`, `Blueprint`, and `Exploded` interactive views, pointer drag/orbit, `IntersectionObserver` pausing, WebGL/reduced-motion fallback, and **GSAP** + `ScrollTrigger` scroll choreography (`useGsapReveal`).
 3. **Public Pages *(Completed)*:**
    - Implemented `/` (`HomePage`), `/services` (`ServicesPage`), `/projects` (`ProjectsPage` with category/status/search filters and pagination), `/projects/:slug` (`ProjectDetailPage` with keyboard-accessible WebP Lightbox), `/team` (`TeamPage`), `/testimonials` (`TestimonialsPage` with pauseable featured slider), `/contact` (`ContactPage` wired to `POST /api/v1/leads` + Turnstile + map), `WhatsAppWidget`, `PageMeta`, and `LocalBusiness` JSON-LD.
-4. **Admin Portal (`/admin`) & Build-Time Pre-rendering *(Next)*:**
-   - Authenticated `/admin` CMS dashboard (multi-image WebP upload, Project/Gallery editor, Team/Testimonial CRUD, Leads triage) and static build-time pre-rendering for public routes.
+4. **Admin Portal (`/admin`) & Build-Time Pre-rendering *(Completed)*:**
+   - Implemented lazy-loaded `/admin` CMS portal (`AdminPortalPage`) with JWT auth (`AdminLoginView`, password change modal), multi-image drag-and-drop WebP uploader (`MediaUploadZone` + `MediaPickerModal`), `ProjectsManager` (CRUD, publish toggle, gallery reordering, cover selection), `MediaManager`, `TeamManager`, `TestimonialsManager`, and `LeadsManager`.
+   - Implemented zero-headless-browser static build-time pre-rendering (`src/entry-prerender.tsx` + `scripts/prerender.mjs`) producing pre-rendered HTML, route-specific `<title>`/OpenGraph/canonical tags, and `data-prerendered-route` safe hydration across `/`, `/services`, `/projects`, `/team`, `/testimonials`, `/contact`, and `/404`.
 
-### Phase 4 — Contabo VPS Deployment & Operations
-1. Containerize `client` (multi-stage build served via Nginx) and `server` (Spring Boot JAR).
-2. Configure **Nginx** reverse proxy (HTTP/2+, Brotli/Gzip, security headers: `HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`), canonical `www` redirect, `/uploads/` long-lived static caching, and `/api/` proxy to Spring Boot.
-3. Place **Cloudflare** (Free DNS/Proxy) in front of Contabo for global/Pakistan-region edge caching and DDoS mitigation.
-4. Harden VPS (`ufw`, SSH key-only auth, Fail2ban) and schedule automated off-server backups for MySQL and uploaded WebP media.
+### Phase 4 — Contabo VPS Deployment & Operations (Native Linux / Systemd)
+1. Provision **Java 25 LTS** + **MySQL 8** natively on the Contabo Ubuntu/Debian VPS and run the Spring Boot `khitameraat-server` JAR as a hardened `systemd` service reading `/etc/khitameraat/server.env`.
+2. Deploy pre-rendered `client/dist/` static assets directly to `/var/www/khitameraat/` and store WebP media on `/var/lib/khitameraat/uploads/`.
+3. Configure **Nginx** reverse proxy (HTTP/2+, Brotli/Gzip, security headers: `HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`), canonical `www` redirect, `/uploads/` long-lived static caching, `/api/` + `/sitemap.xml` + `/robots.txt` proxy to Spring Boot, and static pre-rendered route fallback (`try_files $uri $uri/ /index.html`).
+4. Place **Cloudflare** (Free DNS/Proxy) in front of Contabo for global/Pakistan-region edge caching and DDoS mitigation.
+5. Harden VPS (`ufw`, SSH key-only auth, Fail2ban) and schedule automated off-server `mysqldump` + `/var/lib/khitameraat/uploads` backups.
 
 ---
 

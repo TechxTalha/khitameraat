@@ -11,7 +11,7 @@ See [PLAN.md](./PLAN.md) for the repository audit, architecture, and implementat
 - **3D & Animated Frontend (`client/` — planned):** Vite, React, TypeScript, Three.js, and GSAP with mobile-safe performance and accessibility compliance.
 - **CMS & Media Pipeline (`server/`):** Admin-authenticated project, gallery, team, and testimonial management with automatic server-side image resizing and WebP conversion.
 - **Lead Intake & Security:** Rate-limited, CAPTCHA-protected quote/contact API with database storage and email notifications (replacing client-side EmailJS).
-- **SEO & Hosting:** Dynamic `sitemap.xml` / `robots.txt`, OpenGraph + `LocalBusiness` structured data, Nginx reverse proxy, and Dockerized deployment on Contabo VPS.
+- **SEO & Hosting:** Dynamic `sitemap.xml` / `robots.txt`, OpenGraph + `LocalBusiness` structured data, Nginx reverse proxy, and native `systemd` deployment on Contabo VPS.
 
 ---
 
@@ -51,7 +51,7 @@ khitameraat/
 cd client
 npm install
 npm run dev                 # Starts Vite on http://localhost:5173 (proxies /api to :8080)
-npm run build               # Typechecks and outputs production dist/
+npm run build               # Typechecks, builds dist/, and pre-renders public routes
 ```
 
 ### Backend (`server/`)
