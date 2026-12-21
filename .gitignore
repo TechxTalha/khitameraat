@@ -1,0 +1,33 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+
+# Node / Vite (upcoming client/)
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Media uploads & logs
+uploads/
+logs/
+*.log
+
+# IDEs & OS
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db

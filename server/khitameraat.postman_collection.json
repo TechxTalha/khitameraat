@@ -1,0 +1,380 @@
+{
+  "info": {
+    "name": "KHI Tameraat API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "default"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "default"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<username>\",\n  \"password\": \"<password>\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Current User (Me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"<current-password>\",\n  \"newPassword\": \"<new-password>\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get User By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users/10000"
+          }
+        },
+        {
+          "name": "Create RBAC User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager1\",\n  \"password\": \"StrongPass123!\",\n  \"email\": \"manager1@khitameraat.com\",\n  \"phone\": \"+923001234567\",\n  \"name\": \"Project Manager\",\n  \"userType\": \"REGULAR\",\n  \"roleIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/rbac"
+          }
+        },
+        {
+          "name": "Update RBAC User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager1\",\n  \"email\": \"manager1@khitameraat.com\",\n  \"phone\": \"+923001234567\",\n  \"name\": \"Project Manager Updated\",\n  \"userType\": \"REGULAR\",\n  \"roleIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/rbac/1"
+          }
+        },
+        {
+          "name": "Create Access User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"editor1\",\n  \"password\": \"StrongPass123!\",\n  \"email\": \"editor1@khitameraat.com\",\n  \"phone\": \"+923001234567\",\n  \"name\": \"Content Editor\",\n  \"userType\": \"REGULAR\",\n  \"accessIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/access"
+          }
+        },
+        {
+          "name": "Update Access User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"editor1\",\n  \"email\": \"editor1@khitameraat.com\",\n  \"phone\": \"+923001234567\",\n  \"name\": \"Content Editor Updated\",\n  \"userType\": \"REGULAR\",\n  \"accessIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/access/1"
+          }
+        },
+        {
+          "name": "Soft Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/users/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List Roles",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/roles?page=0&size=20" }
+        },
+        {
+          "name": "Get Role By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/roles/1" }
+        },
+        {
+          "name": "Create Role",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CONTENT_MANAGER\",\n  \"permissionIds\": [1, 2]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/roles"
+          }
+        },
+        {
+          "name": "Update Role",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CONTENT_MANAGER\",\n  \"permissionIds\": [1, 2, 3]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/roles/1"
+          }
+        },
+        {
+          "name": "Delete Role",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/roles/1" }
+        }
+      ]
+    },
+    {
+      "name": "Permissions",
+      "item": [
+        {
+          "name": "List Permissions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/permissions?page=0&size=20" }
+        },
+        {
+          "name": "Get Permission By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/permissions/1" }
+        },
+        {
+          "name": "Create Permission",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PROJECT_PUBLISH\",\n  \"permissionType\": \"RBAC\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/permissions"
+          }
+        },
+        {
+          "name": "Update Permission",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PROJECT_PUBLISH\",\n  \"permissionType\": \"RBAC\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/permissions/1"
+          }
+        },
+        {
+          "name": "Delete Permission",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/permissions/1" }
+        }
+      ]
+    },
+    {
+      "name": "Access Profiles",
+      "item": [
+        {
+          "name": "List Access Profiles",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/access-profiles?page=0&size=20" }
+        },
+        {
+          "name": "Get Access Profile By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/access-profiles/1" }
+        },
+        {
+          "name": "Create Access Profile",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MANAGE_PROJECTS\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/access-profiles"
+          }
+        },
+        {
+          "name": "Update Access Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MANAGE_PROJECTS\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/access-profiles/1"
+          }
+        },
+        {
+          "name": "Delete Access Profile",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/access-profiles/1" }
+        }
+      ]
+    },
+    {
+      "name": "Public Site API",
+      "item": [
+        {
+          "name": "List Published Projects",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/projects?page=0&size=12" }
+        },
+        {
+          "name": "Get Published Project By Slug",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/projects/1-kanal-house-samundri" }
+        },
+        {
+          "name": "List Published Team",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/team" }
+        },
+        {
+          "name": "List Published Testimonials",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/testimonials" }
+        },
+        {
+          "name": "Submit Lead Inquiry",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Client Name\",\n  \"email\": \"client@example.com\",\n  \"phone\": \"+923121955286\",\n  \"serviceType\": \"Construction\",\n  \"location\": \"Rawalpindi\",\n  \"message\": \"Requesting quote for a 10 Marla residential project.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/leads"
+          }
+        },
+        {
+          "name": "Robots.txt",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/robots.txt" }
+        },
+        {
+          "name": "Sitemap.xml",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/sitemap.xml" }
+        }
+      ]
+    },
+    {
+      "name": "Admin Media & CMS",
+      "item": [
+        {
+          "name": "Upload Image (WebP Conversion)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [] },
+                { "key": "altText", "value": "Project photo", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/admin/media"
+          }
+        },
+        {
+          "name": "List Media Assets",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/media?page=0&size=24" }
+        },
+        {
+          "name": "Delete Media Asset",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/admin/media/1" }
+        },
+        {
+          "name": "List All Projects (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/projects?page=0&size=20" }
+        },
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"1 Kanal Residential House\",\n  \"category\": \"RESIDENTIAL\",\n  \"status\": \"COMPLETED\",\n  \"location\": \"Samundri, Faisalabad\",\n  \"areaLabel\": \"1 Kanal\",\n  \"completionYear\": 2025,\n  \"summary\": \"Turnkey modern residential construction.\",\n  \"description\": \"Full structure and interior design.\",\n  \"featured\": true,\n  \"published\": true,\n  \"displayOrder\": 1,\n  \"galleryImages\": [{ \"mediaId\": 1, \"caption\": \"Front Elevation\" }]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/projects"
+          }
+        },
+        {
+          "name": "Toggle Project Publish",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"published\": true\n}" },
+            "url": "{{baseUrl}}/api/v1/admin/projects/1/publish"
+          }
+        },
+        {
+          "name": "Reorder Project Gallery",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"orderedMediaIds\": [2, 1]\n}" },
+            "url": "{{baseUrl}}/api/v1/admin/projects/1/images/order"
+          }
+        },
+        {
+          "name": "List Leads (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/leads?page=0&size=20" }
+        },
+        {
+          "name": "Update Lead Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CONTACTED\"\n}" },
+            "url": "{{baseUrl}}/api/v1/admin/leads/1/status"
+          }
+        }
+      ]
+    }
+  ]
+}
