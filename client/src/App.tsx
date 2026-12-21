@@ -2,9 +2,16 @@ import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { SectionPage } from './pages/SectionPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { TeamPage } from './pages/TeamPage';
+import { TestimonialsPage } from './pages/TestimonialsPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -23,57 +30,18 @@ export function App() {
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route
-              path="/services"
-              element={
-                <SectionPage
-                  title="Services"
-                  description="Residential & commercial construction, renovation, and architectural design workflows."
-                />
-              }
-            />
-            <Route
-              path="/projects"
-              element={
-                <SectionPage
-                  title="Projects"
-                  description="Dynamic portfolio showcase powered by optimized WebP galleries from the Spring Boot backend."
-                />
-              }
-            />
-            <Route
-              path="/team"
-              element={
-                <SectionPage
-                  title="Our Team"
-                  description="Leadership, engineering, and site management specialists."
-                />
-              }
-            />
-            <Route
-              path="/testimonials"
-              element={
-                <SectionPage
-                  title="Client Testimonials"
-                  description="Verified feedback from residential and commercial clients across Pakistan."
-                />
-              }
-            />
-            <Route
-              path="/contact"
-              element={
-                <SectionPage
-                  title="Contact Us"
-                  description="Reach our Rawalpindi office or submit a project inquiry."
-                />
-              }
-            />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+            <Route path="/team" element={<TeamPage />} />
+            <Route path="/testimonials" element={<TestimonialsPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route
               path="/admin"
               element={
                 <SectionPage
                   title="Admin Portal"
-                  description="Manage projects, WebP media uploads, team members, testimonials, and incoming leads."
+                  description="Admin CMS dashboard (Phase 3B) — manage projects, WebP uploads, team members, testimonials, and incoming leads."
                 />
               }
             />
@@ -81,6 +49,7 @@ export function App() {
           </Routes>
         </main>
         <Footer />
+        <WhatsAppWidget />
       </div>
     </BrowserRouter>
   );
