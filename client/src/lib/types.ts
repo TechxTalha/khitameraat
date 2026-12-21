@@ -105,3 +105,80 @@ export interface ApiErrorPayload {
   message?: string;
   fieldErrors?: Record<string, string>;
 }
+
+export type UserType = 'SUPER_ADMIN' | 'ADMIN' | 'REGULAR';
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  email: string;
+  phone: string | null;
+  name: string;
+  userType: UserType;
+  roles: Array<{
+    id: number;
+    name: string;
+    permissions: Array<{ id: number; name: string; permissionType: string }>;
+  }>;
+  accesses: Array<{ id: number; name: string }>;
+}
+
+export interface AuthResponse {
+  token: string;
+  tokenType: string;
+  expiresIn: number;
+  user: AdminUser;
+}
+
+export interface ProjectUpsertInput {
+  title: string;
+  slug?: string;
+  category: ProjectCategory;
+  status: ProjectStatus;
+  location: string;
+  areaLabel?: string;
+  completionYear?: number;
+  summary: string;
+  description?: string;
+  coverMediaId?: number | null;
+  featured: boolean;
+  published: boolean;
+  displayOrder: number;
+  galleryImages?: Array<{ mediaId: number; caption?: string }>;
+}
+
+export interface TeamMemberInput {
+  name: string;
+  roleTitle: string;
+  department: Department;
+  bio?: string;
+  photoMediaId?: number | null;
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface TestimonialInput {
+  clientName: string;
+  projectLabel?: string;
+  rating: number;
+  quote: string;
+  reviewDate?: string;
+  featured: boolean;
+  published: boolean;
+  displayOrder: number;
+}
+
+export type LeadStatus = 'NEW' | 'CONTACTED' | 'ARCHIVED';
+
+export interface LeadRecord {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  serviceType: string | null;
+  location: string | null;
+  message: string;
+  status: LeadStatus;
+  createdAt: string;
+  updatedAt: string;
+}
