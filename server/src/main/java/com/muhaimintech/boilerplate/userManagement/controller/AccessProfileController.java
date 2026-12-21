@@ -1,68 +1,62 @@
 package com.muhaimintech.boilerplate.userManagement.controller;
 
-import com.muhaimintech.boilerplate.userManagement.model.AccessProfile;
-import com.muhaimintech.boilerplate.userManagement.repository.AccessProfileRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.muhaimintech.boilerplate.common.dto.PagedResponse;
+import com.muhaimintech.boilerplate.userManagement.dto.AccessProfileRequestDto;
+import com.muhaimintech.boilerplate.userManagement.dto.AccessProfileResponseDto;
+import com.muhaimintech.boilerplate.userManagement.service.AccessProfileService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Optional;
-
 @RestController
-@RequestMapping("/access-profile")
+@RequestMapping("/api/v1/access-profiles")
 public class AccessProfileController {
 
-    @Autowired
-    private AccessProfileRepository accessProfileRepository;
+    private final AccessProfileService accessProfileService;
 
-    @GetMapping
-    public ResponseEntity<List<AccessProfile>> getAllAccesses() {
-        List<AccessProfile> accesses = accessProfileRepository.findAll();
-        return ResponseEntity.ok(accesses);
+    public AccessProfileController(AccessProfileService accessProfileService) {
+        this.accessProfileService = accessProfileService;
     }
 
+    @GetMapping
+    @PreAuthorize("hasPermission('RBAC', 'ACCESS_PROFILE_READ')")
+    public ResponseEntity<PagedResponse<AccessProfileResponseDto>> getAllAccesses(
+            @PageableDefault(size = 20, sort = "id") Pageable pageable
+    ) {
+        return ResponseEntity.ok(accessProfileService.getAllAccessProfiles(pageable));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasPermission('RBAC', 'ACCESS_PROFILE_READ')")
+    public ResponseEntity<AccessProfileResponseDto> getAccessProfileById(@PathVariable Integer id) {
+        return ResponseEntity.ok(accessProfileService.getAccessProfileById(id));
+    }
 
     @PostMapping
-    public ResponseEntity<?> createAccessProfile(@RequestBody AccessProfile accessProfile) {
-        Optional<AccessProfile> existing = accessProfileRepository.findByName(accessProfile.getName());
-        if (existing.isPresent()) {
-            return ResponseEntity.badRequest().body("Access profile with this name already exists.");
-        }
-
-        AccessProfile saved = accessProfileRepository.save(accessProfile);
-        return ResponseEntity.ok(saved);
+    @PreAuthorize("hasPermission('RBAC', 'ACCESS_PROFILE_CREATE')")
+    public ResponseEntity<AccessProfileResponseDto> createAccessProfile(
+            @Valid @RequestBody AccessProfileRequestDto request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(accessProfileService.createAccessProfile(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateAccessProfile(@PathVariable Integer id, @RequestBody AccessProfile updatedAccessProfile) {
-        Optional<AccessProfile> existingProfile = accessProfileRepository.findById(id);
-        if (existingProfile.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        Optional<AccessProfile> existingByName = accessProfileRepository.findByName(updatedAccessProfile.getName());
-        if (existingByName.isPresent() && !existingByName.get().getId().equals(id)) {
-            return ResponseEntity.badRequest().body("Another access profile with this name already exists.");
-        }
-
-        AccessProfile accessProfile = existingProfile.get();
-        accessProfile.setName(updatedAccessProfile.getName());
-        AccessProfile saved = accessProfileRepository.save(accessProfile);
-
-        return ResponseEntity.ok(saved);
+    @PreAuthorize("hasPermission('RBAC', 'ACCESS_PROFILE_UPDATE')")
+    public ResponseEntity<AccessProfileResponseDto> updateAccessProfile(
+            @PathVariable Integer id,
+            @Valid @RequestBody AccessProfileRequestDto request
+    ) {
+        return ResponseEntity.ok(accessProfileService.updateAccessProfile(id, request));
     }
-
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteAccessProfile(@PathVariable Integer id) {
-        Optional<AccessProfile> accessProfile = accessProfileRepository.findById(id);
-        if (accessProfile.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        accessProfileRepository.deleteById(id);
-        return ResponseEntity.ok("Access profile deleted successfully.");
+    @PreAuthorize("hasPermission('RBAC', 'ACCESS_PROFILE_DELETE')")
+    public ResponseEntity<Void> deleteAccessProfile(@PathVariable Integer id) {
+        accessProfileService.deleteAccessProfile(id);
+        return ResponseEntity.noContent().build();
     }
-
 }

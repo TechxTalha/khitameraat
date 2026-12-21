@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface AccessProfileRepository extends JpaRepository<AccessProfile,Integer> {
-    Optional<AccessProfile> findByName(String name);
+public interface AccessProfileRepository extends JpaRepository<AccessProfile, Integer> {
+    Optional<AccessProfile> findByNameIgnoreCase(String name);
 }

@@ -1,207 +1,266 @@
 package com.muhaimintech.boilerplate.userManagement.service;
 
+import com.muhaimintech.boilerplate.common.dto.PagedResponse;
+import com.muhaimintech.boilerplate.security.AuthenticatedUserPrincipal;
 import com.muhaimintech.boilerplate.userManagement.dto.ChangePasswordDto;
 import com.muhaimintech.boilerplate.userManagement.dto.UserRequestAPDto;
 import com.muhaimintech.boilerplate.userManagement.dto.UserRequestRBACDto;
+import com.muhaimintech.boilerplate.userManagement.dto.UserResponseDto;
+import com.muhaimintech.boilerplate.userManagement.dto.UserUpsertPayload;
 import com.muhaimintech.boilerplate.userManagement.model.AccessProfile;
 import com.muhaimintech.boilerplate.userManagement.model.Role;
 import com.muhaimintech.boilerplate.userManagement.model.User;
+import com.muhaimintech.boilerplate.userManagement.model.UserType;
 import com.muhaimintech.boilerplate.userManagement.repository.AccessProfileRepository;
 import com.muhaimintech.boilerplate.userManagement.repository.RoleRepository;
 import com.muhaimintech.boilerplate.userManagement.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class UserService {
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private static final int MIN_PASSWORD_LENGTH = 8;
 
-    @Autowired
-    private UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final AccessProfileRepository accessProfileRepository;
 
-    @Autowired
-    private RoleRepository roleRepository;
-
-    @Autowired
-    private AccessProfileRepository accessProfileRepository;
-
-    // ===== Common =====
-
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public UserService(
+            PasswordEncoder passwordEncoder,
+            UserRepository userRepository,
+            RoleRepository roleRepository,
+            AccessProfileRepository accessProfileRepository
+    ) {
+        this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
+        this.accessProfileRepository = accessProfileRepository;
     }
 
-    public Optional<User> getUserById(Integer id) {
-        return userRepository.findById(id);
+    @Transactional(readOnly = true)
+    public PagedResponse<UserResponseDto> getAllUsers(Pageable pageable) {
+        return PagedResponse.from(
+                userRepository.findAllByIsDeletedFalse(pageable).map(UserResponseDto::from)
+        );
     }
 
-    public void deleteUser(Integer id) {
-        if (!userRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found.");
-        }
-        userRepository.deleteById(id);
+    @Transactional(readOnly = true)
+    public UserResponseDto getUserById(Integer id) {
+        User user = userRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+        return UserResponseDto.from(user);
     }
 
-    // ===== Role-Based =====
-
-    public User createRoleBasedUser(UserRequestRBACDto request) {
-        validateUniqueEmailAndUsername(request.getEmail(), request.getUsername());
-
-        if (request.getRoleIds() == null || request.getRoleIds().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one role is required for role-based users.");
-        }
-        if (request.getRoleIds().size() > 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only one role is allowed per user in RBAC setup.");
-        }
-
-        Set<Role> roles = new HashSet<>(roleRepository.findAllById(request.getRoleIds()));
-        if (roles.size() != request.getRoleIds().size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role ID(s).");
-        }
-
-        User user = new User();
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setPhone(request.getPhone());
-        user.setName(request.getName());
-        user.setUserType(request.getUserType());
-        user.setRoles(roles);
-        user.setAccesses(Collections.emptySet());
-        user.setDeleted(false);
-
-        return userRepository.save(user);
+    @Transactional(readOnly = true)
+    public UserResponseDto getByUsername(String username) {
+        User user = userRepository.findByUsernameAndIsDeletedFalse(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+        return UserResponseDto.from(user);
     }
 
-    public User updateRoleBasedUser(Integer id, UserRequestRBACDto request) {
-        User existing = userRepository.findById(id)
+    @Transactional
+    public void deleteUser(Integer id, String callerUsername) {
+        User target = userRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
 
-        validateEmailAndUsernameForUpdate(request.getEmail(), request.getUsername(), id);
-
-        if (request.getRoleIds() == null || request.getRoleIds().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one role is required for role-based users.");
-        }
-        if (request.getRoleIds().size() > 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only one role is allowed per user in RBAC setup.");
+        if (callerUsername != null && callerUsername.equalsIgnoreCase(target.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot delete your own account.");
         }
 
-        Set<Role> roles = new HashSet<>(roleRepository.findAllById(request.getRoleIds()));
-        if (roles.size() != request.getRoleIds().size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role ID(s).");
-        }
+        assertCallerCanManage(target.getUserType());
 
-        if (request.getPassword() != null && !request.getPassword().isBlank()) {
-            existing.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
-
-        existing.setName(request.getName());
-        existing.setEmail(request.getEmail());
-        existing.setUsername(request.getUsername());
-        existing.setPhone(request.getPhone());
-        existing.setRoles(roles);
-        existing.setAccesses(Collections.emptySet());
-        existing.setUserType(request.getUserType());
-
-        return userRepository.save(existing);
+        target.setDeleted(true);
+        userRepository.save(target);
     }
 
-    // ===== Access-Based =====
-
-    public User createAccessBasedUser(UserRequestAPDto request) {
-        validateUniqueEmailAndUsername(request.getEmail(), request.getUsername());
-
-        if (request.getAccessIds() == null || request.getAccessIds().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one access profile is required for access-based users.");
-        }
-
-        Set<AccessProfile> accesses = new HashSet<>(accessProfileRepository.findAllById(request.getAccessIds()));
-        if (accesses.size() != request.getAccessIds().size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid access profile ID(s).");
-        }
+    @Transactional
+    public UserResponseDto createRoleBasedUser(UserRequestRBACDto request) {
+        Set<Role> roles = resolveRoles(request.getRoleIds());
 
         User user = new User();
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setPhone(request.getPhone());
-        user.setName(request.getName());
-        user.setUserType(request.getUserType());
-        user.setRoles(Collections.emptySet());
+        applyUserPayload(user, request, true);
+        user.setRoles(roles);
+        user.setAccesses(new HashSet<>());
+        user.setDeleted(false);
+
+        return UserResponseDto.from(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserResponseDto updateRoleBasedUser(Integer id, UserRequestRBACDto request) {
+        User existing = userRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+
+        Set<Role> roles = resolveRoles(request.getRoleIds());
+        applyUserPayload(existing, request, false);
+        existing.setRoles(roles);
+        existing.setAccesses(new HashSet<>());
+
+        return UserResponseDto.from(userRepository.save(existing));
+    }
+
+    @Transactional
+    public UserResponseDto createAccessBasedUser(UserRequestAPDto request) {
+        Set<AccessProfile> accesses = resolveAccessProfiles(request.getAccessIds());
+
+        User user = new User();
+        applyUserPayload(user, request, true);
+        user.setRoles(new HashSet<>());
         user.setAccesses(accesses);
         user.setDeleted(false);
 
-        return userRepository.save(user);
+        return UserResponseDto.from(userRepository.save(user));
     }
 
-    public User updateAccessBasedUser(Integer id, UserRequestAPDto request) {
-        User existing = userRepository.findById(id)
+    @Transactional
+    public UserResponseDto updateAccessBasedUser(Integer id, UserRequestAPDto request) {
+        User existing = userRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
 
-        validateEmailAndUsernameForUpdate(request.getEmail(), request.getUsername(), id);
-
-        if (request.getAccessIds() == null || request.getAccessIds().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one access profile is required for access-based users.");
-        }
-
-        Set<AccessProfile> accesses = new HashSet<>(accessProfileRepository.findAllById(request.getAccessIds()));
-        if (accesses.size() != request.getAccessIds().size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid access profile ID(s).");
-        }
-
-        if (request.getPassword() != null && !request.getPassword().isBlank()) {
-            existing.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
-
-        existing.setName(request.getName());
-        existing.setEmail(request.getEmail());
-        existing.setUsername(request.getUsername());
-        existing.setPhone(request.getPhone());
-        existing.setRoles(Collections.emptySet());
+        Set<AccessProfile> accesses = resolveAccessProfiles(request.getAccessIds());
+        applyUserPayload(existing, request, false);
+        existing.setRoles(new HashSet<>());
         existing.setAccesses(accesses);
-        existing.setUserType(request.getUserType());
 
-        return userRepository.save(existing);
+        return UserResponseDto.from(userRepository.save(existing));
     }
 
+    @Transactional
     public void changePassword(String username, ChangePasswordDto request) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User Not Found."));
+        User user = userRepository.findByUsernameAndIsDeletedFalse(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Current Password Is Incorrect.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect.");
+        }
+
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must differ from current password.");
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
     }
 
-    // ===== Validation Helpers =====
+    private void applyUserPayload(User user, UserUpsertPayload request, boolean isCreate) {
+        String username = request.getUsername().trim();
+        String email = request.getEmail().trim();
 
-    private void validateUniqueEmailAndUsername(String email, String username) {
-        if (userRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already in use.");
+        if (isCreate) {
+            validateUniqueForCreate(email, username);
+            validatePassword(request.getPassword(), true);
+        } else {
+            assertCallerCanManage(user.getUserType());
+            validateUniqueForUpdate(email, username, user.getId());
+            validatePassword(request.getPassword(), false);
         }
-        if (userRepository.existsByUsername(username)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username already in use.");
+
+        UserType targetType = (request.getUserType() == null || request.getUserType().isBlank())
+                ? (isCreate ? UserType.REGULAR : user.getUserType())
+                : UserType.fromValue(request.getUserType());
+        assertCallerCanManage(targetType);
+
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPhone(request.getPhone() != null ? request.getPhone().trim() : null);
+        user.setName(request.getName().trim());
+        user.setUserType(targetType);
+    }
+
+    private void validatePassword(String rawPassword, boolean required) {
+        if (rawPassword == null || rawPassword.isBlank()) {
+            if (required) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is required.");
+            }
+            return;
+        }
+        if (rawPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters."
+            );
         }
     }
 
-    private void validateEmailAndUsernameForUpdate(String email, String username, Integer userId) {
-        userRepository.findByEmail(email)
-                .filter(u -> !u.getId().equals(userId))
-                .ifPresent(u -> { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already in use."); });
+    private Set<Role> resolveRoles(Set<Integer> roleIds) {
+        Set<Role> roles = new HashSet<>(roleRepository.findAllById(roleIds));
+        if (roles.size() != roleIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One or more role IDs are invalid.");
+        }
+        return roles;
+    }
 
-        userRepository.findByUsername(username)
+    private Set<AccessProfile> resolveAccessProfiles(Set<Integer> accessIds) {
+        Set<AccessProfile> accesses = new HashSet<>(accessProfileRepository.findAllById(accessIds));
+        if (accesses.size() != accessIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One or more access profile IDs are invalid.");
+        }
+        return accesses;
+    }
+
+    private void validateUniqueForCreate(String email, String username) {
+        if (userRepository.existsByEmailIgnoreCase(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use.");
+        }
+        if (userRepository.existsByUsernameIgnoreCase(username)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already in use.");
+        }
+    }
+
+    private void validateUniqueForUpdate(String email, String username, Integer userId) {
+        userRepository.findByEmailIgnoreCase(email)
                 .filter(u -> !u.getId().equals(userId))
-                .ifPresent(u -> { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username already in use."); });
+                .ifPresent(u -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use.");
+                });
+
+        userRepository.findByUsernameIgnoreCase(username)
+                .filter(u -> !u.getId().equals(userId))
+                .ifPresent(u -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already in use.");
+                });
+    }
+
+    private void assertCallerCanManage(UserType targetType) {
+        if (targetType == null || targetType == UserType.REGULAR) {
+            return;
+        }
+        UserType callerType = resolveCallerUserType();
+        if (targetType == UserType.SUPER_ADMIN && callerType != UserType.SUPER_ADMIN) {
+            throw new AccessDeniedException("Only SUPER_ADMIN can manage SUPER_ADMIN accounts.");
+        }
+        if (targetType == UserType.ADMIN && callerType != UserType.ADMIN && callerType != UserType.SUPER_ADMIN) {
+            throw new AccessDeniedException("Only ADMIN or SUPER_ADMIN can manage ADMIN accounts.");
+        }
+    }
+
+    private UserType resolveCallerUserType() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return UserType.REGULAR;
+        }
+        Object principal = auth.getPrincipal();
+        if (principal instanceof AuthenticatedUserPrincipal authUser) {
+            return authUser.getUserType();
+        }
+        return userRepository.findByUsernameAndIsDeletedFalse(auth.getName())
+                .map(User::getUserType)
+                .orElse(UserType.REGULAR);
     }
 }

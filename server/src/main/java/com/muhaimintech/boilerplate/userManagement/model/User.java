@@ -2,7 +2,10 @@ package com.muhaimintech.boilerplate.userManagement.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
+import java.util.HashSet;
 import java.util.Set;
 
 
@@ -13,33 +16,38 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(nullable = false, unique = true)
     private String username;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false, unique = true)
     private String email;
 
     private String phone;
 
     private String name;
 
-    @Column(name = "user_type")
-    private String userType;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "user_type", nullable = false, length = 50)
+    private UserType userType = UserType.REGULAR;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "users_roles", joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"), inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id"))
-    private Set<Role> roles;
+    private Set<Role> roles = new HashSet<>();
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_access_profile",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "access_profile_id")
     )
-    private Set<AccessProfile> accesses;
+    private Set<AccessProfile> accesses = new HashSet<>();
 
-    @Column(name="is_deleted", nullable = false, columnDefinition = "TINYINT", length = 1)
+    @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted;
 
     public Integer getId() {
@@ -90,11 +98,11 @@ public class User {
         this.name = name;
     }
 
-    public String getUserType() {
+    public UserType getUserType() {
         return userType;
     }
 
-    public void setUserType(String userType) {
+    public void setUserType(UserType userType) {
         this.userType = userType;
     }
 

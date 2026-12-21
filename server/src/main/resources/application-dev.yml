@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/khitameraat?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+jwt:
+  # Local development fallback only; override via JWT_SECRET in non-dev environments.
+  secret: ${JWT_SECRET:dev-only-jwt-secret-change-me-minimum-32-chars-0123456789}

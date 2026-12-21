@@ -1,58 +1,62 @@
 package com.muhaimintech.boilerplate.userManagement.controller;
 
-import com.muhaimintech.boilerplate.userManagement.model.Permission;
-import com.muhaimintech.boilerplate.userManagement.repository.PermissionRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.muhaimintech.boilerplate.common.dto.PagedResponse;
+import com.muhaimintech.boilerplate.userManagement.dto.PermissionRequestDto;
+import com.muhaimintech.boilerplate.userManagement.dto.PermissionResponseDto;
+import com.muhaimintech.boilerplate.userManagement.service.PermissionService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Optional;
-
 @RestController
-@RequestMapping("/permissions")
+@RequestMapping("/api/v1/permissions")
 public class PermissionController {
 
-    @Autowired
-    private PermissionRepository permissionRepository;
+    private final PermissionService permissionService;
 
+    public PermissionController(PermissionService permissionService) {
+        this.permissionService = permissionService;
+    }
 
     @GetMapping
-    public ResponseEntity<List<Permission>> getAllPermissions() {
-        List<Permission> permissions = permissionRepository.findAll();
-        return ResponseEntity.ok(permissions);
+    @PreAuthorize("hasPermission('RBAC', 'PERMISSION_READ')")
+    public ResponseEntity<PagedResponse<PermissionResponseDto>> getAllPermissions(
+            @PageableDefault(size = 20, sort = "id") Pageable pageable
+    ) {
+        return ResponseEntity.ok(permissionService.getAllPermissions(pageable));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Permission> getPermissionById(@PathVariable Integer id) {
-        Optional<Permission> permission = permissionRepository.findById(id);
-        return permission.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @PreAuthorize("hasPermission('RBAC', 'PERMISSION_READ')")
+    public ResponseEntity<PermissionResponseDto> getPermissionById(@PathVariable Integer id) {
+        return ResponseEntity.ok(permissionService.getPermissionById(id));
     }
 
     @PostMapping
-    public ResponseEntity<Permission> createPermission(@RequestBody Permission permission) {
-        Permission saved = permissionRepository.save(permission);
-        return ResponseEntity.ok(saved);
+    @PreAuthorize("hasPermission('RBAC', 'PERMISSION_CREATE')")
+    public ResponseEntity<PermissionResponseDto> createPermission(
+            @Valid @RequestBody PermissionRequestDto request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(permissionService.createPermission(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Permission> updatePermission(@PathVariable Integer id, @RequestBody Permission updatedPermission) {
-        return permissionRepository.findById(id)
-                .map(existing -> {
-                    existing.setName(updatedPermission.getName());
-                    Permission saved = permissionRepository.save(existing);
-                    return ResponseEntity.ok(saved);
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @PreAuthorize("hasPermission('RBAC', 'PERMISSION_UPDATE')")
+    public ResponseEntity<PermissionResponseDto> updatePermission(
+            @PathVariable Integer id,
+            @Valid @RequestBody PermissionRequestDto request
+    ) {
+        return ResponseEntity.ok(permissionService.updatePermission(id, request));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasPermission('RBAC', 'PERMISSION_DELETE')")
     public ResponseEntity<Void> deletePermission(@PathVariable Integer id) {
-        if (!permissionRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        permissionRepository.deleteById(id);
-        return ResponseEntity.ok().build();
+        permissionService.deletePermission(id);
+        return ResponseEntity.noContent().build();
     }
 }

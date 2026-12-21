@@ -1,21 +1,12 @@
 package com.muhaimintech.boilerplate.userManagement.dto;
 
-public class AuthResponseDto {
-
-    private String token;
-
-    public AuthResponseDto() {
-    }
-
-    public AuthResponseDto(String token) {
-        this.token = token;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
+public record AuthResponseDto(
+        String token,
+        String tokenType,
+        long expiresIn,
+        UserResponseDto user
+) {
+    public AuthResponseDto(String token, long expiresIn, UserResponseDto user) {
+        this(token, "Bearer", expiresIn, user);
     }
 }
