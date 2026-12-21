@@ -102,12 +102,10 @@ khitameraat/
    - Implemented lazy-loaded `/admin` CMS portal (`AdminPortalPage`) with JWT auth (`AdminLoginView`, password change modal), multi-image drag-and-drop WebP uploader (`MediaUploadZone` + `MediaPickerModal`), `ProjectsManager` (CRUD, publish toggle, gallery reordering, cover selection), `MediaManager`, `TeamManager`, `TestimonialsManager`, and `LeadsManager`.
    - Implemented zero-headless-browser static build-time pre-rendering (`src/entry-prerender.tsx` + `scripts/prerender.mjs`) producing pre-rendered HTML, route-specific `<title>`/OpenGraph/canonical tags, and `data-prerendered-route` safe hydration across `/`, `/services`, `/projects`, `/team`, `/testimonials`, `/contact`, and `/404`.
 
-### Phase 4 — Contabo VPS Deployment & Operations (Native Linux / Systemd)
-1. Provision **Java 25 LTS** + **MySQL 8** natively on the Contabo Ubuntu/Debian VPS and run the Spring Boot `khitameraat-server` JAR as a hardened `systemd` service reading `/etc/khitameraat/server.env`.
-2. Deploy pre-rendered `client/dist/` static assets directly to `/var/www/khitameraat/` and store WebP media on `/var/lib/khitameraat/uploads/`.
-3. Configure **Nginx** reverse proxy (HTTP/2+, Brotli/Gzip, security headers: `HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`), canonical `www` redirect, `/uploads/` long-lived static caching, `/api/` + `/sitemap.xml` + `/robots.txt` proxy to Spring Boot, and static pre-rendered route fallback (`try_files $uri $uri/ /index.html`).
-4. Place **Cloudflare** (Free DNS/Proxy) in front of Contabo for global/Pakistan-region edge caching and DDoS mitigation.
-5. Harden VPS (`ufw`, SSH key-only auth, Fail2ban) and schedule automated off-server `mysqldump` + `/var/lib/khitameraat/uploads` backups.
+### Phase 4 — Contabo VPS Deployment & Operations (Native Linux / Systemd) *(Completed)*
+1. Added `infra/systemd/khitameraat-server.service` running the Spring Boot Java 25 JAR under a dedicated `khitameraat` user with `/etc/khitameraat/server.env` and write access scoped to `/var/lib/khitameraat/uploads`.
+2. Added `infra/nginx/khitameraat.conf` serving pre-rendered `client/dist/` static HTML (`$uri/index.html`), `/uploads/` WebP assets with 1-year immutable caching, `/api/` + `/sitemap.xml` + `/robots.txt` proxied to `:8080`, security headers, and `khitameraat.com` -> `www.khitameraat.com` redirect.
+3. Added `infra/scripts/deploy.sh`, `infra/scripts/backup.sh` (14-day MySQL + `/uploads` backup retention), and `infra/README.md` setup guide (`ufw`, `fail2ban`, Certbot/Cloudflare, and first-login credential rotation).
 
 ---
 

@@ -20,10 +20,11 @@ See [PLAN.md](./PLAN.md) for the repository audit, architecture, and implementat
 ```text
 khitameraat/
 ├── client/                               # Vite 8 + React 19 + TypeScript + Tailwind CSS v4
-│   ├── src/                              # Router shell, high-contrast brand theme & base pages
+│   ├── src/                              # 3D Three.js hero, public pages, Admin CMS & SSR pre-render
 │   ├── .env.example
 │   ├── package.json
 │   └── vite.config.ts                    # Dev proxy for /api and /uploads -> :8080
+├── infra/                                # Nginx, systemd service, deploy/backup scripts & VPS guide
 ├── server/
 │   ├── src/main/java/.../                 # Hardened Auth, RBAC & Access Profile API (/api/v1/*)
 │   ├── src/main/resources/
