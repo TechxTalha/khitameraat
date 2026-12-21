@@ -1,0 +1,119 @@
+package com.muhaimintech.boilerplate.content.dto;
+
+import com.muhaimintech.boilerplate.content.model.Department;
+import com.muhaimintech.boilerplate.content.model.TeamMember;
+import com.muhaimintech.boilerplate.content.model.Testimonial;
+import com.muhaimintech.boilerplate.media.dto.MediaAssetResponseDto;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+import java.time.Instant;
+
+public final class ContentDtos {
+
+    private ContentDtos() {
+    }
+
+    public record TeamMemberRequestDto(
+            @NotBlank(message = "Name is required.")
+            @Size(max = 255)
+            String name,
+
+            @NotBlank(message = "Role title is required.")
+            @Size(max = 255)
+            String roleTitle,
+
+            @NotBlank(message = "Department is required.")
+            String department,
+
+            @Size(max = 2000)
+            String bio,
+
+            Long photoMediaId,
+            int displayOrder,
+            boolean published
+    ) {
+    }
+
+    public record TeamMemberResponseDto(
+            Long id,
+            String name,
+            String roleTitle,
+            Department department,
+            String bio,
+            MediaAssetResponseDto photo,
+            int displayOrder,
+            boolean published,
+            Instant updatedAt
+    ) {
+        public static TeamMemberResponseDto from(TeamMember member, String publicUrlPrefix) {
+            MediaAssetResponseDto photo = member.getPhotoMedia() == null
+                    ? null
+                    : MediaAssetResponseDto.from(member.getPhotoMedia(), publicUrlPrefix);
+            return new TeamMemberResponseDto(
+                    member.getId(),
+                    member.getName(),
+                    member.getRoleTitle(),
+                    member.getDepartment(),
+                    member.getBio(),
+                    photo,
+                    member.getDisplayOrder(),
+                    member.isPublished(),
+                    member.getUpdatedAt()
+            );
+        }
+    }
+
+    public record TestimonialRequestDto(
+            @NotBlank(message = "Client name is required.")
+            @Size(max = 255)
+            String clientName,
+
+            @Size(max = 255)
+            String projectLabel,
+
+            @jakarta.validation.constraints.Min(value = 1, message = "Rating must be between 1 and 5.")
+            @jakarta.validation.constraints.Max(value = 5, message = "Rating must be between 1 and 5.")
+            int rating,
+
+            @NotBlank(message = "Quote is required.")
+            @Size(max = 2000)
+            String quote,
+
+            @Size(max = 50)
+            String reviewDate,
+
+            boolean featured,
+            boolean published,
+            int displayOrder
+    ) {
+    }
+
+    public record TestimonialResponseDto(
+            Long id,
+            String clientName,
+            String projectLabel,
+            int rating,
+            String quote,
+            String reviewDate,
+            boolean featured,
+            boolean published,
+            int displayOrder,
+            Instant createdAt
+    ) {
+        public static TestimonialResponseDto from(Testimonial testimonial) {
+            return new TestimonialResponseDto(
+                    testimonial.getId(),
+                    testimonial.getClientName(),
+                    testimonial.getProjectLabel(),
+                    testimonial.getRating(),
+                    testimonial.getQuote(),
+                    testimonial.getReviewDate(),
+                    testimonial.isFeatured(),
+                    testimonial.isPublished(),
+                    testimonial.getDisplayOrder(),
+                    testimonial.getCreatedAt()
+            );
+        }
+    }
+}

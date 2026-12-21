@@ -1,0 +1,403 @@
+package com.muhaimintech.boilerplate;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.muhaimintech.boilerplate.userManagement.model.User;
+import com.muhaimintech.boilerplate.userManagement.model.UserType;
+import com.muhaimintech.boilerplate.userManagement.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class Phase2DomainIntegrationTest {
+
+    private static final String TEST_SECRET = "Str0ngPass!2026";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Value("${app.media.upload-dir}")
+    private String uploadDir;
+
+    private String loginAs(UserType userType) throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        User user = new User();
+        user.setUsername("p2_" + suffix);
+        user.setEmail("p2_" + suffix + "@khitameraat.test");
+        user.setName("Phase2 User");
+        user.setPassword(passwordEncoder.encode(TEST_SECRET));
+        user.setUserType(userType);
+        user.setRoles(Set.of());
+        user.setAccesses(Set.of());
+        user.setDeleted(false);
+        userRepository.saveAndFlush(user);
+
+        String payload = objectMapper.writeValueAsString(Map.of(
+                "username", user.getUsername(),
+                "password", TEST_SECRET
+        ));
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("token").asText();
+    }
+
+    private byte[] createSamplePng(int width, int height) throws Exception {
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setColor(new Color(31, 64, 55));
+        g.fillRect(0, 0, width, height);
+        g.setColor(new Color(153, 242, 200));
+        g.fillRect(40, 40, width - 80, height - 80);
+        g.dispose();
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", out);
+        return out.toByteArray();
+    }
+
+    @Test
+    void mediaUploadConvertsToWebpResizesServesPubliclyAndDeletesFiles() throws Exception {
+        String adminToken = loginAs(UserType.ADMIN);
+        String regularToken = loginAs(UserType.REGULAR);
+
+        byte[] pngBytes = createSamplePng(2000, 1200);
+        MockMultipartFile imageFile = new MockMultipartFile(
+                "file",
+                "elevation.png",
+                "image/png",
+                pngBytes
+        );
+
+        // Regular user without MEDIA_UPLOAD is forbidden
+        mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(imageFile)
+                        .header("Authorization", "Bearer " + regularToken))
+                .andExpect(status().isForbidden());
+
+        // Invalid non-image payload is rejected
+        MockMultipartFile invalidFile = new MockMultipartFile(
+                "file",
+                "fake.png",
+                "image/png",
+                "not-an-image".getBytes()
+        );
+        mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(invalidFile)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isBadRequest());
+
+        // Admin upload resizes to 1600x960 WebP + 600x360 thumbnail WebP
+        MvcResult uploadRes = mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(imageFile)
+                        .param("altText", "1 Kanal House Front Elevation")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.mimeType").value("image/webp"))
+                .andExpect(jsonPath("$.width").value(1600))
+                .andExpect(jsonPath("$.height").value(960))
+                .andExpect(jsonPath("$.thumbWidth").value(600))
+                .andExpect(jsonPath("$.thumbHeight").value(360))
+                .andExpect(jsonPath("$.altText").value("1 Kanal House Front Elevation"))
+                .andReturn();
+
+        JsonNode mediaJson = objectMapper.readTree(uploadRes.getResponse().getContentAsString());
+        long mediaId = mediaJson.get("id").asLong();
+        String url = mediaJson.get("url").asText();
+        String thumbUrl = mediaJson.get("thumbUrl").asText();
+
+        assertThat(url).startsWith("/uploads/").endsWith(".webp");
+        assertThat(thumbUrl).startsWith("/uploads/").endsWith("-thumb.webp");
+
+        String relativeFull = url.replaceFirst("^/uploads/", "");
+        String relativeThumb = thumbUrl.replaceFirst("^/uploads/", "");
+        Path fullPath = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(relativeFull);
+        Path thumbPath = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(relativeThumb);
+        assertThat(Files.exists(fullPath)).isTrue();
+        assertThat(Files.exists(thumbPath)).isTrue();
+
+        // Uploaded WebP asset is served publicly
+        mockMvc.perform(get(url))
+                .andExpect(status().isOk());
+
+        // Deleting asset removes DB row and files on disk
+        mockMvc.perform(delete("/api/v1/admin/media/" + mediaId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        assertThat(Files.exists(fullPath)).isFalse();
+        assertThat(Files.exists(thumbPath)).isFalse();
+    }
+
+    @Test
+    void projectsGalleryReorderPublishAndSeoEndpointsWork() throws Exception {
+        String adminToken = loginAs(UserType.ADMIN);
+
+        MockMultipartFile fileA = new MockMultipartFile("file", "a.png", "image/png", createSamplePng(800, 600));
+        MockMultipartFile fileB = new MockMultipartFile("file", "b.png", "image/png", createSamplePng(800, 600));
+
+        long mediaA = objectMapper.readTree(mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(fileA)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        long mediaB = objectMapper.readTree(mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(fileB)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        // Create published project with 2 gallery images
+        String pubPayload = objectMapper.writeValueAsString(Map.ofEntries(
+                Map.entry("title", "1 Kanal House Samundri"),
+                Map.entry("category", "RESIDENTIAL"),
+                Map.entry("status", "COMPLETED"),
+                Map.entry("location", "Samundri, Faisalabad"),
+                Map.entry("areaLabel", "1 Kanal"),
+                Map.entry("completionYear", 2025),
+                Map.entry("summary", "Turnkey modern residential construction in Samundri, Faisalabad."),
+                Map.entry("description", "Full structure and interior finishing."),
+                Map.entry("featured", true),
+                Map.entry("published", true),
+                Map.entry("displayOrder", 1),
+                Map.entry("galleryImages", List.of(
+                        Map.of("mediaId", mediaA, "caption", "Front elevation"),
+                        Map.of("mediaId", mediaB, "caption", "Lounge interior")
+                ))
+        ));
+        MvcResult pubRes = mockMvc.perform(post("/api/v1/admin/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(pubPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.slug").value("1-kanal-house-samundri"))
+                .andExpect(jsonPath("$.coverImage.id").value(mediaA))
+                .andExpect(jsonPath("$.gallery.length()").value(2))
+                .andReturn();
+        long projectId = objectMapper.readTree(pubRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Create draft unpublished project
+        String draftPayload = objectMapper.writeValueAsString(Map.of(
+                "title", "Draft Commercial Plaza",
+                "category", "COMMERCIAL",
+                "status", "UPCOMING",
+                "location", "Satellite Town, Rawalpindi",
+                "summary", "Upcoming commercial plaza project.",
+                "featured", false,
+                "published", false,
+                "displayOrder", 2
+        ));
+        mockMvc.perform(post("/api/v1/admin/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(draftPayload))
+                .andExpect(status().isCreated());
+
+        // Public listing only shows published projects
+        mockMvc.perform(get("/api/v1/projects"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].slug").value("1-kanal-house-samundri"));
+
+        // Draft slug is 404 publicly
+        mockMvc.perform(get("/api/v1/projects/draft-commercial-plaza"))
+                .andExpect(status().isNotFound());
+
+        // Reorder gallery B before A
+        mockMvc.perform(put("/api/v1/admin/projects/" + projectId + "/images/order")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("orderedMediaIds", List.of(mediaB, mediaA)))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gallery[0].media.id").value(mediaB))
+                .andExpect(jsonPath("$.gallery[1].media.id").value(mediaA));
+
+        // SEO endpoints reflect published project only
+        mockMvc.perform(get("/robots.txt"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sitemap: https://www.khitameraat.com/sitemap.xml")));
+
+        mockMvc.perform(get("/sitemap.xml"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("https://www.khitameraat.com/projects/1-kanal-house-samundri")))
+                .andExpect(content().string(not(containsString("draft-commercial-plaza"))));
+
+        // Unpublish removes it from public and sitemap
+        mockMvc.perform(patch("/api/v1/admin/projects/" + projectId + "/publish")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"published\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.published").value(false));
+
+        mockMvc.perform(get("/api/v1/projects/1-kanal-house-samundri"))
+                .andExpect(status().isNotFound());
+
+        // Cannot delete media while still referenced by project
+        mockMvc.perform(delete("/api/v1/admin/media/" + mediaA)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isConflict());
+
+        // Delete project first, then delete uploaded media cleanly
+        mockMvc.perform(delete("/api/v1/admin/projects/" + projectId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/v1/admin/media/" + mediaA)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/admin/media/" + mediaB)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void teamTestimonialsAndLeadsWithRateLimitWork() throws Exception {
+        String adminToken = loginAs(UserType.ADMIN);
+
+        // Team CRUD & public visibility
+        mockMvc.perform(post("/api/v1/admin/team")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Engr. Muhammad Nadeem",
+                                "roleTitle", "Chief Executive Officer",
+                                "department", "LEADERSHIP",
+                                "displayOrder", 1,
+                                "published", true
+                        ))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/admin/team")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Hidden Member",
+                                "roleTitle", "Advisor",
+                                "department", "LEADERSHIP",
+                                "displayOrder", 2,
+                                "published", false
+                        ))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/team"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Engr. Muhammad Nadeem"));
+
+        // Testimonials CRUD & public visibility
+        mockMvc.perform(post("/api/v1/admin/testimonials")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "clientName", "Ahmed Raza",
+                                "projectLabel", "14 Marla Residential House, Islamabad",
+                                "rating", 5,
+                                "quote", "Delivered on schedule with great structural quality.",
+                                "featured", true,
+                                "published", true,
+                                "displayOrder", 1
+                        ))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/testimonials?featured=true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].rating").value(5));
+
+        // Leads submission + admin management + IP rate limit (3 requests max in test profile)
+        String leadPayload = objectMapper.writeValueAsString(Map.of(
+                "name", "Bilal Khan",
+                "email", "bilal@example.com",
+                "phone", "+923121955286",
+                "serviceType", "Construction",
+                "location", "Bahria Town, Rawalpindi",
+                "message", "Looking for a turnkey 1 Kanal grey structure quote."
+        ));
+
+        MvcResult leadRes = mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(leadPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andReturn();
+        long leadId = objectMapper.readTree(leadRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(patch("/api/v1/admin/leads/" + leadId + "/status")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"CONTACTED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONTACTED"));
+
+        // 2nd and 3rd requests succeed; 4th triggers 429 Too Many Requests
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(leadPayload))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(leadPayload))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(leadPayload))
+                .andExpect(status().isTooManyRequests());
+    }
+}
