@@ -26,8 +26,8 @@ import { fetchProjects, fetchTestimonials, mediaUrl } from '../lib/api';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
-const PakistaniFarmhouseBuildStage = lazy(
-  () => import('../components/PakistaniFarmhouseBuildStage')
+const ArchitecturalBuildStage = lazy(
+  () => import('../components/ArchitecturalBuildStage')
 );
 
 const STATIC_HERO_PLATES = [
@@ -343,15 +343,15 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* ── SCROLL-DRIVEN GROUND-UP 1-KANAL PAKISTANI FARMHOUSE CONSTRUCTION ── */}
+      {/* ── INTERACTIVE RESIDENTIAL & COMMERCIAL 3D ARCHITECTURAL BUILD STAGE ── */}
       <Suspense
         fallback={
-          <div className="flex min-h-[260vh] items-start justify-center border-b border-sand-border bg-brand-50 pt-36 text-sm text-stone-600 lg:min-h-[340vh]">
-            Loading Architectural Scene...
+          <div className="flex min-h-[280vh] items-start justify-center border-b border-sand-border bg-brand-50 pt-36 text-sm text-stone-600 lg:min-h-[380vh]">
+            Loading Interactive Architectural Scene...
           </div>
         }
       >
-        <PakistaniFarmhouseBuildStage />
+        <ArchitecturalBuildStage />
       </Suspense>
 
       {/* ── PRACTICE MANIFESTO & ARCHITECTURAL LEDGER ── */}
