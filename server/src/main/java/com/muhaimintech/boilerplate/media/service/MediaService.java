@@ -84,15 +84,39 @@ public class MediaService {
         }
 
         String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only JPEG, PNG, and WebP images are supported.");
-        }
-
         byte[] rawBytes;
         try {
             rawBytes = file.getBytes();
         } catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unable to read uploaded file.");
+        }
+
+        return processAndStoreBytes(rawBytes, file.getOriginalFilename(), contentType, altText, uploaderUserId);
+    }
+
+    @Transactional
+    public MediaAssetResponseDto uploadImageBytes(
+            byte[] rawBytes,
+            String originalFilename,
+            String contentType,
+            String altText,
+            Integer uploaderUserId
+    ) {
+        if (rawBytes == null || rawBytes.length == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image bytes are required.");
+        }
+        return processAndStoreBytes(rawBytes, originalFilename, contentType, altText, uploaderUserId);
+    }
+
+    private MediaAssetResponseDto processAndStoreBytes(
+            byte[] rawBytes,
+            String originalFilename,
+            String contentType,
+            String altText,
+            Integer uploaderUserId
+    ) {
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only JPEG, PNG, and WebP images are supported.");
         }
 
         ImmutableImage decoded;
@@ -137,7 +161,7 @@ public class MediaService {
             MediaAsset asset = new MediaAsset();
             asset.setStorageKey(fullKey);
             asset.setThumbStorageKey(thumbKey);
-            asset.setOriginalFilename(sanitizeFilename(file.getOriginalFilename()));
+            asset.setOriginalFilename(sanitizeFilename(originalFilename));
             asset.setMimeType("image/webp");
             asset.setWidth(fullImage.width);
             asset.setHeight(fullImage.height);
