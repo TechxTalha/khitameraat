@@ -26,7 +26,7 @@ export function AppShell() {
   return (
     <>
       <ScrollToTop />
-      <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
+      <div className="flex min-h-screen flex-col bg-brand-50 text-stone-900 selection:bg-brand-100 selection:text-brand-900">
         <Navbar />
         <main className="flex-1">
           <Routes>

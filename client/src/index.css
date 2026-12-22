@@ -1,35 +1,72 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-950: #0b1b17;
-  --color-brand-900: #132a24;
-  --color-brand-800: #1f4037;
-  --color-brand-700: #295448;
-  --color-brand-500: #3a7d6a;
-  --color-brand-300: #99f2c8;
-  --color-brand-100: #e8fbf2;
+  /* Luxury Architectural Monograph Palette: Warm Limestone, Earthy Timber & KHI Logo Greens */
+  --color-brand-950: #182019;
+  --color-brand-900: #213424;
+  --color-brand-800: #2a6331;
+  --color-brand-700: #388840;
+  --color-brand-600: #4c9a45;
+  --color-brand-500: #73b636;
+  --color-brand-400: #8ec93f;
+  --color-brand-300: #add86c;
+  --color-brand-100: #eaf3df;
+  --color-brand-50: #faf8f3;
 
-  --font-display: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-sans: "Roboto", system-ui, -apple-system, sans-serif;
+  --color-travertine: #efece4;
+  --color-sand-border: #dfd9cc;
+  --color-brass-500: #9f8252;
+
+  --font-display: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--color-brand-50);
   }
 
   h1,
   h2,
   h3,
-  h4 {
+  .font-display {
     font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
   }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.clip-gable-portal {
+  clip-path: polygon(0% 10%, 50% 0%, 100% 10%, 100% 100%, 0% 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
   }
 
   *,
