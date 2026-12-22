@@ -1,307 +1,796 @@
-import { ArrowRight, Building2, CheckCircle2, Compass, Hammer, Quote, ShieldCheck, Star } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  DraftingCompass,
+  Hammer,
+  HardHat,
+  Layers,
+  MapPin,
+  Phone,
+  Quote,
+  Ruler,
+  Star,
+} from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { HeroArchitecturalBackdrop } from '../components/HeroArchitecturalBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { ProjectCard } from '../components/ProjectCard';
-import { fetchProjects, fetchTestimonials } from '../lib/api';
-import type { ProjectSummary, Testimonial } from '../lib/types';
+import { StatusNotice } from '../components/StatusNotice';
+import { fetchProjects, fetchTestimonials, mediaUrl } from '../lib/api';
+import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
-const HeroArchitectureCanvas = lazy(() => import('../components/HeroArchitectureCanvas'));
+const PakistaniFarmhouseBuildStage = lazy(
+  () => import('../components/PakistaniFarmhouseBuildStage')
+);
 
-const PILLARS = [
+const STATIC_HERO_PLATES = [
   {
-    icon: Building2,
-    title: 'Construction',
-    summary:
-      'Complete grey structure and turnkey residential & commercial execution engineered for durability.',
-    points: ['Residential Villas & Houses', 'Commercial Plazas', 'Turnkey Project Management'],
+    src: '/images/homepageimage.jpg',
+    alt: 'Structural construction framework by KHI Tameraat',
+    tag: 'Structural Engineering',
+    caption: 'Precision multi-storey framing and supervised concrete delivery.',
+    to: '/projects',
   },
   {
-    icon: Hammer,
-    title: 'Renovation',
-    summary:
-      'Structural retrofitting, contemporary facades, kitchen/bath upgrades, and workspace transformations.',
-    points: ['Structural Repairs & Extensions', 'Modern Interior Remodels', 'Office Fit-Outs'],
-  },
-  {
-    icon: Compass,
-    title: 'Architectural Design',
-    summary:
-      'Space-optimized floor plans, realistic 3D elevations, and coordinated MEP & landscape layouts.',
-    points: ['2D & Structural Drawings', '3D Visualization', 'Interior & Space Planning'],
+    src: '/images/imagenexttorennovationinservices.jpg',
+    alt: 'Interior architectural doorway renovation by KHI Tameraat',
+    tag: 'Interior Craft & Remodeling',
+    caption: 'Classical proportions restored with modern functional finishes.',
+    to: '/services',
   },
 ] as const;
 
-const METRICS = [
-  { value: '15+ Years', label: 'Field Engineering Experience' },
-  { value: '100+', label: 'Projects Delivered' },
-  { value: 'Turnkey', label: 'Design-to-Handover Execution' },
-  { value: '5.0 / 5', label: 'Client Satisfaction Rating' },
+const STUDIO_METRICS = [
+  { numeral: 'I.', value: '100+', label: 'Projects Completed', detail: 'Residential & Commercial' },
+  { numeral: 'II.', value: '50+', label: 'Satisfied Clients', detail: 'Homeowners & Institutions' },
+  { numeral: 'III.', value: '15+', label: 'Years in Practice', detail: 'Established Across Punjab & Capital' },
+  { numeral: 'IV.', value: '30+', label: 'Team Specialists', detail: 'Civil Engineers & Managers' },
+] as const;
+
+const MARQUEE_ITEMS = [
+  'Custom Residences',
+  'Commercial Plazas',
+  'Institutional Buildings',
+  'Turnkey Renovations',
+  'Architectural 3D Design',
+  'Supervised Civil Execution',
+] as const;
+
+const SERVICE_DISCIPLINES = [
+  {
+    roman: 'I',
+    title: 'Construction Services',
+    subtitle: 'From Foundation to Finish',
+    description:
+      'Complete grey-structure engineering and luxury turnkey finishing for modern residences, farmhouses, educational campuses, and commercial plazas.',
+    image: '/images/imagenexttoconstructioninservices.jpg',
+    imageAlt: 'Residential and commercial construction by KHI Tameraat',
+    specs: [
+      'Custom Residential Houses (5 Marla to 2+ Kanal)',
+      'Commercial & Institutional Buildings',
+      'Resident Site Engineer Supervision',
+    ],
+    icon: Building2,
+  },
+  {
+    roman: 'II',
+    title: 'Renovation & Remodeling',
+    subtitle: 'Transform Existing Spaces',
+    description:
+      'Structural modifications, contemporary elevation transformations, concealed MEP modernization, and warm interior fit-outs that renew existing buildings.',
+    image: '/images/imagenexttorennovationinservices.jpg',
+    imageAlt: 'Modern interior renovation showcase',
+    specs: [
+      'Complete Facade & Elevation Uplifts',
+      'Structural Layout Re-engineering',
+      'Bespoke Kitchens, Baths & Woodwork',
+    ],
+    icon: Hammer,
+  },
+  {
+    roman: 'III',
+    title: 'Architectural & 3D Design',
+    subtitle: 'Visualize Before Building',
+    description:
+      'Thoughtful spatial planning, photorealistic 3D exterior and interior visualizations, municipal submission sets, and transparent itemized BOQ costing.',
+    image: '/images/imagenexttodesigninginservices.jpg',
+    imageAlt: 'Photorealistic 3D architectural design by KHI Tameraat',
+    specs: [
+      'CDA, RDA & DHA Approval Drawing Sets',
+      'Photorealistic 3D Exterior & Interior Views',
+      'Structural Drawings & Bill of Quantities',
+    ],
+    icon: DraftingCompass,
+  },
+] as const;
+
+const DELIVERY_STEPS = [
+  {
+    roman: 'I.',
+    title: 'Consultation & Feasibility',
+    text: 'On-site plot review, orientation study, by-law guidance, and clear baseline cost projection.',
+    icon: Compass,
+  },
+  {
+    roman: 'II.',
+    title: 'Spatial & 3D Architecture',
+    text: 'Bespoke floor plans, 3D elevation modeling, and full structural & MEP shop drawings before groundwork.',
+    icon: Ruler,
+  },
+  {
+    roman: 'III.',
+    title: 'Supervised Site Execution',
+    text: 'Daily resident engineering oversight over steel tying, concrete pouring, curing, and finish carpentry.',
+    icon: HardHat,
+  },
+  {
+    roman: 'IV.',
+    title: 'Testing & Final Handover',
+    text: 'Pressure checks, electrical balancing, detailed snag resolution, and keys delivered on commitment.',
+    icon: Layers,
+  },
 ] as const;
 
 export function HomePage() {
-  const pageRef = useRef<HTMLDivElement | null>(null);
-  const [featuredProjects, setFeaturedProjects] = useState<ProjectSummary[]>([]);
-  const [featuredReviews, setFeaturedReviews] = useState<Testimonial[]>([]);
+  const scopeRef = useRef<HTMLDivElement>(null);
+  const [heroPlateIdx, setHeroPlateIdx] = useState(0);
+  const [activeDisciplineIdx, setActiveDisciplineIdx] = useState(0);
+  const [activeReviewIdx, setActiveReviewIdx] = useState(0);
 
-  useGsapReveal(pageRef);
+  useGsapReveal(scopeRef);
+
+  const projectsQuery = useAsyncQuery('home-featured-projects', (signal) =>
+    fetchProjects({ featured: true, size: 6 }, signal)
+  );
+
+  const testimonialsQuery = useAsyncQuery('home-featured-testimonials', (signal) =>
+    fetchTestimonials(undefined, signal)
+  );
+
+  const featuredProjects = projectsQuery.data?.content ?? [];
+  const heroProject = featuredProjects[0] ?? null;
+  const secondaryProjects = featuredProjects.slice(1, 5);
+
+  const dynamicProjectPlates = featuredProjects
+    .filter((p) => p.coverImage)
+    .slice(0, 4)
+    .map((p) => ({
+      src: mediaUrl(p.coverImage?.url),
+      alt: p.coverImage?.altText ?? p.title,
+      tag: `${p.areaLabel ?? p.category} · ${p.location}`,
+      caption: p.title,
+      to: `/projects/${p.slug}`,
+    }));
+
+  const heroPlates = dynamicProjectPlates.length > 0 ? dynamicProjectPlates : STATIC_HERO_PLATES;
+  const safeHeroPlateIdx = heroPlateIdx % heroPlates.length;
+  const activeHeroPlate = heroPlates[safeHeroPlateIdx];
 
   useEffect(() => {
-    const controller = new AbortController();
+    const id = window.setInterval(() => {
+      setHeroPlateIdx((i) => (i + 1) % heroPlates.length);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, [heroPlates.length]);
 
-    fetchProjects({ featured: true, size: 3 }, controller.signal)
-      .then((res) => setFeaturedProjects(res.content))
-      .catch(() => {
-        // Gracefully keep section hidden when offline or empty
-      });
-
-    fetchTestimonials(true, controller.signal)
-      .then((list) => setFeaturedReviews(list.slice(0, 3)))
-      .catch(() => {
-        // Gracefully keep section hidden when offline or empty
-      });
-
-    return () => controller.abort();
-  }, []);
+  const reviews = testimonialsQuery.data ?? [];
+  const safeReviewIdx = reviews.length > 0 ? activeReviewIdx % reviews.length : 0;
+  const activeReview = reviews[safeReviewIdx] ?? null;
+  const activeDiscipline = SERVICE_DISCIPLINES[activeDisciplineIdx];
 
   return (
-    <div ref={pageRef}>
+    <div ref={scopeRef} className="overflow-x-clip">
       <PageMeta
-        title="KHI Tameraat — Construction, Renovation & Design Excellence"
-        description="KHI Tameraat (PVT) LTD delivers turnkey residential & commercial construction, renovation, and 3D architectural design in Rawalpindi, Islamabad, and across Pakistan."
+        title="KHI Tameraat (PVT) LTD | Architecture, Engineering & Construction"
+        description="Building Dreams, Creating Realities. KHI Tameraat delivers bespoke residential homes, commercial buildings, renovation, and 3D architectural design across Rawalpindi, Islamabad, Faisalabad, and Narowal."
         canonicalPath="/"
       />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-brand-950 text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -right-24 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl"
-        />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
-          <div className="lg:col-span-6">
+      {/* ── ARTISTIC LOGO-CROWN & PITCHED-GABLE TRIPTYCH HERO ── */}
+      <section className="relative overflow-hidden border-b border-sand-border bg-brand-50 pt-3 pb-12 sm:pt-4 sm:pb-16">
+        <HeroArchitecturalBackdrop />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Monumental Centered Architectural Crown Emblem */}
+          <div data-hero-stagger className="flex flex-col items-center text-center">
+            <div className="flex w-full items-center justify-center gap-6 sm:gap-10">
+              <span className="hidden h-px flex-1 bg-gradient-to-r from-transparent to-sand-border sm:block" />
+              <div className="relative flex flex-col items-center">
+                <img
+                  src="/logo.png?v=2"
+                  alt="KHI Tameraat Architectural Crest"
+                  width={465}
+                  height={271}
+                  className="h-24 w-auto object-contain drop-shadow-xs sm:h-28 lg:h-32"
+                />
+              </div>
+              <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-sand-border sm:block" />
+            </div>
+            <p className="mt-2.5 text-[11px] font-semibold tracking-[0.26em] text-stone-600 uppercase">
+              Architects &middot; Structural Engineers &middot; Turnkey Builders
+            </p>
             <span
-              data-hero-stagger
-              className="inline-flex items-center gap-2 rounded-full border border-brand-300/30 bg-brand-900/80 px-3.5 py-1 text-xs font-semibold tracking-widest text-brand-300 uppercase"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              KHI Tameraat (PVT) LTD
-            </span>
-            <h1
-              data-hero-stagger
-              className="mt-6 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-[3.25rem]"
-            >
-              Engineering Modern Landmarks Across Pakistan
-            </h1>
-            <p
-              data-hero-stagger
-              className="mt-5 max-w-xl text-base leading-relaxed text-stone-300 sm:text-lg"
-            >
-              From architectural 3D concepts to grey structure and turnkey handover, we build
-              high-integrity homes, plazas, and bespoke renovations with transparent milestones.
-            </p>
-            <div data-hero-stagger className="mt-8 flex flex-wrap gap-4">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-300 px-6 py-3.5 text-sm font-semibold text-brand-950 transition hover:bg-white"
-              >
-                Explore Portfolio
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center rounded-full border border-stone-500 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-brand-300 hover:text-brand-300"
-              >
-                Request a Quote
-              </Link>
-            </div>
+              aria-hidden="true"
+              className="mt-2.5 hidden h-5 w-px bg-gradient-to-b from-brand-700/50 to-transparent lg:block"
+            />
           </div>
 
-          <div data-hero-stagger className="lg:col-span-6">
-            <Suspense
-              fallback={
-                <div className="flex h-[360px] items-center justify-center rounded-2xl border border-brand-700/60 bg-brand-900/60 text-xs font-medium tracking-widest text-brand-300 uppercase sm:h-[430px]">
-                  Loading 3D Architectural Model...
-                </div>
-              }
-            >
-              <HeroArchitectureCanvas />
-            </Suspense>
-          </div>
-        </div>
-      </section>
-
-      {/* Metrics Strip */}
-      <section className="border-b border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {METRICS.map((item) => (
-            <div key={item.label} data-reveal className="text-center lg:text-left">
-              <p className="font-display text-2xl font-bold text-brand-900 sm:text-3xl">
-                {item.value}
+          {/* Balanced Symmetrical 3-Part Triptych Echoing the Gable Crest Directly Above */}
+          <div className="mt-4 grid items-center gap-8 lg:mt-2 lg:grid-cols-12 lg:gap-8">
+            {/* Left Editorial Wing */}
+            <div data-hero-stagger className="flex flex-col justify-center lg:col-span-4">
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                Since 2010 &middot; (PVT) LTD
               </p>
-              <p className="mt-1 text-xs font-medium text-stone-600 sm:text-sm">{item.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+              <h1 className="mt-2.5 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight text-stone-900 sm:text-5xl xl:text-[3.25rem]">
+                <span className="block sm:whitespace-nowrap">Building Dreams,</span>
+                <span className="block italic font-medium text-brand-700 sm:whitespace-nowrap">
+                  Creating Realities.
+                </span>
+              </h1>
 
-      {/* Core Services */}
-      <section className="mx-auto max-w-7xl px-4 py-18 sm:px-6 lg:px-8">
-        <div data-reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-display text-xs font-semibold tracking-widest text-brand-700 uppercase">
-              What We Do
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-stone-900 sm:text-4xl">
-              End-to-End Building Solutions
-            </h2>
-          </div>
-          <Link
-            to="/services"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:text-brand-950"
-          >
-            View all services &amp; workflow
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {PILLARS.map(({ icon: Icon, title, summary, points }) => (
-            <article
-              key={title}
-              data-reveal
-              className="flex flex-col rounded-2xl border border-stone-200 bg-white p-7 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className="inline-flex w-fit rounded-xl bg-brand-100 p-3 text-brand-800">
-                <Icon className="h-6 w-6" />
+              <div className="mt-6 grid grid-cols-3 border-t border-sand-border pt-5 text-[11px] font-medium text-stone-600 sm:text-xs">
+                <div className="pr-3">
+                  <span className="block font-display text-2xl font-bold text-stone-900 sm:text-[1.75rem]">
+                    100+
+                  </span>
+                  <span className="mt-0.5 block">Completed Builds</span>
+                </div>
+                <div className="border-l border-sand-border px-3">
+                  <span className="block font-display text-2xl font-bold text-brand-700 sm:text-[1.75rem]">
+                    15+ <span className="text-base italic font-medium">Yrs</span>
+                  </span>
+                  <span className="mt-0.5 block">Field Craft</span>
+                </div>
+                <div className="border-l border-sand-border pl-3">
+                  <span className="block font-display text-2xl font-bold text-stone-900 sm:text-[1.75rem]">
+                    30+
+                  </span>
+                  <span className="mt-0.5 block">Engineers</span>
+                </div>
               </div>
-              <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">{summary}</p>
-              <ul className="mt-5 space-y-2 border-t border-stone-100 pt-4 text-xs font-medium text-stone-700">
-                {points.map((pt) => (
-                  <li key={pt} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-700" />
-                    {pt}
-                  </li>
+            </div>
+
+            {/* Center Gable Photographic Portal Mirroring the Logo Crest Angle */}
+            <div data-hero-stagger className="relative lg:col-span-4">
+              <div className="clip-gable-portal relative h-[340px] w-full overflow-hidden bg-travertine shadow-2xl sm:h-[400px] lg:h-[430px]">
+                {heroPlates.map((plate, idx) => (
+                  <img
+                    key={plate.src}
+                    src={plate.src}
+                    alt={plate.alt}
+                    className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-out ${
+                      idx === safeHeroPlateIdx ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
+                    }`}
+                  />
                 ))}
-              </ul>
-            </article>
-          ))}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                <div className="absolute right-5 bottom-5 left-5 text-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[10px] font-semibold tracking-[0.18em] text-brand-300 uppercase">
+                      {activeHeroPlate.tag}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {heroPlates.map((plate, idx) => (
+                        <button
+                          key={plate.tag}
+                          type="button"
+                          aria-label={`View ${plate.tag}`}
+                          onClick={() => setHeroPlateIdx(idx)}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            idx === safeHeroPlateIdx ? 'w-6 bg-white' : 'w-1.5 bg-white/45'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <Link
+                    to={activeHeroPlate.to}
+                    className="mt-1.5 block font-display text-base leading-snug italic text-stone-100 transition hover:text-brand-300 sm:text-lg"
+                  >
+                    {activeHeroPlate.caption}
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Editorial Wing */}
+            <div data-hero-stagger className="flex flex-col justify-center lg:col-span-4">
+              <p className="text-sm leading-relaxed text-stone-600 sm:text-[15px]">
+                Under the guidance of registered civil engineers and project directors, we turn
+                residential plots, educational institutions, and commercial developments into serene,
+                structurally sound landmarks.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-sand-border pt-5">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3.5 text-[11px] font-semibold tracking-widest text-white uppercase shadow-md transition duration-300 hover:bg-brand-800"
+                >
+                  Commission a Build
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  to="/projects"
+                  className="group inline-flex items-center gap-1.5 border-b border-stone-400 pb-0.5 text-[11px] font-semibold tracking-widest text-stone-800 uppercase transition hover:border-brand-700 hover:text-brand-700"
+                >
+                  Built Archive
+                  <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Featured Projects (when published projects exist) */}
-      {featuredProjects.length > 0 && (
-        <section className="border-t border-stone-200 bg-stone-100/70 py-18">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-display text-xs font-semibold tracking-widest text-brand-700 uppercase">
-                  Portfolio Highlights
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-stone-900 sm:text-4xl">
-                  Featured Projects
-                </h2>
-              </div>
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:text-brand-950"
+      {/* ── ARCHITECTURAL PROVENANCE MARQUEE ── */}
+      <div className="overflow-hidden border-b border-white/10 bg-brand-950 py-3.5 text-stone-200">
+        <div className="animate-marquee items-center gap-9">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span key={`${item}-${idx}`} className="inline-flex items-center gap-9">
+              <span className="font-display text-base tracking-wide italic sm:text-lg">{item}</span>
+              <span className="h-1.5 w-1.5 rotate-45 bg-brand-400" aria-hidden="true" />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── SCROLL-DRIVEN GROUND-UP 1-KANAL PAKISTANI FARMHOUSE CONSTRUCTION ── */}
+      <Suspense
+        fallback={
+          <div className="flex min-h-[260vh] items-start justify-center border-b border-sand-border bg-brand-50 pt-36 text-sm text-stone-600 lg:min-h-[340vh]">
+            Loading Architectural Scene...
+          </div>
+        }
+      >
+        <PakistaniFarmhouseBuildStage />
+      </Suspense>
+
+      {/* ── PRACTICE MANIFESTO & ARCHITECTURAL LEDGER ── */}
+      <section className="bg-white py-16 sm:py-22">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-12 lg:grid-cols-12">
+            <div data-reveal className="relative lg:col-span-5">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none font-display text-[6rem] leading-none font-bold text-stone-100 select-none sm:text-[7.5rem]"
               >
-                Browse full portfolio
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+                15+
+              </span>
+              <div className="-mt-10 sm:-mt-12">
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                  About The Practice
+                </p>
+                <h2 className="mt-2.5 font-display text-3xl leading-[1.1] font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.7rem]">
+                  Thoughtful structures built for{' '}
+                  <span className="italic text-brand-700">generations.</span>
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-[15px]">
+                  At KHI Tameraat (PVT) LTD, every residence and commercial project begins with
+                  careful spatial proportioning, verified structural engineering, and honest
+                  material procurement — giving families lasting peace of mind.
+                </p>
+                <Link
+                  to="/team"
+                  className="mt-6 inline-flex items-center gap-2 border-b border-brand-700 pb-0.5 text-[11px] font-semibold tracking-widest text-brand-700 uppercase transition hover:text-brand-800"
+                >
+                  Meet Leadership &amp; Engineers
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {featuredProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+              {STUDIO_METRICS.map((metric) => (
+                <div
+                  key={metric.label}
+                  data-reveal
+                  className="group relative overflow-hidden rounded-3xl border border-sand-border bg-brand-50 p-6 transition duration-300 hover:border-brand-700/45 hover:bg-white hover:shadow-lg sm:p-7"
+                >
+                  <span className="font-display text-lg italic text-stone-400">
+                    {metric.numeral}
+                  </span>
+                  <p className="mt-3 font-display text-4xl font-bold tracking-tight text-stone-900 transition group-hover:text-brand-700 sm:text-[2.65rem]">
+                    {metric.value}
+                  </p>
+                  <p className="mt-1.5 text-sm font-semibold text-stone-800">{metric.label}</p>
+                  <p className="mt-0.5 text-xs text-stone-500">{metric.detail}</p>
+                </div>
               ))}
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* Featured Testimonials (when published reviews exist) */}
-      {featuredReviews.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-18 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      {/* ── INTERACTIVE ARCHITECTURAL MONOGRAPH SERVICES ── */}
+      <section className="border-y border-sand-border bg-travertine py-16 sm:py-22">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 border-b border-sand-border pb-7 sm:flex-row sm:items-end" data-reveal>
             <div>
-              <p className="font-display text-xs font-semibold tracking-widest text-brand-700 uppercase">
-                Client Trust
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                Architectural Disciplines
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold text-stone-900 sm:text-4xl">
-                What Clients Say
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.7rem]">
+                Craft, Design &amp; Turnkey Delivery
               </h2>
             </div>
             <Link
-              to="/testimonials"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:text-brand-950"
+              to="/services"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-400/70 bg-brand-50 px-6 py-3 text-xs font-semibold tracking-widest text-stone-800 uppercase transition hover:border-brand-700 hover:bg-brand-700 hover:text-white"
             >
-              Read all reviews
-              <ArrowRight className="h-4 w-4" />
+              Full Service Portfolio
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {featuredReviews.map((item) => (
-              <blockquote
-                key={item.id}
-                className="flex flex-col rounded-2xl border border-stone-200 bg-white p-7 shadow-sm"
-              >
-                <div className="flex items-center justify-between">
-                  <Quote className="h-5 w-5 text-brand-700" />
-                  <div className="flex items-center gap-0.5 text-amber-500" aria-label={`${item.rating} out of 5 stars`}>
-                    {Array.from({ length: item.rating }).map((_, idx) => (
-                      <Star key={idx} className="h-4 w-4 fill-current" />
+          <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
+            {/* Selector Stack */}
+            <div className="flex flex-col justify-between gap-4 lg:col-span-5" data-reveal>
+              {SERVICE_DISCIPLINES.map((service, idx) => {
+                const Icon = service.icon;
+                const isActive = idx === activeDisciplineIdx;
+                return (
+                  <button
+                    key={service.title}
+                    type="button"
+                    onClick={() => setActiveDisciplineIdx(idx)}
+                    className={`group flex flex-1 flex-col justify-between rounded-3xl border p-6 text-left transition duration-300 sm:p-7 ${
+                      isActive
+                        ? 'border-brand-700 bg-white shadow-xl'
+                        : 'border-sand-border bg-brand-50/75 hover:border-stone-400 hover:bg-white'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-display text-2xl italic text-brand-700">
+                          {service.roman}.
+                        </span>
+                        <span
+                          className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${
+                            isActive
+                              ? 'bg-brand-700 text-white'
+                              : 'bg-brand-100 text-brand-700 group-hover:bg-brand-700 group-hover:text-white'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                      </div>
+                      <h3 className="mt-4 font-display text-2xl font-semibold text-stone-900 sm:text-[1.7rem]">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                        {service.description}
+                      </p>
+                    </div>
+
+                    {isActive && (
+                      <div className="mt-5 flex flex-wrap gap-2 border-t border-stone-100 pt-4">
+                        {service.specs.map((spec) => (
+                          <span
+                            key={spec}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-stone-700"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-brand-700" />
+                            {spec}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Dramatic Tall Photographic Plate */}
+            <div className="lg:col-span-7" data-reveal>
+              <div className="relative flex h-full min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl border border-sand-border bg-white shadow-xl sm:min-h-[540px]">
+                <img
+                  key={activeDiscipline.image}
+                  src={activeDiscipline.image}
+                  alt={activeDiscipline.imageAlt}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-700"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+
+                <div className="relative z-10 flex flex-col justify-between gap-5 p-7 text-white sm:flex-row sm:items-end sm:p-10">
+                  <div>
+                    <p className="text-xs font-semibold tracking-[0.2em] text-brand-300 uppercase">
+                      {activeDiscipline.subtitle}
+                    </p>
+                    <h3 className="mt-2 font-display text-3xl font-semibold text-white sm:text-4xl">
+                      {activeDiscipline.title}
+                    </h3>
+                  </div>
+                  <Link
+                    to="/contact"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-50 px-6 py-3.5 text-xs font-semibold tracking-widest text-stone-900 uppercase transition hover:bg-brand-100"
+                  >
+                    Request Scope Quote
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SELECTED PORTFOLIO EXHIBITION ── */}
+      <section className="bg-white py-16 sm:py-22">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 border-b border-stone-200 pb-7 sm:flex-row sm:items-end" data-reveal>
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                Selected Works
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.7rem]">
+                Built Landmarks Across Pakistan
+              </h2>
+            </div>
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-2 border-b border-brand-700 pb-1 text-xs font-semibold tracking-widest text-brand-700 uppercase transition hover:text-brand-800"
+            >
+              View Complete Archive
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-12 space-y-10">
+            {projectsQuery.loading && (
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="h-96 animate-pulse rounded-3xl border border-sand-border bg-brand-50"
+                  />
+                ))}
+              </div>
+            )}
+
+            {projectsQuery.error && (
+              <StatusNotice
+                variant="error"
+                title="Portfolio unavailable right now"
+                message={projectsQuery.error}
+                onRetry={projectsQuery.retry}
+              />
+            )}
+
+            {!projectsQuery.loading && !projectsQuery.error && featuredProjects.length === 0 && (
+              <StatusNotice
+                variant="empty"
+                title="Portfolio loading shortly"
+                message="Featured KHI Tameraat residences and institutional builds will appear here."
+              />
+            )}
+
+            {!projectsQuery.loading && heroProject && (
+              <>
+                <ProjectCard project={heroProject} featuredLayout />
+                {secondaryProjects.length > 0 && (
+                  <div className="grid gap-8 md:grid-cols-2">
+                    {secondaryProjects.map((project) => (
+                      <ProjectCard key={project.id} project={project} />
                     ))}
                   </div>
-                </div>
-                <p className="mt-4 flex-1 text-sm leading-relaxed text-stone-700">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-                <footer className="mt-5 border-t border-stone-100 pt-4">
-                  <p className="font-display text-sm font-semibold text-stone-900">
-                    {item.clientName}
-                  </p>
-                  {item.projectLabel && (
-                    <p className="text-xs text-stone-500">{item.projectLabel}</p>
-                  )}
-                </footer>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ── EARTHY TIMBER ARCHITECTURAL PROCESS CHAPTER ── */}
+      <section className="bg-brand-950 py-16 text-stone-100 sm:py-22">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-12 lg:grid-cols-12">
+            <div className="lg:sticky lg:top-24 lg:col-span-5" data-reveal>
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-400 uppercase">
+                Methodology
+              </p>
+              <h2 className="mt-2.5 font-display text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.7rem]">
+                How Craft Turns Into{' '}
+                <span className="italic text-brand-400">Architecture.</span>
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-stone-300 sm:text-base">
+                Great builds feel effortless because every beam, elevation ratio, and material
+                delivery is settled long before formwork rises. Our four-stage practice protects your
+                schedule and investment.
+              </p>
+              <blockquote className="mt-8 border-l-2 border-brand-400 pl-5 font-display text-xl italic text-stone-200">
+                &ldquo;Enduring architecture honors both the family inside and the land beneath
+                it.&rdquo;
               </blockquote>
-            ))}
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+              {DELIVERY_STEPS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.roman}
+                    data-reveal
+                    className="flex flex-col justify-between rounded-3xl border border-white/12 bg-brand-900/70 p-7 transition hover:border-brand-400/50"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-display text-3xl font-semibold italic text-brand-400">
+                          {item.roman}
+                        </span>
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-brand-300">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                      </div>
+                      <h3 className="mt-6 font-display text-2xl font-semibold text-white">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-stone-300">{item.text}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── EDITORIAL CLIENT TESTIMONIALS STAGE ── */}
+      {!testimonialsQuery.error && activeReview && (
+        <section className="border-b border-sand-border bg-brand-50 py-16 sm:py-22">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-4" data-reveal>
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                  Client Perspectives
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-semibold text-stone-900 sm:text-4xl lg:text-[2.7rem]">
+                  Trusted by Homeowners
+                </h2>
+                <div className="mt-6 flex items-center gap-2 text-amber-500">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-500" />
+                  ))}
+                  <span className="ml-2 text-xs font-semibold text-stone-700">
+                    5.0 Client Rating
+                  </span>
+                </div>
+
+                <div className="mt-8 flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Previous client review"
+                    onClick={() =>
+                      setActiveReviewIdx((i) => (i - 1 + reviews.length) % reviews.length)
+                    }
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 transition hover:border-brand-700 hover:bg-brand-700 hover:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next client review"
+                    onClick={() => setActiveReviewIdx((i) => (i + 1) % reviews.length)}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 transition hover:border-brand-700 hover:bg-brand-700 hover:text-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <Link
+                    to="/testimonials"
+                    className="ml-3 border-b border-stone-400 pb-0.5 text-xs font-semibold tracking-wider text-stone-700 uppercase hover:border-brand-700 hover:text-brand-700"
+                  >
+                    All {reviews.length} Stories
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8" data-reveal>
+                <div className="rounded-3xl border border-sand-border bg-white p-8 shadow-sm sm:p-12">
+                  <Quote className="h-8 w-8 text-brand-700/40" />
+                  <blockquote className="mt-4 font-display text-xl leading-snug font-medium italic text-stone-900 sm:text-2xl lg:text-[1.75rem]">
+                    &ldquo;{activeReview.quote}&rdquo;
+                  </blockquote>
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200/80 pt-6">
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 font-display text-lg font-bold text-white">
+                        {activeReview.clientName.charAt(0)}
+                      </div>
+                      <div>
+                        <p className="font-display text-xl font-bold text-stone-900">
+                          {activeReview.clientName}
+                        </p>
+                        <p className="text-xs font-medium text-stone-500">
+                          {activeReview.projectLabel ?? 'Verified Client'}
+                          {activeReview.reviewDate ? ` · ${activeReview.reviewDate}` : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {reviews.map((rev, idx) => (
+                        <button
+                          key={rev.id}
+                          type="button"
+                          onClick={() => setActiveReviewIdx(idx)}
+                          className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                            idx === safeReviewIdx
+                              ? 'bg-brand-700 text-white'
+                              : 'bg-travertine text-stone-600 hover:bg-stone-300'
+                          }`}
+                        >
+                          {rev.clientName.split(' ').slice(-1)[0]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       )}
 
-      {/* High-contrast CTA Banner */}
-      <section className="mx-auto max-w-7xl px-4 pb-18 sm:px-6 lg:px-8">
-        <div
-          data-reveal
-          className="flex flex-col items-start justify-between gap-8 rounded-3xl bg-gradient-to-r from-brand-950 via-brand-900 to-brand-800 p-8 text-white shadow-xl sm:p-12 lg:flex-row lg:items-center"
-        >
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">
-              Planning a New Build or Renovation?
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-stone-200 sm:text-base">
-              Speak directly with our Rawalpindi engineering desk for plot assessment, BOQ
-              estimates, and 3D architectural planning.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/contact"
-              className="rounded-full bg-brand-300 px-6 py-3 text-sm font-semibold text-brand-950 transition hover:bg-white"
-            >
-              Get a Free Consultation
-            </Link>
-            <a
-              href="tel:+923121955286"
-              className="rounded-full border border-brand-300/50 px-6 py-3 text-sm font-semibold text-white transition hover:border-brand-300 hover:bg-brand-800"
-            >
-              Call +92 312 1955286
-            </a>
+      {/* ── SCULPTURAL SPLIT CLOSING COMMISSION ATELIER ── */}
+      <section className="bg-brand-50 py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div
+            data-reveal
+            className="grid overflow-hidden rounded-3xl border border-sand-border bg-brand-900 text-white shadow-2xl lg:grid-cols-12"
+          >
+            <div className="relative min-h-[260px] overflow-hidden lg:col-span-5">
+              <img
+                src={
+                  heroProject?.coverImage
+                    ? mediaUrl(heroProject.coverImage.url)
+                    : '/images/homepageimage.jpg'
+                }
+                alt={heroProject?.title ?? 'KHI Tameraat completed architectural residence'}
+                data-reveal-photo
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-brand-950/20" />
+            </div>
+
+            <div className="flex flex-col justify-between p-8 sm:p-11 lg:col-span-7 lg:p-12">
+              <div>
+                <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-brand-300 uppercase">
+                  <MapPin className="h-3.5 w-3.5" />
+                  Office # 431, Block D, Satellite Town, Rawalpindi
+                </p>
+                <h2 className="mt-3 font-display text-3xl leading-[1.08] font-semibold text-white sm:text-4xl lg:text-[2.65rem]">
+                  Ready to shape your residence or commercial landmark?
+                </h2>
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-stone-200 sm:text-base">
+                  Book a consultation with our senior engineers for architectural planning, grey
+                  structure schedules, and turnkey build proposals tailored to your plot.
+                </p>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-xs font-semibold tracking-widest text-brand-950 uppercase transition hover:bg-brand-100"
+                >
+                  Schedule Consultation
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="tel:+923121955286"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-white/20"
+                >
+                  <Phone className="h-4 w-4" />
+                  +92 312 1955286
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

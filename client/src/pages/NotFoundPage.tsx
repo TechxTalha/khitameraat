@@ -1,22 +1,22 @@
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center sm:px-6">
-      <p className="font-display text-sm font-semibold uppercase tracking-widest text-brand-700">
-        404
-      </p>
-      <h1 className="mt-3 font-display text-3xl font-bold text-stone-900 sm:text-4xl">
+    <section className="mx-auto flex max-w-4xl flex-col items-center px-4 py-32 text-center sm:px-6">
+      <p className="font-display text-3xl italic text-brand-700">404</p>
+      <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight text-stone-900 sm:text-6xl">
         Page Not Found
       </h1>
-      <p className="mt-3 text-base text-stone-600">
-        The page you are looking for does not exist or has been moved.
+      <p className="mt-4 max-w-md text-sm leading-relaxed text-stone-600 sm:text-base">
+        The page you are looking for does not exist or may have been moved.
       </p>
       <Link
         to="/"
-        className="mt-8 rounded-full bg-brand-800 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-900"
+        className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-700 px-7 py-3.5 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-brand-800"
       >
-        Back to Home
+        <ArrowLeft className="h-4 w-4" />
+        Return Home
       </Link>
     </section>
   );

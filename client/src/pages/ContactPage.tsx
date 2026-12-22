@@ -1,4 +1,4 @@
-import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { PageMeta } from '../components/PageMeta';
 import { ApiError, submitLead } from '../lib/api';
@@ -29,6 +29,44 @@ const SERVICE_OPTIONS = [
   'Renovation & Remodeling',
   'Architectural & 3D Design',
   'Consultation / BOQ Estimate',
+] as const;
+
+const STUDIO_CHANNELS = [
+  {
+    icon: Phone,
+    title: 'Direct Phone Lines',
+    primary: '+92 312 1955286',
+    secondary: '+92 311 1144888',
+    href: 'tel:+923121955286',
+  },
+  {
+    icon: Mail,
+    title: 'Studio Email',
+    primary: 'info@khitameraat.com',
+    secondary: 'Consultations, BOQs & architectural sets',
+    href: 'mailto:info@khitameraat.com',
+  },
+  {
+    icon: MapPin,
+    title: 'Head Office',
+    primary: 'Office # 431, Block D',
+    secondary: 'Satellite Town, Rawalpindi',
+    href: null,
+  },
+  {
+    icon: Clock,
+    title: 'Visiting Hours',
+    primary: 'Mon – Sat · 9:00 AM – 6:00 PM',
+    secondary: 'Sunday: Closed (Site Visits by Appt)',
+    href: null,
+  },
+] as const;
+
+const SOCIAL_CHANNELS = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/khitameraat/' },
+  { label: 'Instagram', href: 'https://www.instagram.com/khitameraat' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@khi.tameraat' },
+  { label: 'Facebook', href: 'https://www.facebook.com/share/14Ubg4LPtra/' },
 ] as const;
 
 export function ContactPage() {
@@ -128,54 +166,77 @@ export function ContactPage() {
   };
 
   return (
-    <div>
+    <div className="bg-brand-50">
       <PageMeta
-        title="Contact Us"
-        description="Contact KHI Tameraat (PVT) LTD in Rawalpindi for construction, renovation, and architectural design quotes."
+        title="Contact & Studio Inquiry"
+        description="Contact KHI Tameraat (PVT) LTD in Satellite Town, Rawalpindi for residential construction, commercial projects, renovation, and architectural design."
         canonicalPath="/contact"
       />
 
-      <section className="bg-brand-950 py-16 text-white">
+      {/* Sculptural Split Masthead */}
+      <section className="border-b border-sand-border bg-travertine py-16 sm:py-22">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="font-display text-xs font-semibold tracking-widest text-brand-300 uppercase">
-            Start a Conversation
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Contact Us</h1>
-          <p className="mt-4 max-w-2xl text-base text-stone-300">
-            Share your plot dimensions, location, and scope. Our engineering team will respond with
-            guidance and a consultation schedule.
-          </p>
+          <div className="grid items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <p className="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                Studio Inquiries
+              </p>
+              <h1 className="mt-3 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem]">
+                Begin Your{' '}
+                <span className="italic font-medium text-brand-700">Project Conversation.</span>
+              </h1>
+            </div>
+            <p className="text-sm leading-relaxed text-stone-600 sm:text-base lg:col-span-4">
+              Share your plot measurements, location, and architectural aspirations. Our leadership
+              desk prepares clear timelines and estimates.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
-        {/* Form */}
-        <div className="rounded-3xl border border-stone-200 bg-white p-7 shadow-sm sm:p-10 lg:col-span-7">
-          <h2 className="font-display text-2xl font-bold text-stone-900">Send Us a Message</h2>
+      {/* Main Two-Column Consultation Desk */}
+      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8">
+        {/* Minimalist Architectural Form Card */}
+        <div className="rounded-3xl border border-sand-border bg-white p-8 shadow-sm sm:p-11 lg:col-span-7">
+          <p className="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">
+            Direct Brief
+          </p>
+          <h2 className="mt-1 font-display text-3xl font-semibold text-stone-900 sm:text-4xl">
+            Send Your Project Specifications
+          </h2>
           <p className="mt-2 text-sm text-stone-600">
-            Submitted directly to our engineering desk — protected and tracked.
+            Reviewed directly by our engineering team in Satellite Town, Rawalpindi.
           </p>
 
           {submittedMsg && (
-            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-              <div>
-                <p className="font-semibold">Inquiry Received</p>
-                <p className="mt-0.5">{submittedMsg}</p>
-              </div>
+            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-600/30 bg-brand-100/70 p-4 text-sm text-brand-900">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+              <p>{submittedMsg}</p>
             </div>
           )}
 
           {errorMsg && (
-            <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-              {errorMsg}
+            <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+              <p className="font-semibold">{errorMsg}</p>
+              {Object.keys(fieldErrors).length > 0 && (
+                <ul className="mt-2 list-disc pl-5 text-xs">
+                  {Object.entries(fieldErrors).map(([field, msg]) => (
+                    <li key={field}>
+                      {field}: {msg}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+            <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label htmlFor="lead-name" className="block text-xs font-semibold text-stone-700 uppercase">
+                <label
+                  htmlFor="lead-name"
+                  className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase"
+                >
                   Full Name *
                 </label>
                 <input
@@ -184,32 +245,16 @@ export function ContactPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-brand-700 focus:outline-none"
-                  placeholder="Your name"
+                  placeholder="Enter your name"
+                  className="mt-2 w-full rounded-xl border border-sand-border bg-brand-50 px-4 py-3.5 text-sm text-stone-900 outline-none transition focus:border-brand-700 focus:bg-white"
                 />
-                {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>}
               </div>
 
               <div>
-                <label htmlFor="lead-phone" className="block text-xs font-semibold text-stone-700 uppercase">
-                  Phone / WhatsApp *
-                </label>
-                <input
-                  id="lead-phone"
-                  type="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-brand-700 focus:outline-none"
-                  placeholder="+92 3XX XXXXXXX"
-                />
-                {fieldErrors.phone && <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>}
-              </div>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="lead-email" className="block text-xs font-semibold text-stone-700 uppercase">
+                <label
+                  htmlFor="lead-email"
+                  className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase"
+                >
                   Email Address *
                 </label>
                 <input
@@ -218,21 +263,43 @@ export function ContactPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-brand-700 focus:outline-none"
                   placeholder="you@example.com"
+                  className="mt-2 w-full rounded-xl border border-sand-border bg-brand-50 px-4 py-3.5 text-sm text-stone-900 outline-none transition focus:border-brand-700 focus:bg-white"
                 />
-                {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
+              </div>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="lead-phone"
+                  className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase"
+                >
+                  Phone / WhatsApp *
+                </label>
+                <input
+                  id="lead-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+92 300 0000000"
+                  className="mt-2 w-full rounded-xl border border-sand-border bg-brand-50 px-4 py-3.5 text-sm text-stone-900 outline-none transition focus:border-brand-700 focus:bg-white"
+                />
               </div>
 
               <div>
-                <label htmlFor="lead-service" className="block text-xs font-semibold text-stone-700 uppercase">
-                  Service Needed
+                <label
+                  htmlFor="lead-service"
+                  className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase"
+                >
+                  Service Discipline
                 </label>
                 <select
                   id="lead-service"
                   value={serviceType}
                   onChange={(e) => setServiceType(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:border-brand-700 focus:outline-none"
+                  className="mt-2 w-full rounded-xl border border-sand-border bg-brand-50 px-4 py-3.5 text-sm text-stone-900 outline-none transition focus:border-brand-700 focus:bg-white"
                 >
                   {SERVICE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -244,112 +311,144 @@ export function ContactPage() {
             </div>
 
             <div>
-              <label htmlFor="lead-location" className="block text-xs font-semibold text-stone-700 uppercase">
-                Plot City / Society
+              <label
+                htmlFor="lead-location"
+                className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase"
+              >
+                Plot City &amp; Sector / Size
               </label>
               <input
                 id="lead-location"
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-brand-700 focus:outline-none"
-                placeholder="e.g. Bahria Town Phase 8, Rawalpindi"
+                placeholder="e.g., 10 Marla in DHA Islamabad / Satellite Town / Faisalabad"
+                className="mt-2 w-full rounded-xl border border-sand-border bg-brand-50 px-4 py-3.5 text-sm text-stone-900 outline-none transition focus:border-brand-700 focus:bg-white"
               />
             </div>
 
             <div>
-              <label htmlFor="lead-message" className="block text-xs font-semibold text-stone-700 uppercase">
-                Project Details *
+              <label
+                htmlFor="lead-message"
+                className="block text-[11px] font-semibold tracking-wider text-stone-600 uppercase"
+              >
+                Project Brief *
               </label>
               <textarea
                 id="lead-message"
                 required
-                rows={4}
+                rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-brand-700 focus:outline-none"
-                placeholder="Share plot size (Marla/Kanal), covered area, or renovation requirements..."
+                placeholder="Share whether you need grey structure, turnkey residential construction, renovation, or 3D design..."
+                className="mt-2 w-full rounded-xl border border-sand-border bg-brand-50 px-4 py-3.5 text-sm text-stone-900 outline-none transition focus:border-brand-700 focus:bg-white"
               />
-              {fieldErrors.message && <p className="mt-1 text-xs text-red-600">{fieldErrors.message}</p>}
             </div>
 
-            {TURNSTILE_SITE_KEY && <div ref={turnstileRef} className="pt-1" />}
+            {TURNSTILE_SITE_KEY && <div ref={turnstileRef} />}
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-brand-800 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-700 px-8 py-4 text-xs font-semibold tracking-widest text-white uppercase shadow-md transition hover:bg-brand-800 disabled:opacity-60 sm:w-auto"
             >
+              {submitting ? 'Submitting...' : 'Submit Inquiry'}
               <Send className="h-4 w-4" />
-              {submitting ? 'Sending Inquiry...' : 'Submit Inquiry'}
             </button>
           </form>
         </div>
 
-        {/* Contact Info + Map */}
-        <div className="space-y-6 lg:col-span-5">
-          <div className="rounded-3xl border border-stone-200 bg-white p-7 shadow-sm">
-            <h2 className="font-display text-xl font-bold text-stone-900">Office &amp; Direct Lines</h2>
+        {/* Deep Timber Studio Directory Rail */}
+        <aside className="space-y-6 lg:col-span-5">
+          <div className="rounded-3xl bg-brand-950 p-8 text-white shadow-xl">
+            <p className="text-xs font-semibold tracking-[0.2em] text-brand-400 uppercase">
+              Practice Address
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-semibold">
+              KHI Tameraat <span className="italic text-brand-400">(PVT) LTD</span>
+            </h2>
+            <p className="mt-1 text-xs font-medium text-stone-400">
+              Building Dreams, Creating Realities
+            </p>
 
-            <div className="mt-6 space-y-5 text-sm text-stone-700">
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-brand-100 p-2.5 text-brand-800">
-                  <Phone className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold text-stone-900">Phone Numbers</p>
-                  <p className="mt-1 space-y-1">
-                    <a href="tel:+923121955286" className="block font-medium text-brand-800 hover:underline">
-                      +92 312 1955286
-                    </a>
-                    <a href="tel:+923111144888" className="block font-medium text-brand-800 hover:underline">
-                      +92 311 1144888
-                    </a>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-brand-100 p-2.5 text-brand-800">
-                  <Mail className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold text-stone-900">Email</p>
-                  <a
-                    href="mailto:info@khitameraat.com"
-                    className="mt-1 block font-medium text-brand-800 hover:underline"
+            <div className="mt-7 space-y-4">
+              {STUDIO_CHANNELS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-4 rounded-2xl border border-white/10 bg-brand-900/65 p-4"
                   >
-                    info@khitameraat.com
-                  </a>
-                </div>
-              </div>
+                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-brand-400">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold tracking-wider text-brand-400 uppercase">
+                        {item.title}
+                      </p>
+                      {item.href ? (
+                        <a
+                          href={item.href}
+                          className="mt-0.5 block text-sm font-bold text-white hover:text-brand-300"
+                        >
+                          {item.primary}
+                        </a>
+                      ) : (
+                        <p className="mt-0.5 text-sm font-bold text-white">{item.primary}</p>
+                      )}
+                      <p className="mt-0.5 text-xs text-stone-300">{item.secondary}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-brand-100 p-2.5 text-brand-800">
-                  <MapPin className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold text-stone-900">Office Location</p>
-                  <p className="mt-1 text-stone-600">
-                    Office # 431, Block D, Satellite Town, Rawalpindi, Pakistan
-                  </p>
-                </div>
+            <div className="mt-7 border-t border-white/10 pt-5">
+              <p className="text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                Connect Online
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SOCIAL_CHANNELS.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-stone-200 transition hover:border-brand-400 hover:bg-brand-700 hover:text-white"
+                  >
+                    {s.label}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-3xl border border-sand-border bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
+              <span className="text-xs font-semibold tracking-wider text-stone-800 uppercase">
+                Satellite Town Office Map
+              </span>
+              <a
+                href="https://www.google.com/maps?q=33.640507,73.072166"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-brand-700 hover:underline"
+              >
+                Open Maps &rarr;
+              </a>
+            </div>
             <iframe
-              title="KHI Tameraat Rawalpindi Office Map"
               src="https://www.google.com/maps?q=33.640507,73.072166&hl=en&z=15&output=embed"
               width="100%"
-              height="300"
+              height="270"
+              style={{ border: 0 }}
+              allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="border-0"
+              title="KHI Tameraat Head Office Satellite Town Rawalpindi"
             />
           </div>
-        </div>
+        </aside>
       </section>
     </div>
   );
