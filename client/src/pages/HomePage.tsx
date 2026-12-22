@@ -30,20 +30,24 @@ const ArchitecturalBuildStage = lazy(
   () => import('../components/ArchitecturalBuildStage')
 );
 
-const STATIC_HERO_PLATES = [
+const HERO_ATELIER_PLATES = [
   {
-    src: '/images/homepageimage.jpg',
-    alt: 'Structural construction framework by KHI Tameraat',
-    tag: 'Structural Engineering',
-    caption: 'Precision multi-storey framing and supervised concrete delivery.',
-    to: '/projects',
+    src: '/images/hero-residence.jpg',
+    alt: '1-Kanal travertine residence courtyard with cedar louvers and water court',
+    tag: 'Custom Residences',
+    caption: 'Travertine courts & private living.',
   },
   {
-    src: '/images/imagenexttorennovationinservices.jpg',
-    alt: 'Interior architectural doorway renovation by KHI Tameraat',
-    tag: 'Interior Craft & Remodeling',
-    caption: 'Classical proportions restored with modern functional finishes.',
-    to: '/services',
+    src: '/images/hero-plaza.jpg',
+    alt: 'Contemporary multi-storey commercial plaza facade with sandstone piers',
+    tag: 'Commercial Architecture',
+    caption: 'Limestone piers & bronze curtain glazing.',
+  },
+  {
+    src: '/images/hero-interior.jpg',
+    alt: 'Sunlit double-height residential living lounge and travertine staircase',
+    tag: 'Interior Craft',
+    caption: 'Cantilevered stone & sunlit volume.',
   },
 ] as const;
 
@@ -158,27 +162,15 @@ export function HomePage() {
   const heroProject = featuredProjects[0] ?? null;
   const secondaryProjects = featuredProjects.slice(1, 5);
 
-  const dynamicProjectPlates = featuredProjects
-    .filter((p) => p.coverImage)
-    .slice(0, 4)
-    .map((p) => ({
-      src: mediaUrl(p.coverImage?.url),
-      alt: p.coverImage?.altText ?? p.title,
-      tag: `${p.areaLabel ?? p.category} · ${p.location}`,
-      caption: p.title,
-      to: `/projects/${p.slug}`,
-    }));
-
-  const heroPlates = dynamicProjectPlates.length > 0 ? dynamicProjectPlates : STATIC_HERO_PLATES;
-  const safeHeroPlateIdx = heroPlateIdx % heroPlates.length;
-  const activeHeroPlate = heroPlates[safeHeroPlateIdx];
+  const safeHeroPlateIdx = heroPlateIdx % HERO_ATELIER_PLATES.length;
+  const activeHeroPlate = HERO_ATELIER_PLATES[safeHeroPlateIdx];
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setHeroPlateIdx((i) => (i + 1) % heroPlates.length);
+      setHeroPlateIdx((i) => (i + 1) % HERO_ATELIER_PLATES.length);
     }, 5500);
     return () => window.clearInterval(id);
-  }, [heroPlates.length]);
+  }, []);
 
   const reviews = testimonialsQuery.data ?? [];
   const safeReviewIdx = reviews.length > 0 ? activeReviewIdx % reviews.length : 0;
@@ -193,13 +185,13 @@ export function HomePage() {
         canonicalPath="/"
       />
 
-      {/* ── ARTISTIC LOGO-CROWN & PITCHED-GABLE TRIPTYCH HERO ── */}
-      <section className="relative overflow-hidden border-b border-sand-border bg-brand-50 pt-3 pb-12 sm:pt-4 sm:pb-16">
+      {/* ── ARTISTIC LOGO-CROWN & PITCHED-GABLE TRIPTYCH HERO (Fills 100vh above Marquee cleanly at 100% zoom) ── */}
+      <section className="relative flex flex-col justify-between overflow-hidden border-b border-sand-border bg-brand-50 pt-2 pb-8 sm:pt-3 sm:pb-10 lg:min-h-[calc(100svh-7.55rem)] lg:pt-4 lg:pb-10">
         <HeroArchitecturalBackdrop />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Monumental Centered Architectural Crown Emblem */}
-          <div data-hero-stagger className="flex flex-col items-center text-center">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 sm:px-6 lg:px-8">
+          {/* Monumental Centered Architectural Crown Emblem — Anchored High in the Backdrop Pediment */}
+          <div data-hero-stagger className="flex flex-col items-center pt-1 text-center lg:pt-2">
             <div className="flex w-full items-center justify-center gap-6 sm:gap-10">
               <span className="hidden h-px flex-1 bg-gradient-to-r from-transparent to-sand-border sm:block" />
               <div className="relative flex flex-col items-center">
@@ -208,49 +200,54 @@ export function HomePage() {
                   alt="KHI Tameraat Architectural Crest"
                   width={465}
                   height={271}
-                  className="h-24 w-auto object-contain drop-shadow-xs sm:h-28 lg:h-32"
+                  className="h-24 w-auto object-contain drop-shadow-xs sm:h-26 lg:h-[6.75rem]"
                 />
               </div>
               <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-sand-border sm:block" />
             </div>
-            <p className="mt-2.5 text-[11px] font-semibold tracking-[0.26em] text-stone-600 uppercase">
+            <p className="mt-2 text-[10.5px] font-semibold tracking-[0.26em] text-stone-600 uppercase sm:text-[11px]">
               Architects &middot; Structural Engineers &middot; Turnkey Builders
             </p>
             <span
               aria-hidden="true"
-              className="mt-2.5 hidden h-5 w-px bg-gradient-to-b from-brand-700/50 to-transparent lg:block"
+              className="mt-2.5 hidden h-5 w-px bg-gradient-to-b from-brand-700/60 to-transparent lg:block xl:h-7"
             />
           </div>
 
-          {/* Balanced Symmetrical 3-Part Triptych Echoing the Gable Crest Directly Above */}
-          <div className="mt-4 grid items-center gap-8 lg:mt-2 lg:grid-cols-12 lg:gap-8">
-            {/* Left Editorial Wing */}
-            <div data-hero-stagger className="flex flex-col justify-center lg:col-span-4">
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
-                Since 2010 &middot; (PVT) LTD
-              </p>
-              <h1 className="mt-2.5 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight text-stone-900 sm:text-5xl xl:text-[3.25rem]">
-                <span className="block sm:whitespace-nowrap">Building Dreams,</span>
-                <span className="block italic font-medium text-brand-700 sm:whitespace-nowrap">
-                  Creating Realities.
-                </span>
-              </h1>
+          {/* Symmetrical 3-Track Grid [1fr | auto | 1fr]: Moderate Portal Increase with Equal Margins */}
+          <div className="mt-5 grid items-center gap-8 lg:mt-3 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-11">
+            {/* Left Editorial Wing — Equal Width & Font Scale to Right Wing */}
+            <div
+              data-hero-stagger
+              className="flex w-full flex-col justify-between lg:min-h-[244px] lg:max-w-[328px] lg:justify-self-start"
+            >
+              <div>
+                <p className="text-[10.5px] font-semibold tracking-[0.22em] text-brand-700 uppercase sm:text-[11px]">
+                  Since 2010 &middot; (PVT) LTD
+                </p>
+                <h1 className="mt-3 font-display text-[2.25rem] leading-[1.03] font-semibold tracking-tight text-stone-900 sm:text-[2.38rem] xl:text-[2.72rem]">
+                  <span className="block xl:whitespace-nowrap">Building Dreams,</span>
+                  <span className="block italic font-medium text-brand-700 xl:whitespace-nowrap">
+                    Creating Realities.
+                  </span>
+                </h1>
+              </div>
 
               <div className="mt-6 grid grid-cols-3 border-t border-sand-border pt-5 text-[11px] font-medium text-stone-600 sm:text-xs">
-                <div className="pr-3">
-                  <span className="block font-display text-2xl font-bold text-stone-900 sm:text-[1.75rem]">
+                <div className="pr-2 sm:pr-3">
+                  <span className="block font-display text-[1.4rem] leading-tight font-bold text-stone-900 xl:text-[1.65rem]">
                     100+
                   </span>
                   <span className="mt-0.5 block">Completed Builds</span>
                 </div>
-                <div className="border-l border-sand-border px-3">
-                  <span className="block font-display text-2xl font-bold text-brand-700 sm:text-[1.75rem]">
-                    15+ <span className="text-base italic font-medium">Yrs</span>
+                <div className="border-l border-sand-border px-2 sm:px-3">
+                  <span className="block font-display text-[1.4rem] leading-tight font-bold text-brand-700 xl:text-[1.65rem]">
+                    15+ <span className="text-sm italic font-medium">Yrs</span>
                   </span>
                   <span className="mt-0.5 block">Field Craft</span>
                 </div>
-                <div className="border-l border-sand-border pl-3">
-                  <span className="block font-display text-2xl font-bold text-stone-900 sm:text-[1.75rem]">
+                <div className="border-l border-sand-border pl-2 sm:pl-3">
+                  <span className="block font-display text-[1.4rem] leading-tight font-bold text-stone-900 xl:text-[1.65rem]">
                     30+
                   </span>
                   <span className="mt-0.5 block">Engineers</span>
@@ -258,72 +255,124 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Center Gable Photographic Portal Mirroring the Logo Crest Angle */}
-            <div data-hero-stagger className="relative lg:col-span-4">
-              <div className="clip-gable-portal relative h-[340px] w-full overflow-hidden bg-travertine shadow-2xl sm:h-[400px] lg:h-[430px]">
-                {heroPlates.map((plate, idx) => (
-                  <img
-                    key={plate.src}
-                    src={plate.src}
-                    alt={plate.alt}
-                    className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-out ${
-                      idx === safeHeroPlateIdx ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
-                    }`}
-                  />
-                ))}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            {/* Center Architectural Gable Aperture — Dead-Center with Equal Left/Right Margins */}
+            <div data-hero-stagger className="relative flex justify-center">
+              <div className="w-full max-w-[404px] drop-shadow-[0_24px_42px_rgba(24,32,25,0.16)] sm:w-[332px] xl:w-[404px]">
+                <div className="clip-gable-portal relative h-[350px] w-full overflow-hidden bg-travertine sm:h-[392px] xl:h-[430px]">
+                  {HERO_ATELIER_PLATES.map((plate, idx) => (
+                    <img
+                      key={plate.src}
+                      src={plate.src}
+                      alt={plate.alt}
+                      className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-out ${idx === safeHeroPlateIdx ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
+                        }`}
+                    />
+                  ))}
 
-                <div className="absolute right-5 bottom-5 left-5 text-white">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[10px] font-semibold tracking-[0.18em] text-brand-300 uppercase">
-                      {activeHeroPlate.tag}
-                    </span>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {heroPlates.map((plate, idx) => (
+                  {/* Subtle architectural inner hairline bevel */}
+                  <svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                  >
+                    <polygon
+                      points="1.6,11.1 50,1.6 98.4,11.1 98.4,98.4 1.6,98.4"
+                      fill="none"
+                      stroke="#FAF8F3"
+                      strokeOpacity="0.4"
+                      strokeWidth="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
+
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/76 via-brand-950/12 to-transparent" />
+
+                  <div className="absolute right-5 bottom-4.5 left-5 text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[10px] font-semibold tracking-[0.2em] text-brand-300 uppercase">
+                        0{safeHeroPlateIdx + 1} &middot; {activeHeroPlate.tag}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-label="Previous showcase frame"
+                          onClick={() =>
+                            setHeroPlateIdx(
+                              (i) => (i - 1 + HERO_ATELIER_PLATES.length) % HERO_ATELIER_PLATES.length
+                            )
+                          }
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white/85 transition hover:border-brand-300 hover:text-brand-300"
+                        >
+                          <ChevronLeft className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next showcase frame"
+                          onClick={() =>
+                            setHeroPlateIdx((i) => (i + 1) % HERO_ATELIER_PLATES.length)
+                          }
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white/85 transition hover:border-brand-300 hover:text-brand-300"
+                        >
+                          <ChevronRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="mt-1.5 truncate font-display text-base leading-snug italic text-stone-100 sm:text-[1.12rem]">
+                      {activeHeroPlate.caption}
+                    </p>
+
+                    <div className="mt-2.5 flex items-center gap-1.5">
+                      {HERO_ATELIER_PLATES.map((plate, idx) => (
                         <button
                           key={plate.tag}
                           type="button"
-                          aria-label={`View ${plate.tag}`}
+                          aria-label={`Show ${plate.tag}`}
                           onClick={() => setHeroPlateIdx(idx)}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            idx === safeHeroPlateIdx ? 'w-6 bg-white' : 'w-1.5 bg-white/45'
-                          }`}
+                          className={`h-[2px] flex-1 rounded-full transition-all duration-300 ${idx === safeHeroPlateIdx
+                            ? 'bg-brand-300'
+                            : 'bg-white/25 hover:bg-white/55'
+                            }`}
                         />
                       ))}
                     </div>
                   </div>
-                  <Link
-                    to={activeHeroPlate.to}
-                    className="mt-1.5 block font-display text-base leading-snug italic text-stone-100 transition hover:text-brand-300 sm:text-lg"
-                  >
-                    {activeHeroPlate.caption}
-                  </Link>
                 </div>
               </div>
             </div>
 
-            {/* Right Editorial Wing */}
-            <div data-hero-stagger className="flex flex-col justify-center lg:col-span-4">
-              <p className="text-sm leading-relaxed text-stone-600 sm:text-[15px]">
-                Under the guidance of registered civil engineers and project directors, we turn
-                residential plots, educational institutions, and commercial developments into serene,
-                structurally sound landmarks.
-              </p>
+            {/* Right Editorial Wing — Exact Matched Display Scale, Width, and Outer-Edge Alignment */}
+            <div
+              data-hero-stagger
+              className="flex w-full flex-col justify-between lg:min-h-[244px] lg:max-w-[328px] lg:justify-self-end"
+            >
+              <div>
+                <p className="text-[10.5px] font-semibold tracking-[0.22em] text-brand-700 uppercase sm:text-[11px]">
+                  Turnkey Practice
+                </p>
+                <p className="mt-3 font-display text-[2.25rem] leading-[1.03] font-semibold tracking-tight text-stone-900 sm:text-[2.38rem] xl:text-[2.72rem]">
+                  <span className="block xl:whitespace-nowrap">Built to Endure,</span>
+                  <span className="block italic font-medium text-brand-700 xl:whitespace-nowrap">
+                    Delivered Turnkey.
+                  </span>
+                </p>
+              </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-sand-border pt-5">
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3.5 text-[11px] font-semibold tracking-widest text-white uppercase shadow-md transition duration-300 hover:bg-brand-800"
-                >
-                  Commission a Build
-                  <ArrowRight className="h-3.5 w-3.5" />
+              <div className="mt-6 grid grid-cols-2 border-t border-sand-border pt-5 text-[11px] font-medium text-stone-600 sm:text-xs">
+                <Link to="/contact" className="group pr-2 xl:pr-3">
+                  <span className="inline-flex items-center gap-1 font-display text-[1.2rem] leading-tight font-bold whitespace-nowrap text-stone-900 transition-colors group-hover:text-brand-700 xl:gap-1.5 xl:text-[1.5rem]">
+                    Start a Project
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                  <span className="mt-0.5 block">Private Consultation</span>
                 </Link>
-                <Link
-                  to="/projects"
-                  className="group inline-flex items-center gap-1.5 border-b border-stone-400 pb-0.5 text-[11px] font-semibold tracking-widest text-stone-800 uppercase transition hover:border-brand-700 hover:text-brand-700"
-                >
-                  Built Archive
-                  <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <Link to="/services" className="group border-l border-sand-border pl-3 xl:pl-4">
+                  <span className="inline-flex items-center gap-1 font-display text-[1.2rem] leading-tight font-bold italic whitespace-nowrap text-brand-700 transition-colors group-hover:text-brand-800 xl:gap-1.5 xl:text-[1.5rem]">
+                    Our Services
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                  <span className="mt-0.5 block">Design to Handover</span>
                 </Link>
               </div>
             </div>
@@ -442,11 +491,10 @@ export function HomePage() {
                     key={service.title}
                     type="button"
                     onClick={() => setActiveDisciplineIdx(idx)}
-                    className={`group flex flex-1 flex-col justify-between rounded-3xl border p-6 text-left transition duration-300 sm:p-7 ${
-                      isActive
-                        ? 'border-brand-700 bg-white shadow-xl'
-                        : 'border-sand-border bg-brand-50/75 hover:border-stone-400 hover:bg-white'
-                    }`}
+                    className={`group flex flex-1 flex-col justify-between rounded-3xl border p-6 text-left transition duration-300 sm:p-7 ${isActive
+                      ? 'border-brand-700 bg-white shadow-xl'
+                      : 'border-sand-border bg-brand-50/75 hover:border-stone-400 hover:bg-white'
+                      }`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
@@ -454,11 +502,10 @@ export function HomePage() {
                           {service.roman}.
                         </span>
                         <span
-                          className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${
-                            isActive
-                              ? 'bg-brand-700 text-white'
-                              : 'bg-brand-100 text-brand-700 group-hover:bg-brand-700 group-hover:text-white'
-                          }`}
+                          className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${isActive
+                            ? 'bg-brand-700 text-white'
+                            : 'bg-brand-100 text-brand-700 group-hover:bg-brand-700 group-hover:text-white'
+                            }`}
                         >
                           <Icon className="h-4 w-4" />
                         </span>
@@ -720,11 +767,10 @@ export function HomePage() {
                           key={rev.id}
                           type="button"
                           onClick={() => setActiveReviewIdx(idx)}
-                          className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                            idx === safeReviewIdx
-                              ? 'bg-brand-700 text-white'
-                              : 'bg-travertine text-stone-600 hover:bg-stone-300'
-                          }`}
+                          className={`rounded-full px-3 py-1 text-xs font-medium transition ${idx === safeReviewIdx
+                            ? 'bg-brand-700 text-white'
+                            : 'bg-travertine text-stone-600 hover:bg-stone-300'
+                            }`}
                         >
                           {rev.clientName.split(' ').slice(-1)[0]}
                         </button>
