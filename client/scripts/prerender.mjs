@@ -15,13 +15,6 @@ function escapeAttr(value) {
     .replaceAll('>', '&gt;');
 }
 
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-}
-
 async function run() {
   const templatePath = path.join(distDir, 'index.html');
   const template = await readFile(templatePath, 'utf8');
@@ -35,7 +28,7 @@ async function run() {
 
     page = page.replace(
       /<title>.*?<\/title>/is,
-      `<title>${escapeHtml(meta.title)}</title>`
+      '<title>KHI Tameraat</title>'
     );
     page = page.replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,

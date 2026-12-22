@@ -11,7 +11,7 @@ const SITE_ORIGIN = 'https://www.khitameraat.com';
 export function PageMeta({ title, description, canonicalPath = '/' }: PageMetaProps) {
   useEffect(() => {
     const fullTitle = title.includes('KHI Tameraat') ? title : `${title} | KHI Tameraat`;
-    document.title = fullTitle;
+    document.title = 'KHI Tameraat';
 
     const setMeta = (selector: string, content: string) => {
       const el = document.querySelector<HTMLMetaElement>(selector);
