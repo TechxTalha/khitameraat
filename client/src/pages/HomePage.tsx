@@ -2,7 +2,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Building2,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -20,6 +19,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HeroArchitecturalBackdrop } from '../components/HeroArchitecturalBackdrop';
 import { PageMeta } from '../components/PageMeta';
+import { PracticeManifestoBackdrop } from '../components/PracticeManifestoBackdrop';
 import { ProjectCard } from '../components/ProjectCard';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchProjects, fetchTestimonials, mediaUrl } from '../lib/api';
@@ -51,11 +51,28 @@ const HERO_ATELIER_PLATES = [
   },
 ] as const;
 
-const STUDIO_METRICS = [
-  { numeral: 'I.', value: '100+', label: 'Projects Completed', detail: 'Residential & Commercial' },
-  { numeral: 'II.', value: '50+', label: 'Satisfied Clients', detail: 'Homeowners & Institutions' },
-  { numeral: 'III.', value: '15+', label: 'Years in Practice', detail: 'Established Across Punjab & Capital' },
-  { numeral: 'IV.', value: '30+', label: 'Team Specialists', detail: 'Civil Engineers & Managers' },
+const PRACTICE_PILLARS = [
+  {
+    numeral: 'I.',
+    discipline: 'Architecture & Planning',
+    title: 'Spatial Integrity',
+    description:
+      'Plot orientation, natural daylighting, and municipal approval drawings aligned cleanly before site mobilization.',
+  },
+  {
+    numeral: 'II.',
+    discipline: 'Civil Execution',
+    title: 'Verified Engineering',
+    description:
+      'Daily resident inspection over 60-grade reinforcement, structural concrete pours, waterproofing, and concealed MEP risers.',
+  },
+  {
+    numeral: 'III.',
+    discipline: 'Stewardship',
+    title: 'Calm Handover',
+    description:
+      'Itemized BOQ transparency, seasoned joinery finishes, and committed schedules across Rawalpindi, Islamabad & Punjab.',
+  },
 ] as const;
 
 const MARQUEE_ITEMS = [
@@ -70,47 +87,41 @@ const MARQUEE_ITEMS = [
 const SERVICE_DISCIPLINES = [
   {
     roman: 'I',
+    plateCode: '01',
     title: 'Construction Services',
     subtitle: 'From Foundation to Finish',
     description:
       'Complete grey-structure engineering and luxury turnkey finishing for modern residences, farmhouses, educational campuses, and commercial plazas.',
-    image: '/images/imagenexttoconstructioninservices.jpg',
-    imageAlt: 'Residential and commercial construction by KHI Tameraat',
-    specs: [
-      'Custom Residential Houses (5 Marla to 2+ Kanal)',
-      'Commercial & Institutional Buildings',
-      'Resident Site Engineer Supervision',
-    ],
+    image: '/images/service-construction.jpg',
+    focalClass: 'object-center',
+    imageAlt: 'Multi-storey RCC frame and red kiln brickwork construction site by KHI Tameraat',
+    specs: ['5 Marla to 2+ Kanal Villas', 'Commercial & Civic Builds', 'Resident Engineer Oversight'],
     icon: Building2,
   },
   {
     roman: 'II',
+    plateCode: '02',
     title: 'Renovation & Remodeling',
     subtitle: 'Transform Existing Spaces',
     description:
       'Structural modifications, contemporary elevation transformations, concealed MEP modernization, and warm interior fit-outs that renew existing buildings.',
-    image: '/images/imagenexttorennovationinservices.jpg',
-    imageAlt: 'Modern interior renovation showcase',
-    specs: [
-      'Complete Facade & Elevation Uplifts',
-      'Structural Layout Re-engineering',
-      'Bespoke Kitchens, Baths & Woodwork',
-    ],
+    image: '/images/service-renovation.jpg',
+    focalClass: 'object-center',
+    imageAlt: 'Remodeled living room with fluted walnut cladding, travertine hearth, and bronze sliders',
+    specs: ['Facade & Elevation Uplifts', 'Structural Re-engineering', 'Custom Joinery & MEP'],
     icon: Hammer,
   },
   {
     roman: 'III',
+    plateCode: '03',
     title: 'Architectural & 3D Design',
     subtitle: 'Visualize Before Building',
     description:
       'Thoughtful spatial planning, photorealistic 3D exterior and interior visualizations, municipal submission sets, and transparent itemized BOQ costing.',
-    image: '/images/imagenexttodesigninginservices.jpg',
-    imageAlt: 'Photorealistic 3D architectural design by KHI Tameraat',
-    specs: [
-      'CDA, RDA & DHA Approval Drawing Sets',
-      'Photorealistic 3D Exterior & Interior Views',
-      'Structural Drawings & Bill of Quantities',
-    ],
+    image: '/images/service-design.jpg',
+    focalClass: 'object-center',
+    imageAlt: 'Architectural drafting studio desk with villa CAD plans, scale ruler, model, and material samples',
+    specs: ['CDA, RDA & DHA Drawings', 'Photorealistic 3D Views', 'Structural & Itemized BOQ'],
     icon: DraftingCompass,
   },
 ] as const;
@@ -403,166 +414,244 @@ export function HomePage() {
         <ArchitecturalBuildStage />
       </Suspense>
 
-      {/* ── PRACTICE MANIFESTO & ARCHITECTURAL LEDGER ── */}
-      <section className="bg-white py-16 sm:py-22">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-12 lg:grid-cols-12">
-            <div data-reveal className="relative lg:col-span-5">
+      {/* ── CENTERED ARCHITECTURAL MANIFESTO & THREE-PILLAR MONOGRAPH ── */}
+      <section className="relative overflow-hidden bg-brand-50 py-20 sm:py-28">
+        <PracticeManifestoBackdrop />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Monumental Centered Statement */}
+          <div data-reveal className="mx-auto max-w-4xl text-center">
+            <p className="inline-flex items-center gap-3 text-[10.5px] font-semibold tracking-[0.26em] text-brand-700 uppercase sm:text-[11px]">
+              <span className="h-px w-6 bg-sand-border" aria-hidden="true" />
+              About The Practice &middot; Since 2010
+              <span className="h-px w-6 bg-sand-border" aria-hidden="true" />
+            </p>
+            <h2 className="mt-5 font-display text-[2.15rem] leading-[1.12] font-medium tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem]">
+              Every structure we shape honors the skyline around it and the{' '}
+              <span className="italic text-brand-700">family within.</span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
+              Guided by registered civil engineers and project directors at KHI Tameraat (PVT) LTD,
+              architectural planning, disciplined civil execution, and turnkey interiors come
+              together without compromise.
+            </p>
+          </div>
+
+          {/* Open 3-Column Architectural Triad — Translucent Veils Over Blueprint Background */}
+          <div
+            data-reveal
+            className="mt-16 grid divide-y divide-sand-border border-y border-sand-border bg-brand-50/45 backdrop-blur-[1.5px] md:grid-cols-3 md:divide-x md:divide-y-0"
+          >
+            {PRACTICE_PILLARS.map((pillar) => (
+              <div
+                key={pillar.numeral}
+                className="group relative flex flex-col justify-between py-8 transition-colors duration-300 md:px-9 md:py-11"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-3xl italic font-medium text-brand-700">
+                      {pillar.numeral}
+                    </span>
+                    <span className="text-[10px] font-semibold tracking-[0.22em] text-stone-400 uppercase transition-colors group-hover:text-brand-700">
+                      {pillar.discipline}
+                    </span>
+                  </div>
+                  <h3 className="mt-6 font-display text-2xl font-semibold tracking-tight text-stone-900 transition-transform duration-300 group-hover:translate-x-1 sm:text-[1.75rem]">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-stone-600">
+                    {pillar.description}
+                  </p>
+                </div>
+
+                {/* Delicate bottom architectural gauge gliding in on hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-brand-700 transition-transform duration-300 group-hover:scale-x-100"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Centered Architectural Plumb Line & Leadership Link */}
+          <div data-reveal className="mt-10 flex flex-col items-center text-center">
+            <span
+              aria-hidden="true"
+              className="mb-5 h-8 w-px bg-gradient-to-b from-sand-border to-brand-700/60"
+            />
+            <Link
+              to="/team"
+              className="group relative inline-flex items-center gap-2.5 pb-1 font-display text-2xl font-medium italic tracking-tight text-stone-900 transition-colors hover:text-brand-700 sm:text-[1.65rem]"
+            >
+              <span>Meet Our Leadership &amp; Engineers</span>
+              <ArrowUpRight className="h-4 w-4 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               <span
                 aria-hidden="true"
-                className="pointer-events-none font-display text-[6rem] leading-none font-bold text-stone-100 select-none sm:text-[7.5rem]"
-              >
-                15+
-              </span>
-              <div className="-mt-10 sm:-mt-12">
-                <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
-                  About The Practice
-                </p>
-                <h2 className="mt-2.5 font-display text-3xl leading-[1.1] font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.7rem]">
-                  Thoughtful structures built for{' '}
-                  <span className="italic text-brand-700">generations.</span>
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-[15px]">
-                  At KHI Tameraat (PVT) LTD, every residence and commercial project begins with
-                  careful spatial proportioning, verified structural engineering, and honest
-                  material procurement — giving families lasting peace of mind.
-                </p>
-                <Link
-                  to="/team"
-                  className="mt-6 inline-flex items-center gap-2 border-b border-brand-700 pb-0.5 text-[11px] font-semibold tracking-widest text-brand-700 uppercase transition hover:text-brand-800"
-                >
-                  Meet Leadership &amp; Engineers
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-              {STUDIO_METRICS.map((metric) => (
-                <div
-                  key={metric.label}
-                  data-reveal
-                  className="group relative overflow-hidden rounded-3xl border border-sand-border bg-brand-50 p-6 transition duration-300 hover:border-brand-700/45 hover:bg-white hover:shadow-lg sm:p-7"
-                >
-                  <span className="font-display text-lg italic text-stone-400">
-                    {metric.numeral}
-                  </span>
-                  <p className="mt-3 font-display text-4xl font-bold tracking-tight text-stone-900 transition group-hover:text-brand-700 sm:text-[2.65rem]">
-                    {metric.value}
-                  </p>
-                  <p className="mt-1.5 text-sm font-semibold text-stone-800">{metric.label}</p>
-                  <p className="mt-0.5 text-xs text-stone-500">{metric.detail}</p>
-                </div>
-              ))}
-            </div>
+                className="absolute inset-x-0 bottom-0 h-px origin-center scale-x-0 bg-brand-700/80 transition-transform duration-300 group-hover:scale-x-100"
+              />
+            </Link>
           </div>
         </div>
       </section>
 
       {/* ── INTERACTIVE ARCHITECTURAL MONOGRAPH SERVICES ── */}
-      <section className="border-y border-sand-border bg-travertine py-16 sm:py-22">
+      <section className="relative overflow-hidden border-y border-sand-border bg-travertine py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 border-b border-sand-border pb-7 sm:flex-row sm:items-end" data-reveal>
+          <div
+            className="flex flex-col justify-between gap-4 border-b border-sand-border pb-5 sm:flex-row sm:items-end"
+            data-reveal
+          >
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
+              <p className="inline-flex items-center gap-2.5 text-[10.5px] font-semibold tracking-[0.24em] text-brand-700 uppercase sm:text-[11px]">
+                <span className="h-1.5 w-1.5 rotate-45 bg-brand-700" aria-hidden="true" />
                 Architectural Disciplines
               </p>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.7rem]">
-                Craft, Design &amp; Turnkey Delivery
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.6rem]">
+                Craft, Design &amp;{' '}
+                <span className="italic font-medium text-brand-700">Turnkey Delivery.</span>
               </h2>
             </div>
+
             <Link
               to="/services"
-              className="inline-flex items-center gap-2 rounded-full border border-stone-400/70 bg-brand-50 px-6 py-3 text-xs font-semibold tracking-widest text-stone-800 uppercase transition hover:border-brand-700 hover:bg-brand-700 hover:text-white"
+              className="group relative inline-flex items-center gap-2 self-start pb-1 font-display text-xl font-medium italic tracking-tight text-stone-900 transition-colors hover:text-brand-700 sm:self-auto"
             >
-              Full Service Portfolio
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <span>Full Service Portfolio</span>
+              <ArrowUpRight className="h-4 w-4 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-brand-700/80 transition-transform duration-300 group-hover:scale-x-100"
+              />
             </Link>
           </div>
 
-          <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
-            {/* Selector Stack */}
-            <div className="flex flex-col justify-between gap-4 lg:col-span-5" data-reveal>
-              {SERVICE_DISCIPLINES.map((service, idx) => {
-                const Icon = service.icon;
-                const isActive = idx === activeDisciplineIdx;
-                return (
-                  <button
-                    key={service.title}
-                    type="button"
-                    onClick={() => setActiveDisciplineIdx(idx)}
-                    className={`group flex flex-1 flex-col justify-between rounded-3xl border p-6 text-left transition duration-300 sm:p-7 ${isActive
-                      ? 'border-brand-700 bg-white shadow-xl'
-                      : 'border-sand-border bg-brand-50/75 hover:border-stone-400 hover:bg-white'
+          <div className="mt-8 grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left Compact Architectural Stack — Switches Smoothly on Hover */}
+            <div className="flex flex-col justify-between lg:col-span-6" data-reveal>
+              <div className="border-t border-sand-border">
+                {SERVICE_DISCIPLINES.map((service, idx) => {
+                  const Icon = service.icon;
+                  const isActive = idx === activeDisciplineIdx;
+                  return (
+                    <button
+                      key={service.title}
+                      type="button"
+                      onMouseEnter={() => setActiveDisciplineIdx(idx)}
+                      onFocus={() => setActiveDisciplineIdx(idx)}
+                      onClick={() => setActiveDisciplineIdx(idx)}
+                      aria-expanded={isActive}
+                      className={`group relative w-full cursor-pointer border-b border-sand-border py-4 text-left transition-colors duration-300 sm:py-5 ${
+                        isActive
+                          ? 'bg-brand-50/90 px-4 sm:px-5'
+                          : 'px-1 hover:bg-brand-50/45 hover:px-4'
                       }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-display text-2xl italic text-brand-700">
-                          {service.roman}.
-                        </span>
-                        <span
-                          className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${isActive
-                            ? 'bg-brand-700 text-white'
-                            : 'bg-brand-100 text-brand-700 group-hover:bg-brand-700 group-hover:text-white'
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-y-0 left-0 w-[3px] bg-brand-700 transition-transform duration-300 ${
+                          isActive ? 'scale-y-100' : 'scale-y-0'
+                        }`}
+                      />
+
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`font-display text-xl italic transition-colors ${
+                              isActive
+                                ? 'text-brand-700'
+                                : 'text-stone-400 group-hover:text-brand-700'
                             }`}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </span>
+                          >
+                            {service.roman}.
+                          </span>
+                          <span className="text-[10px] font-semibold tracking-[0.2em] text-stone-500 uppercase">
+                            {service.subtitle}
+                          </span>
+                        </div>
+                        <Icon
+                          className={`h-4 w-4 shrink-0 transition-colors duration-300 ${
+                            isActive
+                              ? 'text-brand-700'
+                              : 'text-stone-400 group-hover:text-brand-700'
+                          }`}
+                        />
                       </div>
-                      <h3 className="mt-4 font-display text-2xl font-semibold text-stone-900 sm:text-[1.7rem]">
+
+                      <h3
+                        className={`mt-1.5 font-display text-2xl font-semibold tracking-tight transition-colors sm:text-[1.6rem] ${
+                          isActive ? 'text-stone-900' : 'text-stone-700 group-hover:text-stone-900'
+                        }`}
+                      >
                         {service.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-stone-600">
+
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-600 sm:text-[13px]">
                         {service.description}
                       </p>
-                    </div>
-
-                    {isActive && (
-                      <div className="mt-5 flex flex-wrap gap-2 border-t border-stone-100 pt-4">
-                        {service.specs.map((spec) => (
-                          <span
-                            key={spec}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-stone-700"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5 text-brand-700" />
-                            {spec}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Dramatic Tall Photographic Plate */}
-            <div className="lg:col-span-7" data-reveal>
-              <div className="relative flex h-full min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl border border-sand-border bg-white shadow-xl sm:min-h-[540px]">
-                <img
-                  key={activeDiscipline.image}
-                  src={activeDiscipline.image}
-                  alt={activeDiscipline.imageAlt}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-700"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+            {/* Right Framed 4:3 Architectural Plate — Compact & Proportional */}
+            <div className="lg:col-span-6" data-reveal>
+              <div className="h-full border border-sand-border bg-brand-50 p-2 shadow-[0_20px_44px_-24px_rgba(24,32,25,0.22)] sm:p-2.5">
+                <div className="relative flex h-[320px] flex-col justify-end overflow-hidden bg-brand-950 sm:h-[360px] lg:h-[385px]">
+                  {SERVICE_DISCIPLINES.map((service, idx) => (
+                    <img
+                      key={service.plateCode}
+                      src={service.image}
+                      alt={service.imageAlt}
+                      className={`absolute inset-0 h-full w-full object-cover ${service.focalClass} transition-all duration-700 ease-out ${
+                        idx === activeDisciplineIdx
+                          ? 'scale-100 opacity-100'
+                          : 'pointer-events-none scale-105 opacity-0'
+                      }`}
+                    />
+                  ))}
 
-                <div className="relative z-10 flex flex-col justify-between gap-5 p-7 text-white sm:flex-row sm:items-end sm:p-10">
-                  <div>
-                    <p className="text-xs font-semibold tracking-[0.2em] text-brand-300 uppercase">
-                      {activeDiscipline.subtitle}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/25 to-transparent" />
+
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3.5 left-3.5 h-3 w-3 border-t border-l border-white/55"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3.5 right-3.5 h-3 w-3 border-t border-r border-white/55"
+                  />
+
+                  <div className="relative z-10 p-5 text-white sm:p-7">
+                    <p className="text-[10px] font-semibold tracking-[0.22em] text-brand-300 uppercase">
+                      {activeDiscipline.plateCode} &middot; {activeDiscipline.subtitle}
                     </p>
-                    <h3 className="mt-2 font-display text-3xl font-semibold text-white sm:text-4xl">
-                      {activeDiscipline.title}
-                    </h3>
+                    <div className="mt-1 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                      <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+                        {activeDiscipline.title}
+                      </h3>
+
+                      <Link
+                        to="/contact"
+                        className="group inline-flex shrink-0 items-center gap-1.5 border-b border-brand-300/80 pb-0.5 font-display text-lg italic text-white transition-colors hover:border-brand-300 hover:text-brand-300"
+                      >
+                        <span>Request Scope Quote</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-brand-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/15 pt-2.5 text-[11px] font-medium text-stone-200">
+                      {activeDiscipline.specs.map((spec) => (
+                        <span key={spec} className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-1 w-1 rotate-45 bg-brand-400"
+                            aria-hidden="true"
+                          />
+                          <span>{spec}</span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <Link
-                    to="/contact"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-50 px-6 py-3.5 text-xs font-semibold tracking-widest text-stone-900 uppercase transition hover:bg-brand-100"
-                  >
-                    Request Scope Quote
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
                 </div>
               </div>
             </div>
