@@ -37,19 +37,19 @@ export const COMMERCIAL_NARRATIVE: readonly NarrativeBeat[] = [
   },
   {
     kicker: 'Double-Height Flagship',
-    headline: 'Showroom Bays',
-    italicAccent: '& MEP Risers.',
+    headline: 'RCC Frame, Beams',
+    italicAccent: '& Retail Masonry.',
     caption:
-      'Double-height retail showrooms, glazed U-mezzanine gallery, brick partitions, green PPRC risers, and crimson ceiling fire-sprinkler headers climb.',
-    materialTag: 'Retail Atrium · Mezzanine · Fire Main',
+      'Double-height columns, mezzanine deck, RCC drop beams, and first-floor slab are cast first, followed by clay-brick showroom infill, grey plastar, and MEP stacks.',
+    materialTag: 'RCC Frame -> Slab -> Brick Infill',
   },
   {
     kicker: 'Multi-Storey Frame',
     headline: 'Three Upper Floors',
-    italicAccent: '& Grey Plastar.',
+    italicAccent: '& Framed Infill.',
     caption:
-      'Corporate offices, executive boardrooms, and stepped sky-garden terraces rise floor by floor, troweled inside and out in raw grey sand-cement plaster.',
-    materialTag: 'G + Mezz + 3 Floors · Raw Plastar',
+      'Each corporate storey casts its RCC columns, grid beams, and slab first, then encloses in red clay brickwork and raw sand-cement plaster before ascending.',
+    materialTag: 'Columns · Beams · Slab -> Masonry',
   },
   {
     kicker: 'Envelope & Solar Crown',
@@ -242,23 +242,47 @@ export function buildCommercialPlaza(palette: ArchitecturalPalette): Architectur
   addPiece(plazaRoot, 1.56, 0.12, 2.02, 3.80, 0.00, 3.55, paverMat, 0.27, 0.32, 'uniform', pieces, edgeMat);
   addPiece(plazaRoot, 6.20, 0.06, 6.10, 0, 0.30, -0.55, tileMat, 0.31, 0.36, 'uniform', pieces);
 
-  // ── STAGE III (0.30 – 0.45): Double-Height Retail Flagship, Glazed U-Mezzanine & Fire/MEP Stacks ──
+  // ── STAGE III (0.295 – 0.455): Ground Columns, Mezzanine, Drop Beams & First-Floor Slab FIRST, then Brick Infill & Plaster ──
   colZ.forEach((zp) => {
     colX.forEach((xp, xi) => {
-      addPiece(plazaRoot, 0.38, 2.35, 0.38, xp, 0.30, zp, rccMat, 0.30 + xi * 0.008, 0.35 + xi * 0.008, 'y', pieces, edgeMat);
+      addPiece(plazaRoot, 0.38, 2.35, 0.38, xp, 0.30, zp, rccMat, 0.295 + xi * 0.008, 0.335 + xi * 0.008, 'y', pieces, edgeMat);
     });
   });
-  addPiece(plazaRoot, 1.68, 2.35, 1.68, 1.38, 0.30, -2.35, rccMat, 0.31, 0.36, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 1.68, 2.35, 1.68, 1.38, 0.30, -2.35, rccMat, 0.30, 0.34, 'y', pieces, edgeMat);
 
-  // Ground + Mezzanine clay-brick walls
-  addPiece(plazaRoot, 5.88, 2.35, 0.19, 0, 0.30, -3.35, brickMat, 0.32, 0.37, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 0.19, 2.35, 5.80, -2.85, 0.30, -0.55, brickMat, 0.32, 0.37, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 0.19, 2.35, 5.80, 2.85, 0.30, -0.55, brickMat, 0.32, 0.37, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 0.16, 2.35, 3.15, -0.88, 0.30, -0.70, brickMat, 0.33, 0.38, 'y', pieces);
-  addPiece(plazaRoot, 0.16, 2.35, 3.15, 0.88, 0.30, -0.70, brickMat, 0.33, 0.38, 'y', pieces);
-  addPiece(plazaRoot, 1.56, 2.35, 0.16, -1.85, 0.30, -2.12, brickMat, 0.34, 0.38, 'y', pieces);
+  // Cantilevered U-Mezzanine RCC Deck & First-Floor Structural Drop Beams
+  addPiece(plazaRoot, 1.96, 0.15, 5.40, -1.84, 1.54, -0.60, rccMat, 0.335, 0.365, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 1.96, 0.15, 5.40, 1.84, 1.54, -0.60, rccMat, 0.335, 0.365, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 1.85, 0.15, 2.05, 0, 1.54, -2.25, rccMat, 0.335, 0.365, 'y', pieces, edgeMat);
 
-  // Raw sand-cement grey plaster over double-height showroom brick
+  colZ.forEach((zp, zi) => {
+    addPiece(plazaRoot, 6.08, 0.24, 0.28, 0, 2.41, zp, rccMat, 0.338 + zi * 0.004, 0.364 + zi * 0.004, 'x', pieces, edgeMat);
+  });
+  colX.forEach((xp, xi) => {
+    addPiece(plazaRoot, 0.28, 0.24, 5.96, xp, 2.41, -0.55, rccMat, 0.34 + xi * 0.004, 0.366 + xi * 0.004, 'z', pieces, edgeMat);
+  });
+
+  // First-Floor Transfer Slab cast atop columns & beams before brickwork starts
+  addPiece(plazaRoot, 6.40, 0.24, 6.32, 0, 2.65, -0.55, rccMat, 0.362, 0.395, 'y', pieces, edgeMat);
+
+  // Ground + Mezzanine clay-brick infill walls (strictly after columns, beams & slab)
+  addPiece(plazaRoot, 5.88, 2.16, 0.19, 0, 0.30, -3.35, brickMat, 0.392, 0.428, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 0.19, 2.16, 5.80, -2.85, 0.30, -0.55, brickMat, 0.394, 0.430, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 0.19, 2.16, 5.80, 2.85, 0.30, -0.55, brickMat, 0.394, 0.430, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 0.16, 2.16, 3.15, -0.88, 0.30, -0.70, brickMat, 0.398, 0.432, 'y', pieces);
+  addPiece(plazaRoot, 0.16, 2.16, 3.15, 0.88, 0.30, -0.70, brickMat, 0.398, 0.432, 'y', pieces);
+  addPiece(plazaRoot, 1.56, 2.16, 0.16, -1.85, 0.30, -2.12, brickMat, 0.40, 0.434, 'y', pieces);
+
+  // Grand Atrium Staircase + Vertical MEP Risers + Ceiling Sprinkler Header
+  for (let ms = 0; ms < 5; ms++) {
+    addPiece(plazaRoot, 0.52, 0.24 * (ms + 1), 0.24, -0.48, 0.34, 0.25 - ms * 0.26, rccMat, 0.395 + ms * 0.004, 0.428, 'y', pieces);
+  }
+  addPipe(plazaRoot, 0.06, 8.20, 0.40, 0.28, -3.15, 'y', pvcPipeMat, 0.40, 0.71, pieces);
+  addPipe(plazaRoot, 0.036, 8.20, 0.20, 0.28, -3.15, 'y', pprcPipeMat, 0.40, 0.71, pieces);
+  addPipe(plazaRoot, 0.038, 8.20, -0.02, 0.28, -3.15, 'y', firePipeMat, 0.41, 0.72, pieces);
+  addPipe(plazaRoot, 0.03, 5.10, 0, 2.48, 0.20, 'x', firePipeMat, 0.415, 0.45, pieces);
+
+  // Raw sand-cement grey plaster over double-height brick infill + mezzanine rails + showroom fit-out
   [
     { w: 5.94, h: 2.35, d: 0.23, x: 0, y: 0.30, z: -3.35 },
     { w: 0.23, h: 2.35, d: 5.86, x: -2.85, y: 0.30, z: -0.55 },
@@ -266,109 +290,102 @@ export function buildCommercialPlaza(palette: ArchitecturalPalette): Architectur
     { w: 0.20, h: 2.35, d: 3.18, x: -0.88, y: 0.30, z: -0.70 },
     { w: 0.20, h: 2.35, d: 3.18, x: 0.88, y: 0.30, z: -0.70 },
   ].forEach((gp) => {
-    addPiece(plazaRoot, gp.w, gp.h, gp.d, gp.x, gp.y, gp.z, greyCementPlasterMat, 0.37, 0.42, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, gp.w, gp.h, gp.d, gp.x, gp.y, gp.z, greyCementPlasterMat, 0.428, 0.460, 'y', pieces, edgeMat);
   });
 
-  // Cantilevered U-Mezzanine Deck + Glass Atrium Balustrades + Retail Showroom Fit-Out
-  addPiece(plazaRoot, 1.96, 0.15, 5.40, -1.84, 1.54, -0.60, rccMat, 0.36, 0.41, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 1.96, 0.15, 5.40, 1.84, 1.54, -0.60, rccMat, 0.36, 0.41, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 1.85, 0.15, 2.05, 0, 1.54, -2.25, rccMat, 0.36, 0.41, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 0.04, 0.34, 4.40, -0.88, 1.69, -0.10, curtainGlassMat, 0.39, 0.44, 'y', pieces);
-  addPiece(plazaRoot, 0.04, 0.34, 4.40, 0.88, 1.69, -0.10, curtainGlassMat, 0.39, 0.44, 'y', pieces);
-  addPiece(plazaRoot, 1.78, 0.05, 0.05, 0, 2.01, -1.24, charcoalMetalMat, 0.40, 0.44, 'x', pieces);
+  addPiece(plazaRoot, 0.04, 0.34, 4.40, -0.88, 1.69, -0.10, curtainGlassMat, 0.43, 0.46, 'y', pieces);
+  addPiece(plazaRoot, 0.04, 0.34, 4.40, 0.88, 1.69, -0.10, curtainGlassMat, 0.43, 0.46, 'y', pieces);
+  addPiece(plazaRoot, 1.78, 0.05, 0.05, 0, 2.01, -1.24, charcoalMetalMat, 0.435, 0.462, 'x', pieces);
 
-  // Atrium Reception Concierge & Flagship Boutique Display Counters
-  addPiece(plazaRoot, 1.28, 0.46, 0.44, 0, 0.34, -0.95, sandstoneMat, 0.39, 0.43, 'uniform', pieces, edgeMat);
-  addPiece(plazaRoot, 1.32, 0.04, 0.48, 0, 0.80, -0.95, brassMat, 0.41, 0.45, 'uniform', pieces);
+  addPiece(plazaRoot, 1.28, 0.46, 0.44, 0, 0.34, -0.95, sandstoneMat, 0.435, 0.462, 'uniform', pieces, edgeMat);
+  addPiece(plazaRoot, 1.32, 0.04, 0.48, 0, 0.80, -0.95, brassMat, 0.44, 0.468, 'uniform', pieces);
   [-1.95, 1.95].forEach((rx) => {
-    addPiece(plazaRoot, 1.15, 0.42, 0.44, rx, 0.34, 0.55, woodMat, 0.40, 0.44, 'uniform', pieces, edgeMat);
-    addPiece(plazaRoot, 1.22, 0.88, 0.22, rx, 0.34, -0.35, creamWeathercoatMat, 0.40, 0.44, 'uniform', pieces, edgeMat);
+    addPiece(plazaRoot, 1.15, 0.42, 0.44, rx, 0.34, 0.55, woodMat, 0.435, 0.465, 'uniform', pieces, edgeMat);
+    addPiece(plazaRoot, 1.22, 0.88, 0.22, rx, 0.34, -0.35, creamWeathercoatMat, 0.438, 0.468, 'uniform', pieces, edgeMat);
   });
 
-  // Grand Atrium Staircase connecting Concierge to Mezzanine
-  for (let ms = 0; ms < 5; ms++) {
-    addPiece(plazaRoot, 0.52, 0.24 * (ms + 1), 0.24, -0.48, 0.34, 0.25 - ms * 0.26, rccMat, 0.38 + ms * 0.005, 0.43, 'y', pieces);
-  }
-
-  // Vertical Sanitary, Green PPRC Water & Crimson Fire-Hydrant Standpipes + Ceiling Sprinkler Header
-  addPipe(plazaRoot, 0.06, 8.20, 0.40, 0.28, -3.15, 'y', pvcPipeMat, 0.35, 0.65, pieces);
-  addPipe(plazaRoot, 0.036, 8.20, 0.20, 0.28, -3.15, 'y', pprcPipeMat, 0.35, 0.65, pieces);
-  addPipe(plazaRoot, 0.038, 8.20, -0.02, 0.28, -3.15, 'y', firePipeMat, 0.36, 0.66, pieces);
-  addPipe(plazaRoot, 0.03, 5.10, 0, 2.48, 0.20, 'x', firePipeMat, 0.39, 0.44, pieces);
-
-  // First-Floor Transfer Deck
-  addPiece(plazaRoot, 6.40, 0.24, 6.32, 0, 2.65, -0.55, rccMat, 0.40, 0.45, 'y', pieces, edgeMat);
-
-  // ── STAGE IV (0.44 – 0.69): THREE STEPPED CORPORATE & EXECUTIVE LEVELS + SKY TERRACE ──
+  // ── STAGE IV (0.455 – 0.735): THREE STEPPED CORPORATE LEVELS (Columns -> Beams -> Slab -> Brick -> Plaster) ──
   const floorLevels = [
-    { baseY: 2.89, slabY: 4.41, startAt: 0.44, stepDepth: 6.18, zOff: -0.55 },
-    { baseY: 4.65, slabY: 6.17, startAt: 0.52, stepDepth: 5.80, zOff: -0.72 },
-    { baseY: 6.41, slabY: 7.93, startAt: 0.60, stepDepth: 5.25, zOff: -0.96 },
+    { baseY: 2.89, slabY: 4.41, startAt: 0.455, stepDepth: 6.18, zOff: -0.55 },
+    { baseY: 4.65, slabY: 6.17, startAt: 0.545, stepDepth: 5.80, zOff: -0.72 },
+    { baseY: 6.41, slabY: 7.93, startAt: 0.635, stepDepth: 5.25, zOff: -0.96 },
   ];
 
   floorLevels.forEach((fl, fi) => {
     const fZ = fl.zOff + fl.stepDepth * 0.5;
-    [-3.35, -1.48, 0.38, Math.min(2.25, fZ - 0.20)].forEach((zp) => {
+    const frontGridZ = Math.min(2.25, fZ - 0.20);
+    const activeBeamZs = [-3.35, -1.48, 0.38, frontGridZ];
+    const beamSpanZ = frontGridZ + 3.35;
+    const beamMidZ = (frontGridZ - 3.35) * 0.5;
+
+    // 1. RCC Columns + Lift Core rise first
+    activeBeamZs.forEach((zp) => {
       colX.forEach((xp, xi) => {
-        addPiece(plazaRoot, 0.34, 1.52, 0.34, xp, fl.baseY, zp, rccMat, fl.startAt + xi * 0.005, fl.startAt + 0.035, 'y', pieces, edgeMat);
+        addPiece(plazaRoot, 0.34, 1.52, 0.34, xp, fl.baseY, zp, rccMat, fl.startAt + xi * 0.004, fl.startAt + 0.025, 'y', pieces, edgeMat);
       });
     });
+    addPiece(plazaRoot, 1.68, 1.52, 1.68, 1.38, fl.baseY, -2.35, rccMat, fl.startAt, fl.startAt + 0.026, 'y', pieces, edgeMat);
 
-    // Lift core rises straight to rooftop
-    addPiece(plazaRoot, 1.68, 1.52, 1.68, 1.38, fl.baseY, -2.35, rccMat, fl.startAt, fl.startAt + 0.04, 'y', pieces, edgeMat);
+    // 2. RCC Structural Grid Drop Beams span column-to-column
+    activeBeamZs.forEach((zp, zi) => {
+      addPiece(plazaRoot, 6.04, 0.20, 0.26, 0, fl.slabY - 0.20, zp, rccMat, fl.startAt + 0.022 + zi * 0.003, fl.startAt + 0.044 + zi * 0.003, 'x', pieces, edgeMat);
+    });
+    colX.forEach((xp, xi) => {
+      addPiece(plazaRoot, 0.26, 0.20, beamSpanZ + 0.30, xp, fl.slabY - 0.20, beamMidZ, rccMat, fl.startAt + 0.024 + xi * 0.003, fl.startAt + 0.046 + xi * 0.003, 'z', pieces, edgeMat);
+    });
 
-    // Brick enclosure + executive fit-out conference tables
-    addPiece(plazaRoot, 5.88, 1.52, 0.19, 0, fl.baseY, -3.35, brickMat, fl.startAt + 0.01, fl.startAt + 0.045, 'y', pieces);
-    addPiece(plazaRoot, 0.19, 1.52, fl.stepDepth - 0.38, -2.85, fl.baseY, fl.zOff, brickMat, fl.startAt + 0.01, fl.startAt + 0.045, 'y', pieces);
-    addPiece(plazaRoot, 0.19, 1.52, fl.stepDepth - 0.38, 2.85, fl.baseY, fl.zOff, brickMat, fl.startAt + 0.01, fl.startAt + 0.045, 'y', pieces);
-    addPiece(plazaRoot, 0.16, 1.48, fl.stepDepth * 0.56, -0.88, fl.baseY, fl.zOff - 0.60, brickMat, fl.startAt + 0.015, fl.startAt + 0.05, 'y', pieces);
-    addPiece(plazaRoot, 1.10, 0.32, 0.54, -1.84, fl.baseY + 0.02, fl.zOff + 0.30, woodMat, fl.startAt + 0.04, fl.startAt + 0.075, 'uniform', pieces);
-    addPiece(plazaRoot, 0.92, 0.32, 0.48, 0.10, fl.baseY + 0.02, fl.zOff + 0.45, woodMat, fl.startAt + 0.04, fl.startAt + 0.075, 'uniform', pieces);
+    // 3. Cantilevered RCC Slab is poured on top of beams & columns
+    addPiece(plazaRoot, 6.38 + (fi === 2 ? 0.32 : 0), 0.24, fl.stepDepth + 0.38, 0, fl.slabY, fl.zOff + 0.14, rccMat, fl.startAt + 0.042, fl.startAt + 0.064, 'y', pieces, edgeMat);
 
-    // Front spandrel dwarf wall + raw sand-cement plaster
-    addPiece(plazaRoot, 5.94, 0.46, 0.19, 0, fl.baseY, fZ - 0.14, brickMat, fl.startAt + 0.02, fl.startAt + 0.05, 'y', pieces);
-    addPiece(plazaRoot, 6.00, 1.52, 0.23, 0, fl.baseY, -3.35, greyCementPlasterMat, fl.startAt + 0.035, fl.startAt + 0.065, 'y', pieces, edgeMat);
-    addPiece(plazaRoot, 0.23, 1.52, fl.stepDepth - 0.35, -2.85, fl.baseY, fl.zOff, greyCementPlasterMat, fl.startAt + 0.035, fl.startAt + 0.065, 'y', pieces, edgeMat);
-    addPiece(plazaRoot, 0.23, 1.52, fl.stepDepth - 0.35, 2.85, fl.baseY, fl.zOff, greyCementPlasterMat, fl.startAt + 0.035, fl.startAt + 0.065, 'y', pieces, edgeMat);
-    addPiece(plazaRoot, 6.00, 0.46, 0.23, 0, fl.baseY, fZ - 0.14, greyCementPlasterMat, fl.startAt + 0.035, fl.startAt + 0.065, 'y', pieces, edgeMat);
+    // 4. Clay-Brick Infill Walls & Front Spandrel laid strictly AFTER frame, beams & slab
+    addPiece(plazaRoot, 5.88, 1.32, 0.19, 0, fl.baseY, -3.35, brickMat, fl.startAt + 0.062, fl.startAt + 0.082, 'y', pieces);
+    addPiece(plazaRoot, 0.19, 1.32, fl.stepDepth - 0.38, -2.85, fl.baseY, fl.zOff, brickMat, fl.startAt + 0.062, fl.startAt + 0.082, 'y', pieces);
+    addPiece(plazaRoot, 0.19, 1.32, fl.stepDepth - 0.38, 2.85, fl.baseY, fl.zOff, brickMat, fl.startAt + 0.062, fl.startAt + 0.082, 'y', pieces);
+    addPiece(plazaRoot, 0.16, 1.32, fl.stepDepth * 0.56, -0.88, fl.baseY, fl.zOff - 0.60, brickMat, fl.startAt + 0.064, fl.startAt + 0.084, 'y', pieces);
+    addPiece(plazaRoot, 5.94, 0.46, 0.19, 0, fl.baseY, fZ - 0.14, brickMat, fl.startAt + 0.065, fl.startAt + 0.085, 'y', pieces);
 
-    // Cantilevered RCC Slab
-    addPiece(plazaRoot, 6.38 + (fi === 2 ? 0.32 : 0), 0.24, fl.stepDepth + 0.38, 0, fl.slabY, fl.zOff + 0.14, rccMat, fl.startAt + 0.055, fl.startAt + 0.085, 'y', pieces, edgeMat);
+    // 5. Raw Sand-Cement Plaster & Executive Conference Fit-Out after brickwork
+    addPiece(plazaRoot, 6.00, 1.52, 0.23, 0, fl.baseY, -3.35, greyCementPlasterMat, fl.startAt + 0.080, fl.startAt + 0.100, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 0.23, 1.52, fl.stepDepth - 0.35, -2.85, fl.baseY, fl.zOff, greyCementPlasterMat, fl.startAt + 0.080, fl.startAt + 0.100, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 0.23, 1.52, fl.stepDepth - 0.35, 2.85, fl.baseY, fl.zOff, greyCementPlasterMat, fl.startAt + 0.080, fl.startAt + 0.100, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 6.00, 0.46, 0.23, 0, fl.baseY, fZ - 0.14, greyCementPlasterMat, fl.startAt + 0.080, fl.startAt + 0.100, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 1.10, 0.32, 0.54, -1.84, fl.baseY + 0.02, fl.zOff + 0.30, woodMat, fl.startAt + 0.082, fl.startAt + 0.102, 'uniform', pieces);
+    addPiece(plazaRoot, 0.92, 0.32, 0.48, 0.10, fl.baseY + 0.02, fl.zOff + 0.45, woodMat, fl.startAt + 0.082, fl.startAt + 0.102, 'uniform', pieces);
   });
 
-  // ── STAGE V (0.68 – 0.88): SOLAR + HVAC CROWN, WEATHERCOAT, SANDSTONE PIERS & CURTAIN WALLS ──
+  // ── STAGE V (0.72 – 0.89): SOLAR + HVAC CROWN, WEATHERCOAT, SANDSTONE PIERS & CURTAIN WALLS ──
   // Lift Machine Room, Twin Commercial OHWTs, HVAC Chiller Plant, Atrium Skylight & Tilted Solar PV Array
-  addPiece(plazaRoot, 1.80, 0.96, 1.80, 1.38, 8.17, -2.35, creamWeathercoatMat, 0.69, 0.75, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 1.92, 0.08, 1.92, 1.38, 9.13, -2.35, charcoalMetalMat, 0.71, 0.76, 'x', pieces);
-  addPiece(plazaRoot, 1.56, 0.62, 1.02, -1.82, 8.17, -2.55, creamWeathercoatMat, 0.70, 0.76, 'y', pieces, edgeMat);
-  addPiece(plazaRoot, 1.62, 0.08, 1.08, -1.82, 8.79, -2.55, charcoalMetalMat, 0.72, 0.77, 'x', pieces);
-  addPipe(plazaRoot, 0.032, 2.25, -0.45, 8.35, -2.85, 'x', pprcPipeMat, 0.71, 0.77, pieces);
-  addPiece(plazaRoot, 1.12, 0.44, 0.68, -1.82, 8.17, -1.25, chromeMat, 0.72, 0.77, 'y', pieces, edgeMat);
-  addPitchedRoof(plazaRoot, 1.95, 0.58, 2.55, 0, 8.17, -1.05, curtainGlassMat, 0.73, 0.79, pieces, edgeMat);
+  addPiece(plazaRoot, 1.80, 0.96, 1.80, 1.38, 8.17, -2.35, creamWeathercoatMat, 0.725, 0.775, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 1.92, 0.08, 1.92, 1.38, 9.13, -2.35, charcoalMetalMat, 0.74, 0.785, 'x', pieces);
+  addPiece(plazaRoot, 1.56, 0.62, 1.02, -1.82, 8.17, -2.55, creamWeathercoatMat, 0.73, 0.78, 'y', pieces, edgeMat);
+  addPiece(plazaRoot, 1.62, 0.08, 1.08, -1.82, 8.79, -2.55, charcoalMetalMat, 0.745, 0.79, 'x', pieces);
+  addPipe(plazaRoot, 0.032, 2.25, -0.45, 8.35, -2.85, 'x', pprcPipeMat, 0.74, 0.79, pieces);
+  addPiece(plazaRoot, 1.12, 0.44, 0.68, -1.82, 8.17, -1.25, chromeMat, 0.745, 0.795, 'y', pieces, edgeMat);
+  addPitchedRoof(plazaRoot, 1.95, 0.58, 2.55, 0, 8.17, -1.05, curtainGlassMat, 0.75, 0.805, pieces, edgeMat);
 
   // Rooftop Angled Solar PV Array
   [-1.45, 0, 1.45].forEach((sx, si) => {
-    addPiece(plazaRoot, 0.06, 0.28, 0.06, sx, 8.17, 0.45, charcoalMetalMat, 0.73 + si * 0.01, 0.78, 'y', pieces);
-    const solarPanel = addPiece(plazaRoot, 1.18, 0.05, 0.74, sx, 8.44, 0.52, charcoalMetalMat, 0.74 + si * 0.01, 0.80, 'uniform', pieces, edgeMat);
+    addPiece(plazaRoot, 0.06, 0.28, 0.06, sx, 8.17, 0.45, charcoalMetalMat, 0.75 + si * 0.01, 0.80, 'y', pieces);
+    const solarPanel = addPiece(plazaRoot, 1.18, 0.05, 0.74, sx, 8.44, 0.52, charcoalMetalMat, 0.76 + si * 0.01, 0.815, 'uniform', pieces, edgeMat);
     solarPanel.rotation.x = 0.36;
   });
 
   // Roof Perimeter Steel Fascia Parapet Crown + Skyline Portal Tie + Brass Highlight Rim
-  addPiece(plazaRoot, 6.66, 0.38, 0.32, 0, 8.17, 2.38, charcoalMetalMat, 0.72, 0.78, 'x', pieces, edgeMat);
-  addPiece(plazaRoot, 6.68, 0.06, 0.34, 0, 8.55, 2.38, brassMat, 0.74, 0.80, 'x', pieces);
-  addPiece(plazaRoot, 0.30, 0.38, 6.24, -3.18, 8.17, -0.58, charcoalMetalMat, 0.72, 0.78, 'z', pieces, edgeMat);
-  addPiece(plazaRoot, 0.30, 0.38, 6.24, 3.18, 8.17, -0.58, charcoalMetalMat, 0.72, 0.78, 'z', pieces, edgeMat);
+  addPiece(plazaRoot, 6.66, 0.38, 0.32, 0, 8.17, 2.38, charcoalMetalMat, 0.74, 0.795, 'x', pieces, edgeMat);
+  addPiece(plazaRoot, 6.68, 0.06, 0.34, 0, 8.55, 2.38, brassMat, 0.76, 0.81, 'x', pieces);
+  addPiece(plazaRoot, 0.30, 0.38, 6.24, -3.18, 8.17, -0.58, charcoalMetalMat, 0.74, 0.795, 'z', pieces, edgeMat);
+  addPiece(plazaRoot, 0.30, 0.38, 6.24, 3.18, 8.17, -0.58, charcoalMetalMat, 0.74, 0.795, 'z', pieces, edgeMat);
   [-1.92, 0, 1.92].forEach((px) => {
-    addPiece(plazaRoot, 0.14, 0.24, 0.72, px, 8.20, 2.02, charcoalMetalMat, 0.73, 0.79, 'z', pieces);
+    addPiece(plazaRoot, 0.14, 0.24, 0.72, px, 8.20, 2.02, charcoalMetalMat, 0.75, 0.80, 'z', pieces);
   });
 
-  // Weathercoat exterior finish + Multani sandstone monumental piers + slab eyebrows
+  // Weathercoat exterior finish + Multani sandstone monumental piers + slab eyebrows (starts strictly after F3 raw plaster)
   floorLevels.forEach((fl) => {
     const fZ = fl.zOff + fl.stepDepth * 0.5;
-    addPiece(plazaRoot, 6.06, 1.52, 0.26, 0, fl.baseY, -3.35, creamWeathercoatMat, 0.74, 0.80, 'y', pieces, edgeMat);
-    addPiece(plazaRoot, 0.26, 1.52, fl.stepDepth - 0.30, -2.85, fl.baseY, fl.zOff, creamWeathercoatMat, 0.74, 0.80, 'y', pieces, edgeMat);
-    addPiece(plazaRoot, 0.26, 1.52, fl.stepDepth - 0.30, 2.85, fl.baseY, fl.zOff, creamWeathercoatMat, 0.74, 0.80, 'y', pieces, edgeMat);
-    addPiece(plazaRoot, 6.10, 0.46, 0.26, 0, fl.baseY, fZ - 0.14, creamWeathercoatMat, 0.75, 0.81, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 6.06, 1.52, 0.26, 0, fl.baseY, -3.35, creamWeathercoatMat, 0.755, 0.815, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 0.26, 1.52, fl.stepDepth - 0.30, -2.85, fl.baseY, fl.zOff, creamWeathercoatMat, 0.755, 0.815, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 0.26, 1.52, fl.stepDepth - 0.30, 2.85, fl.baseY, fl.zOff, creamWeathercoatMat, 0.755, 0.815, 'y', pieces, edgeMat);
+    addPiece(plazaRoot, 6.10, 0.46, 0.26, 0, fl.baseY, fZ - 0.14, creamWeathercoatMat, 0.765, 0.825, 'y', pieces, edgeMat);
   });
 
   // 3rd-Floor Stepped Sky-Garden Terrace Hedging + Glass Balustrade
@@ -497,10 +514,10 @@ export function buildCommercialPlaza(palette: ArchitecturalPalette): Architectur
     beatForProgress: (p: number) =>
       p < 0.08 ? 0
       : p < 0.20 ? 1
-      : p < 0.31 ? 2
-      : p < 0.45 ? 3
-      : p < 0.69 ? 4
-      : p < 0.88 ? 5
+      : p < 0.295 ? 2
+      : p < 0.455 ? 3
+      : p < 0.73 ? 4
+      : p < 0.89 ? 5
       : 6,
     update: (p: number) => {
       const excavateT = Math.min(1, Math.max(0, (p - 0.03) / 0.10));
