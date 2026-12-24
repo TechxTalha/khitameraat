@@ -6,6 +6,7 @@ import type {
   ProjectDetail,
   ProjectSummary,
   TeamMember,
+  TeamRoleGroup,
   Testimonial,
 } from './types';
 
@@ -88,6 +89,10 @@ export function fetchProjectBySlug(slug: string, signal?: AbortSignal) {
 export function fetchTeam(department?: string, signal?: AbortSignal) {
   const qs = department ? `?department=${encodeURIComponent(department)}` : '';
   return apiFetch<TeamMember[]>(`/api/v1/team${qs}`, { signal });
+}
+
+export function fetchTeamRoles(signal?: AbortSignal) {
+  return apiFetch<TeamRoleGroup[]>('/api/v1/team/roles', { signal });
 }
 
 export function fetchTestimonials(featured?: boolean, signal?: AbortSignal) {

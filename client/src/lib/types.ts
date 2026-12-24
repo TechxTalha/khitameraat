@@ -56,7 +56,15 @@ export interface ProjectDetail extends ProjectSummary {
   createdAt: string;
 }
 
-export type Department = 'LEADERSHIP' | 'MANAGEMENT' | 'ENGINEERING' | 'DESIGN';
+export type Department = string;
+
+export interface TeamRoleGroup {
+  id: number;
+  code: string;
+  label: string;
+  displayOrder: number;
+  locked: boolean;
+}
 
 export interface TeamMember {
   id: number;
@@ -145,6 +153,11 @@ export interface ProjectUpsertInput {
   published: boolean;
   displayOrder: number;
   galleryImages?: Array<{ mediaId: number; caption?: string }>;
+}
+
+export interface TeamRoleGroupInput {
+  label: string;
+  displayOrder: number;
 }
 
 export interface TeamMemberInput {

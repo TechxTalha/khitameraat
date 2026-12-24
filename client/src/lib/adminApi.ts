@@ -12,6 +12,8 @@ import type {
   ProjectUpsertInput,
   TeamMember,
   TeamMemberInput,
+  TeamRoleGroup,
+  TeamRoleGroupInput,
   Testimonial,
   TestimonialInput,
 } from './types';
@@ -192,6 +194,28 @@ export function updateAdminTeamMember(id: number, input: TeamMemberInput) {
 
 export function deleteAdminTeamMember(id: number) {
   return adminFetch<void>(`/api/v1/admin/team/${id}`, { method: 'DELETE' });
+}
+
+export function listAdminTeamRoles(signal?: AbortSignal) {
+  return adminFetch<TeamRoleGroup[]>('/api/v1/admin/team/roles', { signal });
+}
+
+export function createAdminTeamRole(input: TeamRoleGroupInput) {
+  return adminFetch<TeamRoleGroup>('/api/v1/admin/team/roles', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateAdminTeamRole(id: number, input: TeamRoleGroupInput) {
+  return adminFetch<TeamRoleGroup>(`/api/v1/admin/team/roles/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteAdminTeamRole(id: number) {
+  return adminFetch<void>(`/api/v1/admin/team/roles/${id}`, { method: 'DELETE' });
 }
 
 // ===== Testimonials =====
