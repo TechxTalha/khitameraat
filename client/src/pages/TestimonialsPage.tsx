@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GoogleReviewsSection } from '../components/GoogleReviewsSection';
+import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchTestimonials } from '../lib/api';
@@ -31,8 +32,10 @@ export function TestimonialsPage() {
       />
 
       {/* Sculptural Split Masthead */}
-      <section className="border-b border-sand-border bg-travertine py-16 sm:py-22">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-sand-border bg-travertine py-14 sm:py-20">
+        <PageHeaderBackdrop variant="testimonials" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">
             Client Stories
           </p>

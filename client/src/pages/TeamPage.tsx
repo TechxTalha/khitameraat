@@ -1,6 +1,7 @@
 import { ArrowRight, HeartHandshake, Lightbulb, ShieldCheck, User, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchTeam, fetchTeamRoles, mediaUrl } from '../lib/api';
@@ -179,8 +180,10 @@ export function TeamPage() {
       />
 
       {/* Sculptural Split Masthead */}
-      <section className="border-b border-sand-border bg-travertine py-16 sm:py-22">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-sand-border bg-travertine py-14 sm:py-20">
+        <PageHeaderBackdrop variant="team" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <p className="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">

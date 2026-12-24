@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchProjectBySlug, mediaUrl } from '../lib/api';
@@ -93,8 +94,10 @@ export function ProjectDetailPage() {
       />
 
       {/* Panoramic Hero Masthead */}
-      <section className="border-b border-sand-border bg-travertine py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-sand-border bg-travertine py-14 sm:py-20">
+        <PageHeaderBackdrop variant="project-detail" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Link
             to="/projects"
             className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase transition hover:text-brand-800"
