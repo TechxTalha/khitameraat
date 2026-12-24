@@ -2,8 +2,6 @@ package com.muhaimintech.boilerplate.content.model;
 
 import com.muhaimintech.boilerplate.media.model.MediaAsset;
 import jakarta.persistence.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 
@@ -21,10 +19,8 @@ public class TeamMember {
     @Column(name = "role_title", nullable = false)
     private String roleTitle;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 50)
-    private Department department;
+    private String department;
 
     @Column(length = 2000)
     private String bio;
@@ -77,11 +73,11 @@ public class TeamMember {
         this.roleTitle = roleTitle;
     }
 
-    public Department getDepartment() {
+    public String getDepartment() {
         return department;
     }
 
-    public void setDepartment(Department department) {
+    public void setDepartment(String department) {
         this.department = department;
     }
 

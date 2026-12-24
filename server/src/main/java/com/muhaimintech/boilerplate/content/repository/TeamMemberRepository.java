@@ -1,6 +1,5 @@
 package com.muhaimintech.boilerplate.content.repository;
 
-import com.muhaimintech.boilerplate.content.model.Department;
 import com.muhaimintech.boilerplate.content.model.TeamMember;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,10 +19,10 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, Long> {
     @Query("""
             SELECT t FROM TeamMember t
             WHERE t.published = true
-              AND (:department IS NULL OR t.department = :department)
+              AND (:department IS NULL OR LOWER(t.department) = LOWER(:department))
             ORDER BY t.displayOrder ASC, t.id ASC
             """)
-    List<TeamMember> findPublished(@Param("department") Department department);
+    List<TeamMember> findPublished(@Param("department") String department);
 
     @EntityGraph(attributePaths = {"photoMedia"})
     Page<TeamMember> findAllBy(Pageable pageable);
@@ -31,6 +30,8 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, Long> {
     @EntityGraph(attributePaths = {"photoMedia"})
     @Query("SELECT t FROM TeamMember t WHERE t.id = :id")
     Optional<TeamMember> findDetailedById(@Param("id") Long id);
+
+    boolean existsByDepartmentIgnoreCase(String department);
 
     List<TeamMember> findAllByOrderByDisplayOrderAscIdAsc();
 }

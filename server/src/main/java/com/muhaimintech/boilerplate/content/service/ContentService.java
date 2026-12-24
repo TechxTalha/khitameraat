@@ -4,12 +4,15 @@ import com.muhaimintech.boilerplate.common.dto.PagedResponse;
 import com.muhaimintech.boilerplate.common.util.DisplayOrderSequencer;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberRequestDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberResponseDto;
+import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamRoleGroupRequestDto;
+import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamRoleGroupResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialRequestDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialResponseDto;
-import com.muhaimintech.boilerplate.content.model.Department;
 import com.muhaimintech.boilerplate.content.model.TeamMember;
+import com.muhaimintech.boilerplate.content.model.TeamRoleGroup;
 import com.muhaimintech.boilerplate.content.model.Testimonial;
 import com.muhaimintech.boilerplate.content.repository.TeamMemberRepository;
+import com.muhaimintech.boilerplate.content.repository.TeamRoleGroupRepository;
 import com.muhaimintech.boilerplate.content.repository.TestimonialRepository;
 import com.muhaimintech.boilerplate.media.service.MediaService;
 import org.springframework.data.domain.Pageable;
@@ -18,30 +21,202 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ContentService {
 
     private final TeamMemberRepository teamMemberRepository;
+    private final TeamRoleGroupRepository teamRoleGroupRepository;
     private final TestimonialRepository testimonialRepository;
     private final MediaService mediaService;
 
     public ContentService(
             TeamMemberRepository teamMemberRepository,
+            TeamRoleGroupRepository teamRoleGroupRepository,
             TestimonialRepository testimonialRepository,
             MediaService mediaService
     ) {
         this.teamMemberRepository = teamMemberRepository;
+        this.teamRoleGroupRepository = teamRoleGroupRepository;
         this.testimonialRepository = testimonialRepository;
         this.mediaService = mediaService;
+    }
+
+    // ===== Team Role Groups =====
+
+    @Transactional(readOnly = true)
+    public List<TeamRoleGroupResponseDto> listTeamRoleGroups() {
+        return teamRoleGroupRepository.findAllByOrderByDisplayOrderAscIdAsc().stream()
+                .map(TeamRoleGroupResponseDto::from)
+                .toList();
+    }
+
+    @Transactional
+    public TeamRoleGroupResponseDto createTeamRoleGroup(TeamRoleGroupRequestDto request) {
+        String label = request.label().trim();
+        String code = toRoleCode(label);
+        if (code.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role group name must include letters or numbers.");
+        }
+        if (TeamRoleGroup.LEADERSHIP_CODE.equals(code)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Leadership is a built-in role category.");
+        }
+        if (teamRoleGroupRepository.existsByCodeIgnoreCase(code)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A team role category with this name already exists.");
+        }
+
+        List<TeamRoleGroup> existing = teamRoleGroupRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        TeamRoleGroup group = new TeamRoleGroup();
+        group.setCode(code);
+        group.setLabel(label);
+        TeamRoleGroup saved = teamRoleGroupRepository.saveAndFlush(group);
+
+        resequenceRoleGroupsWithLeadershipPinned(existing, saved, request.displayOrder(), true);
+        return TeamRoleGroupResponseDto.from(saved);
+    }
+
+    @Transactional
+    public TeamRoleGroupResponseDto updateTeamRoleGroup(Long id, TeamRoleGroupRequestDto request) {
+        List<TeamRoleGroup> beforeOrdered = teamRoleGroupRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        TeamRoleGroup target = beforeOrdered.stream()
+                .filter(g -> g.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Team role category not found."));
+
+        target.setLabel(request.label().trim());
+        if (TeamRoleGroup.LEADERSHIP_CODE.equalsIgnoreCase(target.getCode())) {
+            target.setDisplayOrder(1);
+            return TeamRoleGroupResponseDto.from(teamRoleGroupRepository.saveAndFlush(target));
+        }
+
+        resequenceRoleGroupsWithLeadershipPinned(beforeOrdered, target, request.displayOrder(), false);
+        return TeamRoleGroupResponseDto.from(target);
+    }
+
+    @Transactional
+    public void deleteTeamRoleGroup(Long id) {
+        TeamRoleGroup target = teamRoleGroupRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Team role category not found."));
+        if (TeamRoleGroup.LEADERSHIP_CODE.equalsIgnoreCase(target.getCode())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Leadership role category cannot be deleted.");
+        }
+        if (teamMemberRepository.existsByDepartmentIgnoreCase(target.getCode())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Reassign or remove team members in '" + target.getLabel() + "' before deleting this role."
+            );
+        }
+
+        teamRoleGroupRepository.delete(target);
+        teamRoleGroupRepository.flush();
+        compactRoleGroupsAfterChange();
+    }
+
+    private void resequenceRoleGroupsWithLeadershipPinned(
+            List<TeamRoleGroup> beforeOrdered,
+            TeamRoleGroup target,
+            int requestedOrder,
+            boolean isNew
+    ) {
+        TeamRoleGroup leadership = null;
+        List<TeamRoleGroup> customGroups = new ArrayList<>();
+        int previousIndexInCustom = -1;
+        int previousOrder = target.getDisplayOrder();
+
+        for (TeamRoleGroup group : beforeOrdered) {
+            if (TeamRoleGroup.LEADERSHIP_CODE.equalsIgnoreCase(group.getCode())) {
+                leadership = group;
+            } else {
+                if (group.getId().equals(target.getId())) {
+                    previousIndexInCustom = customGroups.size();
+                }
+                customGroups.add(group);
+            }
+        }
+
+        if (leadership != null && leadership.getDisplayOrder() != 1) {
+            leadership.setDisplayOrder(1);
+            teamRoleGroupRepository.save(leadership);
+        }
+
+        int offset = leadership != null ? 1 : 0;
+        int requestedOffsetOrder = requestedOrder <= 0 ? 0 : Math.max(1, requestedOrder - offset);
+        int previousOffsetOrder = Math.max(1, previousOrder - offset);
+
+        List<TeamRoleGroup> arranged = isNew
+                ? DisplayOrderSequencer.insertAndCompact(
+                        customGroups,
+                        target,
+                        requestedOffsetOrder,
+                        TeamRoleGroup::getDisplayOrder,
+                        TeamRoleGroup::setDisplayOrder
+                )
+                : DisplayOrderSequencer.updateAndCompact(
+                        customGroups,
+                        target,
+                        previousOffsetOrder,
+                        previousIndexInCustom,
+                        requestedOffsetOrder,
+                        TeamRoleGroup::getId,
+                        TeamRoleGroup::getDisplayOrder,
+                        TeamRoleGroup::setDisplayOrder
+                );
+
+        for (int i = 0; i < arranged.size(); i++) {
+            arranged.get(i).setDisplayOrder(i + 1 + offset);
+        }
+        teamRoleGroupRepository.saveAllAndFlush(arranged);
+    }
+
+    private void compactRoleGroupsAfterChange() {
+        List<TeamRoleGroup> remaining = teamRoleGroupRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        TeamRoleGroup leadership = null;
+        List<TeamRoleGroup> nonLeadership = new ArrayList<>();
+        for (TeamRoleGroup g : remaining) {
+            if (TeamRoleGroup.LEADERSHIP_CODE.equalsIgnoreCase(g.getCode())) {
+                leadership = g;
+            } else {
+                nonLeadership.add(g);
+            }
+        }
+        int next = 1;
+        if (leadership != null) {
+            leadership.setDisplayOrder(next++);
+        }
+        for (TeamRoleGroup g : nonLeadership) {
+            g.setDisplayOrder(next++);
+        }
+        teamRoleGroupRepository.saveAllAndFlush(remaining);
+    }
+
+    private String resolveRoleCodeOrThrow(String rawDepartment) {
+        if (rawDepartment == null || rawDepartment.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Team role category is required.");
+        }
+        String normalized = rawDepartment.trim();
+        return teamRoleGroupRepository.findByCodeIgnoreCase(normalized)
+                .map(TeamRoleGroup::getCode)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Unknown team role category '" + normalized + "'. Create it in Team Roles first."
+                ));
+    }
+
+    private String toRoleCode(String label) {
+        String base = label.toUpperCase(Locale.ROOT)
+                .replaceAll("[^A-Z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        return base.length() > 50 ? base.substring(0, 50) : base;
     }
 
     // ===== Team =====
 
     @Transactional(readOnly = true)
     public List<TeamMemberResponseDto> listPublishedTeam(String department) {
-        Department dept = department != null && !department.isBlank() ? Department.fromValue(department) : null;
+        String dept = department != null && !department.isBlank() ? department.trim() : null;
         String prefix = mediaService.getPublicUrlPrefix();
         return teamMemberRepository.findPublished(dept).stream()
                 .map(m -> TeamMemberResponseDto.from(m, prefix))
@@ -112,7 +287,7 @@ public class ContentService {
     private void applyTeamFields(TeamMember member, TeamMemberRequestDto request) {
         member.setName(request.name().trim());
         member.setRoleTitle(request.roleTitle().trim());
-        member.setDepartment(Department.fromValue(request.department()));
+        member.setDepartment(resolveRoleCodeOrThrow(request.department()));
         member.setBio(request.bio() != null && !request.bio().isBlank() ? request.bio().trim() : null);
         member.setDisplayOrder(request.displayOrder());
         member.setPublished(request.published());
@@ -193,6 +368,8 @@ public class ContentService {
 
     @Transactional
     public void normalizeDisplayOrders() {
+        compactRoleGroupsAfterChange();
+
         List<TeamMember> team = teamMemberRepository.findAllByOrderByDisplayOrderAscIdAsc();
         DisplayOrderSequencer.compactRemaining(team, TeamMember::getDisplayOrder, TeamMember::setDisplayOrder);
         teamMemberRepository.saveAllAndFlush(team);

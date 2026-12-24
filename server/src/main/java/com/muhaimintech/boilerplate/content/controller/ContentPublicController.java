@@ -1,6 +1,7 @@
 package com.muhaimintech.boilerplate.content.controller;
 
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberResponseDto;
+import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamRoleGroupResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialResponseDto;
 import com.muhaimintech.boilerplate.content.service.ContentService;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,11 @@ public class ContentPublicController {
             @RequestParam(required = false) String department
     ) {
         return ResponseEntity.ok(contentService.listPublishedTeam(department));
+    }
+
+    @GetMapping("/team/roles")
+    public ResponseEntity<List<TeamRoleGroupResponseDto>> listTeamRoles() {
+        return ResponseEntity.ok(contentService.listTeamRoleGroups());
     }
 
     @GetMapping("/testimonials")

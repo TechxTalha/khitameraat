@@ -1,7 +1,7 @@
 package com.muhaimintech.boilerplate.content.dto;
 
-import com.muhaimintech.boilerplate.content.model.Department;
 import com.muhaimintech.boilerplate.content.model.TeamMember;
+import com.muhaimintech.boilerplate.content.model.TeamRoleGroup;
 import com.muhaimintech.boilerplate.content.model.Testimonial;
 import com.muhaimintech.boilerplate.media.dto.MediaAssetResponseDto;
 import jakarta.validation.constraints.NotBlank;
@@ -14,6 +14,33 @@ public final class ContentDtos {
     private ContentDtos() {
     }
 
+    public record TeamRoleGroupRequestDto(
+            @NotBlank(message = "Role group name is required.")
+            @Size(max = 80, message = "Role group name cannot exceed 80 characters.")
+            String label,
+
+            int displayOrder
+    ) {
+    }
+
+    public record TeamRoleGroupResponseDto(
+            Long id,
+            String code,
+            String label,
+            int displayOrder,
+            boolean locked
+    ) {
+        public static TeamRoleGroupResponseDto from(TeamRoleGroup group) {
+            return new TeamRoleGroupResponseDto(
+                    group.getId(),
+                    group.getCode(),
+                    group.getLabel(),
+                    group.getDisplayOrder(),
+                    TeamRoleGroup.LEADERSHIP_CODE.equalsIgnoreCase(group.getCode())
+            );
+        }
+    }
+
     public record TeamMemberRequestDto(
             @NotBlank(message = "Name is required.")
             @Size(max = 255)
@@ -24,6 +51,7 @@ public final class ContentDtos {
             String roleTitle,
 
             @NotBlank(message = "Department is required.")
+            @Size(max = 50)
             String department,
 
             @Size(max = 2000)
@@ -39,7 +67,7 @@ public final class ContentDtos {
             Long id,
             String name,
             String roleTitle,
-            Department department,
+            String department,
             String bio,
             MediaAssetResponseDto photo,
             int displayOrder,
