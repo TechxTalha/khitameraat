@@ -1,4 +1,14 @@
-import { MessageSquarePlus, Pencil, Star, Trash2, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  MessageSquarePlus,
+  Pencil,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import {
   createAdminTestimonial,
@@ -7,7 +17,11 @@ import {
   updateAdminTestimonial,
 } from '../../lib/adminApi';
 import { ApiError } from '../../lib/api';
-import type { Testimonial } from '../../lib/types';
+import type { Testimonial, TestimonialInput } from '../../lib/types';
+import {
+  MIN_HOMEPAGE_TESTIMONIALS,
+  selectHomepageTestimonials,
+} from '../../lib/testimonials';
 import { useAsyncQuery } from '../../lib/useAsyncQuery';
 import { StatusNotice } from '../StatusNotice';
 import {
@@ -23,6 +37,7 @@ import {
   ADMIN_MODAL_PANEL,
   ADMIN_SELECT_CLASS,
   ADMIN_SKELETON_CLASS,
+  ADMIN_SUCCESS_BANNER,
 } from './adminUi';
 
 interface TestimonialFormState {
@@ -37,27 +52,58 @@ interface TestimonialFormState {
   displayOrder: number;
 }
 
-const EMPTY_REVIEW: TestimonialFormState = {
-  id: null,
-  clientName: '',
-  projectLabel: '',
-  rating: 5,
-  quote: '',
-  reviewDate: '',
-  featured: true,
-  published: true,
-  displayOrder: 0,
-};
+function buildPayloadFromRecord(
+  item: Testimonial,
+  overrides: Partial<TestimonialInput> = {}
+): TestimonialInput {
+  return {
+    clientName: item.clientName.trim(),
+    projectLabel: item.projectLabel?.trim() || undefined,
+    rating: item.rating,
+    quote: item.quote.trim(),
+    reviewDate: item.reviewDate?.trim() || undefined,
+    featured: item.featured,
+    published: item.published,
+    displayOrder: item.displayOrder,
+    ...overrides,
+  };
+}
 
-/** Client endorsement manager for featured homepage reviews and public /testimonials stories. */
+/** Client review manager linked with the homepage >=6 featured sequence and /testimonials archive. */
 export function TestimonialsManager() {
   const [editor, setEditor] = useState<TestimonialFormState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const { data, error, loading, retry } = useAsyncQuery('admin:testimonials', (signal) =>
-    listAdminTestimonials(0, 50, signal)
+    listAdminTestimonials(0, 100, signal)
   );
+
+  const items = data?.content ?? [];
+  const publishedItems = items.filter((item) => item.published);
+  const featuredPublishedCount = publishedItems.filter((item) => item.featured).length;
+  const activeHomepageQueue = selectHomepageTestimonials(publishedItems);
+  const homepageSlotById = new Map<number, number>();
+  activeHomepageQueue.forEach((item, idx) => {
+    homepageSlotById.set(item.id, idx + 1);
+  });
+
+  const openCreate = () => {
+    setActionError(null);
+    const maxOrder = items.reduce((max, item) => Math.max(max, item.displayOrder), 0);
+    setEditor({
+      id: null,
+      clientName: '',
+      projectLabel: '',
+      rating: 5,
+      quote: '',
+      reviewDate: '',
+      featured: true,
+      published: true,
+      displayOrder: maxOrder + 1,
+    });
+  };
 
   const openEdit = (item: Testimonial) => {
     setActionError(null);
@@ -80,7 +126,7 @@ export function TestimonialsManager() {
     setSaving(true);
     setActionError(null);
 
-    const payload = {
+    const payload: TestimonialInput = {
       clientName: editor.clientName.trim(),
       projectLabel: editor.projectLabel.trim() || undefined,
       rating: editor.rating,
@@ -106,6 +152,55 @@ export function TestimonialsManager() {
     }
   };
 
+  const handleQuickToggle = async (
+    item: Testimonial,
+    field: 'featured' | 'published'
+  ) => {
+    setActionError(null);
+    setBusyId(item.id);
+    try {
+      await updateAdminTestimonial(
+        item.id,
+        buildPayloadFromRecord(item, { [field]: !item[field] })
+      );
+      retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : `Unable to update ${field} state.`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleMove = async (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= items.length) return;
+
+    setActionError(null);
+    setBusyId(items[index].id);
+
+    const reordered = [...items];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(target, 0, moved);
+
+    try {
+      // Assign clean 1-based sequential order numbers so moves work deterministically even if prior values tied
+      const updates = reordered
+        .map((entry, idx) => ({ entry, nextOrder: idx + 1 }))
+        .filter(({ entry, nextOrder }) => entry.displayOrder !== nextOrder);
+
+      await Promise.all(
+        updates.map(({ entry, nextOrder }) =>
+          updateAdminTestimonial(entry.id, buildPayloadFromRecord(entry, { displayOrder: nextOrder }))
+        )
+      );
+      retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to reorder testimonials.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleDelete = async (id: number) => {
     if (!window.confirm('Delete this testimonial?')) return;
     setActionError(null);
@@ -122,27 +217,48 @@ export function TestimonialsManager() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-sand-border pb-4">
         <div>
           <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-700">
-            Endorsement Ledger
+            Client Reviews
           </span>
           <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
             Client Testimonials
           </h2>
           <p className="mt-1 text-xs text-stone-500">
-            Manage homepage monograph reviews and public client stories.
+            Sequence featured reviews for the Home Screen ({MIN_HOMEPAGE_TESTIMONIALS}+ recommended);
+            all published reviews also appear on /testimonials.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setActionError(null);
-            setEditor({ ...EMPTY_REVIEW });
-          }}
-          className={ADMIN_BTN_PRIMARY}
-        >
+        <button type="button" onClick={openCreate} className={ADMIN_BTN_PRIMARY}>
           <MessageSquarePlus className="h-4 w-4" />
           Add Testimonial
         </button>
       </div>
+
+      {/* Live Homepage Sequence Status Banner */}
+      {!loading && !error && items.length > 0 && (
+        <div
+          className={
+            featuredPublishedCount >= MIN_HOMEPAGE_TESTIMONIALS
+              ? ADMIN_SUCCESS_BANNER
+              : 'rounded-sm border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs font-medium text-amber-950'
+          }
+        >
+          {featuredPublishedCount >= MIN_HOMEPAGE_TESTIMONIALS ? (
+            <>
+              Home Screen Linked: <strong>{featuredPublishedCount}</strong> featured &amp; published
+              reviews are active in sequence (Home Slot 01 &ndash;{' '}
+              {String(featuredPublishedCount).padStart(2, '0')}). Remaining published reviews
+              align on the standalone <code>/testimonials</code> page.
+            </>
+          ) : (
+            <>
+              <strong>{featuredPublishedCount}</strong> of {MIN_HOMEPAGE_TESTIMONIALS} recommended
+              reviews are currently featured &amp; published. Feature at least{' '}
+              {MIN_HOMEPAGE_TESTIMONIALS} entries below to lock your homepage lineup explicitly
+              (remaining published reviews currently backfill Home Slots automatically).
+            </>
+          )}
+        </div>
+      )}
 
       {actionError && !editor && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
@@ -150,7 +266,7 @@ export function TestimonialsManager() {
         <div className={`h-48 ${ADMIN_SKELETON_CLASS}`} />
       ) : error ? (
         <StatusNotice variant="error" title="Unable to Load Testimonials" message={error} onRetry={retry} />
-      ) : !data || data.content.length === 0 ? (
+      ) : items.length === 0 ? (
         <StatusNotice
           variant="empty"
           title="No Testimonials Added Yet"
@@ -158,56 +274,132 @@ export function TestimonialsManager() {
         />
       ) : (
         <div className={ADMIN_LIST_CLASS}>
-          {data.content.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <p className="font-display text-lg font-semibold leading-tight text-stone-900">
-                    {item.clientName}
-                  </p>
-                  <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brass-500">
-                    <Star className="h-3.5 w-3.5 fill-brass-500" />
-                    {item.rating}
-                  </span>
-                  {item.featured && (
-                    <span className="rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
-                      Featured
+          {items.map((item, idx) => {
+            const homeSlot = homepageSlotById.get(item.id);
+            const isBusy = busyId === item.id;
+            return (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
+              >
+                <div className="flex min-w-0 items-start gap-4">
+                  <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
+                    <span className="font-display text-lg font-semibold italic text-stone-500">
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
-                  )}
-                  {!item.published && (
-                    <span className="rounded-sm bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600">
-                      Hidden
+                    <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+                      Ord {item.displayOrder}
                     </span>
-                  )}
-                </div>
-                <p className="mt-1 line-clamp-1 font-display text-base italic text-stone-600">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-              </div>
+                  </div>
 
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => openEdit(item)}
-                  className={ADMIN_BTN_SECONDARY}
-                >
-                  <Pencil className="h-3.5 w-3.5 text-brand-700" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(item.id)}
-                  className={ADMIN_BTN_DANGER}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Delete
-                </button>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-lg font-semibold leading-tight text-stone-900">
+                        {item.clientName}
+                      </p>
+                      <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brass-500">
+                        <Star className="h-3.5 w-3.5 fill-brass-500" />
+                        {item.rating}
+                      </span>
+                      {homeSlot && (
+                        <span
+                          className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                            item.featured
+                              ? 'bg-brand-100 text-brand-900'
+                              : 'border border-amber-300 bg-amber-50 text-amber-900'
+                          }`}
+                        >
+                          Home {String(homeSlot).padStart(2, '0')}
+                          {!item.featured ? ' (Backfill)' : ''}
+                        </span>
+                      )}
+                      {item.featured && (
+                        <span className="rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
+                          Featured
+                        </span>
+                      )}
+                      {!item.published && (
+                        <span className="rounded-sm bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600">
+                          Hidden
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 line-clamp-1 font-display text-base italic text-stone-600">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={idx === 0 || isBusy}
+                    onClick={() => void handleMove(idx, -1)}
+                    aria-label={`Move ${item.clientName} earlier`}
+                    title="Move earlier in sequence"
+                    className="rounded-sm border border-sand-border bg-white p-2 text-stone-700 transition-colors hover:border-brand-700 disabled:opacity-35"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === items.length - 1 || isBusy}
+                    onClick={() => void handleMove(idx, 1)}
+                    aria-label={`Move ${item.clientName} later`}
+                    title="Move later in sequence"
+                    className="rounded-sm border border-sand-border bg-white p-2 text-stone-700 transition-colors hover:border-brand-700 disabled:opacity-35"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleQuickToggle(item, 'featured')}
+                    className={ADMIN_BTN_SECONDARY}
+                  >
+                    <Star
+                      className={`h-3.5 w-3.5 ${
+                        item.featured ? 'fill-brass-500 text-brass-500' : 'text-stone-400'
+                      }`}
+                    />
+                    {item.featured ? 'Unfeature' : 'Feature'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleQuickToggle(item, 'published')}
+                    className={ADMIN_BTN_SECONDARY}
+                  >
+                    {item.published ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" /> Hide
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5" /> Publish
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    className={ADMIN_BTN_SECONDARY}
+                  >
+                    <Pencil className="h-3.5 w-3.5 text-brand-700" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(item.id)}
+                    className={ADMIN_BTN_DANGER}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -321,7 +513,7 @@ export function TestimonialsManager() {
                     onChange={(e) => setEditor({ ...editor, published: e.target.checked })}
                     className="h-4 w-4 rounded-sm border-sand-border text-brand-800"
                   />
-                  Published
+                  Published (visible on /testimonials)
                 </label>
                 <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-800">
                   <input
@@ -330,7 +522,7 @@ export function TestimonialsManager() {
                     onChange={(e) => setEditor({ ...editor, featured: e.target.checked })}
                     className="h-4 w-4 rounded-sm border-sand-border text-brand-800"
                   />
-                  Featured
+                  Featured on Home Screen
                 </label>
               </div>
             </div>
