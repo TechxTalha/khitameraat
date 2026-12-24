@@ -49,4 +49,6 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     boolean existsBySlugIgnoreCase(String slug);
 
     List<Project> findAllByPublishedTrueOrderByDisplayOrderAscIdDesc();
+
+    List<Project> findAllByOrderByDisplayOrderAscIdAsc();
 }

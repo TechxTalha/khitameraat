@@ -69,6 +69,8 @@ public class LiveSiteSeeder implements CommandLineRunner {
         seedProjectsIfEmpty();
         seedTeamIfEmpty();
         seedTestimonialsIfEmpty();
+        projectService.normalizeDisplayOrders();
+        contentService.normalizeDisplayOrders();
         log.info("=== LiveSiteSeeder finished cleanly ===");
     }
 

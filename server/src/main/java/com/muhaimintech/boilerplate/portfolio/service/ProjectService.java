@@ -1,6 +1,7 @@
 package com.muhaimintech.boilerplate.portfolio.service;
 
 import com.muhaimintech.boilerplate.common.dto.PagedResponse;
+import com.muhaimintech.boilerplate.common.util.DisplayOrderSequencer;
 import com.muhaimintech.boilerplate.media.model.MediaAsset;
 import com.muhaimintech.boilerplate.media.service.MediaService;
 import com.muhaimintech.boilerplate.portfolio.dto.ProjectRequestDto;
@@ -74,16 +75,36 @@ public class ProjectService {
 
     @Transactional
     public ProjectDetailDto createProject(ProjectRequestDto request) {
+        List<Project> beforeOrdered = projectRepository.findAllByOrderByDisplayOrderAscIdAsc();
         Project project = new Project();
         applyFields(project, request, true);
         Project saved = projectRepository.saveAndFlush(project);
         applyGallery(saved, request.galleryImages(), request.coverMediaId());
-        return ProjectDetailDto.from(projectRepository.saveAndFlush(saved), mediaService.getPublicUrlPrefix());
+
+        List<Project> compacted = DisplayOrderSequencer.insertAndCompact(
+                beforeOrdered,
+                saved,
+                request.displayOrder(),
+                Project::getDisplayOrder,
+                Project::setDisplayOrder
+        );
+        projectRepository.saveAllAndFlush(compacted);
+        return ProjectDetailDto.from(findDetailedOrThrow(saved.getId()), mediaService.getPublicUrlPrefix());
     }
 
     @Transactional
     public ProjectDetailDto updateProject(Long id, ProjectRequestDto request) {
+        List<Project> beforeOrdered = projectRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        int previousIndex = -1;
+        for (int i = 0; i < beforeOrdered.size(); i++) {
+            if (beforeOrdered.get(i).getId().equals(id)) {
+                previousIndex = i;
+                break;
+            }
+        }
         Project existing = findDetailedOrThrow(id);
+        int previousOrder = existing.getDisplayOrder();
+
         applyFields(existing, request, false);
 
         if (request.galleryImages() != null) {
@@ -94,7 +115,18 @@ public class ProjectService {
             existing.setCoverMedia(mediaService.getAssetEntity(request.coverMediaId()));
         }
 
-        return ProjectDetailDto.from(projectRepository.saveAndFlush(existing), mediaService.getPublicUrlPrefix());
+        List<Project> compacted = DisplayOrderSequencer.updateAndCompact(
+                beforeOrdered,
+                existing,
+                previousOrder,
+                previousIndex,
+                request.displayOrder(),
+                Project::getId,
+                Project::getDisplayOrder,
+                Project::setDisplayOrder
+        );
+        projectRepository.saveAllAndFlush(compacted);
+        return ProjectDetailDto.from(findDetailedOrThrow(id), mediaService.getPublicUrlPrefix());
     }
 
     @Transactional
@@ -136,6 +168,17 @@ public class ProjectService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found."));
         projectRepository.delete(project);
         projectRepository.flush();
+
+        List<Project> remaining = projectRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(remaining, Project::getDisplayOrder, Project::setDisplayOrder);
+        projectRepository.saveAllAndFlush(remaining);
+    }
+
+    @Transactional
+    public void normalizeDisplayOrders() {
+        List<Project> ordered = projectRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(ordered, Project::getDisplayOrder, Project::setDisplayOrder);
+        projectRepository.saveAllAndFlush(ordered);
     }
 
     @Transactional(readOnly = true)

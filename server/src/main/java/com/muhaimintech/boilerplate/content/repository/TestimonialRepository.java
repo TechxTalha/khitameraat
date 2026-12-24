@@ -15,7 +15,9 @@ public interface TestimonialRepository extends JpaRepository<Testimonial, Long> 
             SELECT t FROM Testimonial t
             WHERE t.published = true
               AND (:featured IS NULL OR t.featured = :featured)
-            ORDER BY t.displayOrder ASC, t.id DESC
+            ORDER BY t.displayOrder ASC, t.id ASC
             """)
     List<Testimonial> findPublished(@Param("featured") Boolean featured);
+
+    List<Testimonial> findAllByOrderByDisplayOrderAscIdAsc();
 }

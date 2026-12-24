@@ -31,4 +31,6 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, Long> {
     @EntityGraph(attributePaths = {"photoMedia"})
     @Query("SELECT t FROM TeamMember t WHERE t.id = :id")
     Optional<TeamMember> findDetailedById(@Param("id") Long id);
+
+    List<TeamMember> findAllByOrderByDisplayOrderAscIdAsc();
 }

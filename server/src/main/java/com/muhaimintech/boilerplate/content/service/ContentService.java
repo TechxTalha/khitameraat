@@ -1,6 +1,7 @@
 package com.muhaimintech.boilerplate.content.service;
 
 import com.muhaimintech.boilerplate.common.dto.PagedResponse;
+import com.muhaimintech.boilerplate.common.util.DisplayOrderSequencer;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberRequestDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialRequestDto;
@@ -57,17 +58,43 @@ public class ContentService {
 
     @Transactional
     public TeamMemberResponseDto createTeamMember(TeamMemberRequestDto request) {
+        List<TeamMember> beforeOrdered = teamMemberRepository.findAllByOrderByDisplayOrderAscIdAsc();
         TeamMember member = new TeamMember();
         applyTeamFields(member, request);
-        return TeamMemberResponseDto.from(teamMemberRepository.saveAndFlush(member), mediaService.getPublicUrlPrefix());
+        TeamMember saved = teamMemberRepository.saveAndFlush(member);
+
+        List<TeamMember> compacted = DisplayOrderSequencer.insertAndCompact(
+                beforeOrdered,
+                saved,
+                request.displayOrder(),
+                TeamMember::getDisplayOrder,
+                TeamMember::setDisplayOrder
+        );
+        teamMemberRepository.saveAllAndFlush(compacted);
+        return TeamMemberResponseDto.from(saved, mediaService.getPublicUrlPrefix());
     }
 
     @Transactional
     public TeamMemberResponseDto updateTeamMember(Long id, TeamMemberRequestDto request) {
+        List<TeamMember> beforeOrdered = teamMemberRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        int previousIndex = findIndexById(beforeOrdered.stream().map(TeamMember::getId).toList(), id);
         TeamMember existing = teamMemberRepository.findDetailedById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Team member not found."));
+        int previousOrder = existing.getDisplayOrder();
+
         applyTeamFields(existing, request);
-        return TeamMemberResponseDto.from(teamMemberRepository.saveAndFlush(existing), mediaService.getPublicUrlPrefix());
+        List<TeamMember> compacted = DisplayOrderSequencer.updateAndCompact(
+                beforeOrdered,
+                existing,
+                previousOrder,
+                previousIndex,
+                request.displayOrder(),
+                TeamMember::getId,
+                TeamMember::getDisplayOrder,
+                TeamMember::setDisplayOrder
+        );
+        teamMemberRepository.saveAllAndFlush(compacted);
+        return TeamMemberResponseDto.from(existing, mediaService.getPublicUrlPrefix());
     }
 
     @Transactional
@@ -76,6 +103,10 @@ public class ContentService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Team member not found.");
         }
         teamMemberRepository.deleteById(id);
+        teamMemberRepository.flush();
+        List<TeamMember> remaining = teamMemberRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(remaining, TeamMember::getDisplayOrder, TeamMember::setDisplayOrder);
+        teamMemberRepository.saveAllAndFlush(remaining);
     }
 
     private void applyTeamFields(TeamMember member, TeamMemberRequestDto request) {
@@ -106,17 +137,46 @@ public class ContentService {
 
     @Transactional
     public TestimonialResponseDto createTestimonial(TestimonialRequestDto request) {
+        List<Testimonial> beforeOrdered = testimonialRepository.findAllByOrderByDisplayOrderAscIdAsc();
         Testimonial testimonial = new Testimonial();
         applyTestimonialFields(testimonial, request);
-        return TestimonialResponseDto.from(testimonialRepository.save(testimonial));
+        Testimonial saved = testimonialRepository.saveAndFlush(testimonial);
+
+        List<Testimonial> compacted = DisplayOrderSequencer.insertAndCompact(
+                beforeOrdered,
+                saved,
+                request.displayOrder(),
+                Testimonial::getDisplayOrder,
+                Testimonial::setDisplayOrder
+        );
+        testimonialRepository.saveAllAndFlush(compacted);
+        return TestimonialResponseDto.from(saved);
     }
 
     @Transactional
     public TestimonialResponseDto updateTestimonial(Long id, TestimonialRequestDto request) {
-        Testimonial existing = testimonialRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Testimonial not found."));
+        List<Testimonial> beforeOrdered = testimonialRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        int previousIndex = findIndexById(beforeOrdered.stream().map(Testimonial::getId).toList(), id);
+        if (previousIndex < 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Testimonial not found.");
+        }
+
+        Testimonial existing = beforeOrdered.get(previousIndex);
+        int previousOrder = existing.getDisplayOrder();
+
         applyTestimonialFields(existing, request);
-        return TestimonialResponseDto.from(testimonialRepository.save(existing));
+        List<Testimonial> compacted = DisplayOrderSequencer.updateAndCompact(
+                beforeOrdered,
+                existing,
+                previousOrder,
+                previousIndex,
+                request.displayOrder(),
+                Testimonial::getId,
+                Testimonial::getDisplayOrder,
+                Testimonial::setDisplayOrder
+        );
+        testimonialRepository.saveAllAndFlush(compacted);
+        return TestimonialResponseDto.from(existing);
     }
 
     @Transactional
@@ -125,6 +185,30 @@ public class ContentService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Testimonial not found.");
         }
         testimonialRepository.deleteById(id);
+        testimonialRepository.flush();
+        List<Testimonial> remaining = testimonialRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(remaining, Testimonial::getDisplayOrder, Testimonial::setDisplayOrder);
+        testimonialRepository.saveAllAndFlush(remaining);
+    }
+
+    @Transactional
+    public void normalizeDisplayOrders() {
+        List<TeamMember> team = teamMemberRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(team, TeamMember::getDisplayOrder, TeamMember::setDisplayOrder);
+        teamMemberRepository.saveAllAndFlush(team);
+
+        List<Testimonial> testimonials = testimonialRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(testimonials, Testimonial::getDisplayOrder, Testimonial::setDisplayOrder);
+        testimonialRepository.saveAllAndFlush(testimonials);
+    }
+
+    private int findIndexById(List<Long> ids, Long targetId) {
+        for (int i = 0; i < ids.size(); i++) {
+            if (ids.get(i).equals(targetId)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void applyTestimonialFields(Testimonial testimonial, TestimonialRequestDto request) {
