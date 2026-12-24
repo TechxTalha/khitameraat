@@ -239,7 +239,7 @@ export function ProjectsManager() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-sand-border pb-4">
         <div>
           <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-700">
-            Selected Works Archive
+            Portfolio Management
           </span>
           <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
             Portfolio Projects

@@ -53,7 +53,7 @@ export function MediaManager() {
     <div className="space-y-6">
       <div className="border-b border-sand-border pb-4">
         <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-700">
-          WebP Digital Plates
+          WebP Image Storage
         </span>
         <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">Media Library</h2>
         <p className="mt-1 text-xs text-stone-500">
