@@ -288,6 +288,49 @@ class Phase2DomainIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isConflict());
 
+        // Media listing reports referenceCount and unusedOnly=true isolates orphaned files
+        MockMultipartFile orphanFile = new MockMultipartFile("file", "orphan.png", "image/png", createSamplePng(400, 300));
+        long orphanMedia = objectMapper.readTree(mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(orphanFile)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        MvcResult allMediaRes = mockMvc.perform(get("/api/v1/admin/media")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode allMediaContent = objectMapper.readTree(allMediaRes.getResponse().getContentAsString()).get("content");
+        boolean verifiedMediaAInUse = false;
+        for (JsonNode item : allMediaContent) {
+            if (item.get("id").asLong() == mediaA) {
+                assertThat(item.get("referenceCount").asLong()).isGreaterThanOrEqualTo(1L);
+                verifiedMediaAInUse = true;
+            }
+        }
+        assertThat(verifiedMediaAInUse).isTrue();
+
+        MvcResult unusedMediaRes = mockMvc.perform(get("/api/v1/admin/media")
+                        .param("unusedOnly", "true")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode unusedContent = objectMapper.readTree(unusedMediaRes.getResponse().getContentAsString()).get("content");
+        boolean foundOrphan = false;
+        for (JsonNode item : unusedContent) {
+            long id = item.get("id").asLong();
+            assertThat(id).isNotEqualTo(mediaA);
+            assertThat(item.get("referenceCount").asLong()).isZero();
+            if (id == orphanMedia) {
+                foundOrphan = true;
+            }
+        }
+        assertThat(foundOrphan).isTrue();
+
+        mockMvc.perform(delete("/api/v1/admin/media/" + orphanMedia)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
         // Delete project first, then delete uploaded media cleanly
         mockMvc.perform(delete("/api/v1/admin/projects/" + projectId)
                         .header("Authorization", "Bearer " + adminToken))
