@@ -364,8 +364,13 @@ export function ContactPage() {
             <p className="text-xs font-semibold tracking-[0.2em] text-brand-400 uppercase">
               Practice Address
             </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold">
-              KHI Tameraat <span className="italic text-brand-400">(PVT) LTD</span>
+            <h2 className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span className="font-display text-3xl font-semibold tracking-[0.07em] text-white">
+                KHI TAMERAAT
+              </span>
+              <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-400">
+                (PVT) LTD
+              </span>
             </h2>
             <p className="mt-1 text-xs font-medium text-stone-400">
               Building Dreams, Creating Realities
