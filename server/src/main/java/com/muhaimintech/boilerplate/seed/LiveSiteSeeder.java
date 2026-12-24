@@ -269,13 +269,13 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "November 2024", true, true, 3),
                 new TestimonialRequestDto("Mr Jasim", "Residential Project", 5,
                         "Working with KHI Tameraat was a pleasure. They maintained transparency throughout the project and delivered superior quality construction within the agreed timeline.",
-                        "October 2024", false, true, 4),
+                        "October 2024", true, true, 4),
                 new TestimonialRequestDto("Mr Khalid Mehmood", "Construction Project", 5,
                         "Highly professional team with excellent craftsmanship. They understood our requirements perfectly and brought our vision to life. Couldn't be happier with the results!",
-                        "September 2024", false, true, 5),
+                        "September 2024", true, true, 5),
                 new TestimonialRequestDto("Mr Affak", "Residential Development", 5,
                         "KHI Tameraat provided exceptional service from start to finish. Their expertise, dedication, and quality of work is unmatched. I highly recommend them for any construction needs.",
-                        "August 2024", false, true, 6)
+                        "August 2024", true, true, 6)
         );
 
         for (TestimonialRequestDto r : reviews) {
