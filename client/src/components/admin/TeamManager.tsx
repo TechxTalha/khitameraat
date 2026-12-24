@@ -1,13 +1,28 @@
-import { ImagePlus, Pencil, Trash2, UserPlus, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ImagePlus,
+  Lock,
+  Pencil,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   createAdminTeamMember,
+  createAdminTeamRole,
   deleteAdminTeamMember,
+  deleteAdminTeamRole,
   listAdminTeam,
+  listAdminTeamRoles,
   updateAdminTeamMember,
+  updateAdminTeamRole,
 } from '../../lib/adminApi';
 import { ApiError, mediaUrl } from '../../lib/api';
-import type { Department, MediaAsset, TeamMember } from '../../lib/types';
+import type { Department, MediaAsset, TeamMember, TeamRoleGroup } from '../../lib/types';
 import { useAsyncQuery } from '../../lib/useAsyncQuery';
 import { StatusNotice } from '../StatusNotice';
 import {
@@ -49,19 +64,67 @@ const EMPTY_TEAM: TeamFormState = {
   published: true,
 };
 
-/** Staff directory manager for leadership, engineering, management, and architectural roles. */
+/** Staff directory and role category manager for the KHI Tameraat admin workspace. */
 export function TeamManager() {
   const [editor, setEditor] = useState<TeamFormState | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [reorderingId, setReorderingId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Role category management state
+  const [roleFormOpen, setRoleFormOpen] = useState(false);
+  const [newRoleLabel, setNewRoleLabel] = useState('');
+  const [newRoleOrder, setNewRoleOrder] = useState(2);
+  const [roleSaving, setRoleSaving] = useState(false);
+  const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
+  const [editingRoleLabel, setEditingRoleLabel] = useState('');
+  const [reorderingRoleId, setReorderingRoleId] = useState<number | null>(null);
+
+  // Quick role creator inside member modal
+  const [modalNewRoleOpen, setModalNewRoleOpen] = useState(false);
+  const [modalNewRoleLabel, setModalNewRoleLabel] = useState('');
 
   const { data, error, loading, retry } = useAsyncQuery('admin:team', (signal) =>
     listAdminTeam(0, 50, signal)
   );
+  const rolesQuery = useAsyncQuery('admin:team-roles', (signal) => listAdminTeamRoles(signal));
+
+  const roleGroups = useMemo(() => rolesQuery.data ?? [], [rolesQuery.data]);
+  const roleLabelMap = useMemo(
+    () => new Map(roleGroups.map((role) => [role.code, role.label])),
+    [roleGroups]
+  );
+  const memberCountByRole = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of data?.content ?? []) {
+      counts.set(m.department, (counts.get(m.department) ?? 0) + 1);
+    }
+    return counts;
+  }, [data]);
+
+  const refreshAll = () => {
+    retry();
+    rolesQuery.retry();
+  };
+
+  const openCreateMember = () => {
+    setActionError(null);
+    setModalNewRoleOpen(false);
+    setModalNewRoleLabel('');
+    const items = data?.content ?? [];
+    const maxOrder = items.reduce((max, item) => Math.max(max, item.displayOrder), 0);
+    setEditor({
+      ...EMPTY_TEAM,
+      department: roleGroups[0]?.code ?? 'LEADERSHIP',
+      displayOrder: maxOrder + 1,
+    });
+  };
 
   const openEdit = (member: TeamMember) => {
     setActionError(null);
+    setModalNewRoleOpen(false);
+    setModalNewRoleLabel('');
     setEditor({
       id: member.id,
       name: member.name,
@@ -97,7 +160,7 @@ export function TeamManager() {
         await updateAdminTeamMember(editor.id, payload);
       }
       setEditor(null);
-      retry();
+      refreshAll();
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : 'Unable to save team member.');
     } finally {
@@ -110,11 +173,131 @@ export function TeamManager() {
     setActionError(null);
     try {
       await deleteAdminTeamMember(id);
-      retry();
+      refreshAll();
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : 'Unable to delete team member.');
     }
   };
+
+  const handleMoveMember = async (member: TeamMember, direction: -1 | 1) => {
+    const items = data?.content ?? [];
+    const targetOrder = member.displayOrder + direction;
+    if (targetOrder < 1 || targetOrder > items.length) return;
+    setReorderingId(member.id);
+    setActionError(null);
+    try {
+      await updateAdminTeamMember(member.id, {
+        name: member.name,
+        roleTitle: member.roleTitle,
+        department: member.department,
+        bio: member.bio ?? undefined,
+        photoMediaId: member.photo?.id ?? null,
+        displayOrder: targetOrder,
+        published: member.published,
+      });
+      retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to reorder team member.');
+    } finally {
+      setReorderingId(null);
+    }
+  };
+
+  const handleCreateRole = async (e: FormEvent) => {
+    e.preventDefault();
+    const label = newRoleLabel.trim();
+    if (!label) return;
+    setRoleSaving(true);
+    setActionError(null);
+    try {
+      await createAdminTeamRole({
+        label,
+        displayOrder: Math.max(2, newRoleOrder),
+      });
+      setNewRoleLabel('');
+      setRoleFormOpen(false);
+      rolesQuery.retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to create role category.');
+    } finally {
+      setRoleSaving(false);
+    }
+  };
+
+  const handleQuickCreateRoleInModal = async () => {
+    const label = modalNewRoleLabel.trim();
+    if (!label) return;
+    setRoleSaving(true);
+    setActionError(null);
+    try {
+      const created = await createAdminTeamRole({
+        label,
+        displayOrder: Math.max(2, roleGroups.length + 1),
+      });
+      setModalNewRoleLabel('');
+      setModalNewRoleOpen(false);
+      setEditor((prev) => (prev ? { ...prev, department: created.code } : prev));
+      rolesQuery.retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to create role category.');
+    } finally {
+      setRoleSaving(false);
+    }
+  };
+
+  const handleRenameRole = async (role: TeamRoleGroup) => {
+    const label = editingRoleLabel.trim();
+    if (!label) return;
+    setRoleSaving(true);
+    setActionError(null);
+    try {
+      await updateAdminTeamRole(role.id, {
+        label,
+        displayOrder: role.displayOrder,
+      });
+      setEditingRoleId(null);
+      setEditingRoleLabel('');
+      refreshAll();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to rename role category.');
+    } finally {
+      setRoleSaving(false);
+    }
+  };
+
+  const handleMoveRole = async (role: TeamRoleGroup, direction: -1 | 1) => {
+    if (role.locked) return;
+    const targetOrder = role.displayOrder + direction;
+    if (targetOrder < 2 || targetOrder > roleGroups.length) return;
+    setReorderingRoleId(role.id);
+    setActionError(null);
+    try {
+      await updateAdminTeamRole(role.id, {
+        label: role.label,
+        displayOrder: targetOrder,
+      });
+      rolesQuery.retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to reorder role category.');
+    } finally {
+      setReorderingRoleId(null);
+    }
+  };
+
+  const handleDeleteRole = async (role: TeamRoleGroup) => {
+    if (role.locked) return;
+    if (!window.confirm(`Delete the "${role.label}" role category?`)) return;
+    setActionError(null);
+    try {
+      await deleteAdminTeamRole(role.id);
+      rolesQuery.retry();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Unable to delete role category.');
+    }
+  };
+
+  const items = data?.content ?? [];
+  const resolveRoleLabel = (code: string) => roleLabelMap.get(code) ?? formatAdminLabel(code);
 
   return (
     <div className="space-y-6">
@@ -127,39 +310,245 @@ export function TeamManager() {
             Team Directory
           </h2>
           <p className="mt-1 text-xs text-stone-500">
-            Manage leadership, engineering, and design profiles.
+            Manage team role categories and personnel profiles displayed on the public `/team` page.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setActionError(null);
-            const items = data?.content ?? [];
-            const maxOrder = items.reduce((max, item) => Math.max(max, item.displayOrder), 0);
-            setEditor({ ...EMPTY_TEAM, displayOrder: maxOrder + 1 });
-          }}
-          className={ADMIN_BTN_PRIMARY}
-        >
-          <UserPlus className="h-4 w-4" />
-          Add Member
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setActionError(null);
+              setNewRoleOrder(Math.max(2, roleGroups.length + 1));
+              setRoleFormOpen((open) => !open);
+            }}
+            className={ADMIN_BTN_SECONDARY}
+          >
+            <Plus className="h-4 w-4 text-brand-700" />
+            New Role Category
+          </button>
+          <button type="button" onClick={openCreateMember} className={ADMIN_BTN_PRIMARY}>
+            <UserPlus className="h-4 w-4" />
+            Add Member
+          </button>
+        </div>
       </div>
 
       {actionError && !editor && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
+      {/* Role Categories Panel */}
+      <div className="rounded-sm border border-sand-border bg-white shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-border bg-brand-50/55 px-4 py-3 sm:px-5">
+          <div>
+            <span className="block text-[9.5px] font-semibold uppercase tracking-[0.22em] text-brand-700">
+              Practice Structure
+            </span>
+            <p className="mt-0.5 text-xs text-stone-600">
+              <strong className="font-semibold text-stone-800">Leadership</strong> remains fixed as
+              the primary executive division (#1). Add, rename, or reorder other roles freely.
+            </p>
+          </div>
+          <span className="rounded-sm border border-sand-border bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-600">
+            {roleGroups.length} Role {roleGroups.length === 1 ? 'Group' : 'Groups'}
+          </span>
+        </div>
+
+        {roleFormOpen && (
+          <form
+            onSubmit={handleCreateRole}
+            className="flex flex-wrap items-end gap-3 border-b border-sand-border bg-travertine/65 px-4 py-3.5 sm:px-5"
+          >
+            <div className="min-w-[200px] flex-1">
+              <label className={ADMIN_LABEL_CLASS}>New Role Name *</label>
+              <input
+                type="text"
+                required
+                maxLength={80}
+                placeholder="e.g. Marketing, Finance, Architecture"
+                value={newRoleLabel}
+                onChange={(e) => setNewRoleLabel(e.target.value)}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div className="w-28">
+              <label className={ADMIN_LABEL_CLASS}>Position (2+)</label>
+              <input
+                type="number"
+                min={2}
+                value={newRoleOrder}
+                onChange={(e) => setNewRoleOrder(Math.max(2, Number(e.target.value) || 2))}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="submit" disabled={roleSaving} className={ADMIN_BTN_PRIMARY}>
+                {roleSaving ? 'Creating...' : 'Create Role'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRoleFormOpen(false);
+                  setNewRoleLabel('');
+                }}
+                className={ADMIN_BTN_SECONDARY}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {rolesQuery.loading ? (
+          <div className={`m-4 h-16 ${ADMIN_SKELETON_CLASS}`} />
+        ) : rolesQuery.error ? (
+          <div className="p-4">
+            <StatusNotice
+              variant="error"
+              title="Unable to Load Role Categories"
+              message={rolesQuery.error}
+              onRetry={rolesQuery.retry}
+            />
+          </div>
+        ) : (
+          <div className="divide-y divide-sand-border">
+            {roleGroups.map((role, index) => {
+              const assignedCount = memberCountByRole.get(role.code) ?? 0;
+              const isEditing = editingRoleId === role.id;
+
+              return (
+                <div
+                  key={role.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
+                >
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-sm border border-sand-border bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand-800">
+                      #{String(role.displayOrder).padStart(2, '0')}
+                    </span>
+
+                    {isEditing ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={editingRoleLabel}
+                          maxLength={80}
+                          onChange={(e) => setEditingRoleLabel(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              void handleRenameRole(role);
+                            } else if (e.key === 'Escape') {
+                              setEditingRoleId(null);
+                            }
+                          }}
+                          className="h-8 rounded-sm border border-brand-600 bg-white px-2.5 text-sm text-stone-900 outline-none"
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleRenameRole(role)}
+                          disabled={roleSaving}
+                          aria-label="Save role name"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-brand-800 text-white hover:bg-brand-900"
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingRoleId(null)}
+                          aria-label="Cancel rename"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-sand-border text-stone-600 hover:bg-travertine"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="font-medium text-stone-900">{role.label}</span>
+                    )}
+
+                    <span className="text-[11px] text-stone-500">
+                      {assignedCount} {assignedCount === 1 ? 'member' : 'members'}
+                    </span>
+
+                    {role.locked && (
+                      <span className="inline-flex items-center gap-1 rounded-sm border border-brand-700/20 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
+                        <Lock className="h-2.5 w-2.5" />
+                        Fixed Executive Tier
+                      </span>
+                    )}
+                  </div>
+
+                  {!role.locked && (
+                    <div className="flex items-center gap-1.5">
+                      <div className="inline-flex items-center rounded-sm border border-sand-border bg-brand-50/70">
+                        <button
+                          type="button"
+                          title="Move role up"
+                          disabled={role.displayOrder <= 2 || reorderingRoleId !== null}
+                          onClick={() => void handleMoveRole(role, -1)}
+                          className="inline-flex h-7 w-7 items-center justify-center text-stone-700 transition-colors hover:bg-white hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Move role down"
+                          disabled={index === roleGroups.length - 1 || reorderingRoleId !== null}
+                          onClick={() => void handleMoveRole(role, 1)}
+                          className="inline-flex h-7 w-7 items-center justify-center border-l border-sand-border text-stone-700 transition-colors hover:bg-white hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingRoleId(role.id);
+                          setEditingRoleLabel(role.label);
+                        }}
+                        title="Rename role"
+                        className="inline-flex items-center gap-1 rounded-sm border border-sand-border bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-stone-700 hover:bg-travertine"
+                      >
+                        <Pencil className="h-3 w-3 text-brand-700" />
+                        Rename
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={assignedCount > 0}
+                        title={
+                          assignedCount > 0
+                            ? 'Reassign or remove members in this role before deleting'
+                            : 'Delete unused role'
+                        }
+                        onClick={() => void handleDeleteRole(role)}
+                        className="inline-flex items-center gap-1 rounded-sm border border-red-200 bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:border-sand-border disabled:text-stone-400"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Staff Directory List */}
       {loading ? (
         <div className={`h-48 ${ADMIN_SKELETON_CLASS}`} />
       ) : error ? (
         <StatusNotice variant="error" title="Unable to Load Team" message={error} onRetry={retry} />
-      ) : !data || data.content.length === 0 ? (
+      ) : items.length === 0 ? (
         <StatusNotice
           variant="empty"
           title="No Team Members Added Yet"
-          message="Add leadership and project engineers to display on the public /team page."
+          message="Add leadership, project managers, engineers, or marketing personnel to display on the public /team page."
         />
       ) : (
         <div className={ADMIN_LIST_CLASS}>
-          {data.content.map((member) => (
+          {items.map((member, index) => (
             <div
               key={member.id}
               className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
@@ -179,13 +568,36 @@ export function TeamManager() {
                     {member.name}
                   </p>
                   <p className="mt-1 text-xs text-stone-500">
-                    {member.roleTitle} &middot; {formatAdminLabel(member.department)} &middot;{' '}
-                    {member.published ? 'Published' : 'Hidden'}
+                    <span className="font-semibold text-brand-800">
+                      #{String(member.displayOrder).padStart(2, '0')}
+                    </span>{' '}
+                    &middot; {member.roleTitle} &middot; {resolveRoleLabel(member.department)}{' '}
+                    &middot; {member.published ? 'Published' : 'Hidden'}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
+                <div className="inline-flex items-center rounded-sm border border-sand-border bg-brand-50/70">
+                  <button
+                    type="button"
+                    title="Move earlier"
+                    disabled={index === 0 || reorderingId !== null}
+                    onClick={() => void handleMoveMember(member, -1)}
+                    className="inline-flex h-8 w-8 items-center justify-center text-stone-700 transition-colors hover:bg-white hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Move later"
+                    disabled={index === items.length - 1 || reorderingId !== null}
+                    onClick={() => void handleMoveMember(member, 1)}
+                    className="inline-flex h-8 w-8 items-center justify-center border-l border-sand-border text-stone-700 transition-colors hover:bg-white hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => openEdit(member)}
@@ -263,7 +675,19 @@ export function TeamManager() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={ADMIN_LABEL_CLASS}>Department</label>
+                  <div className="flex items-center justify-between">
+                    <label className={ADMIN_LABEL_CLASS}>Role Category *</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalNewRoleOpen((v) => !v);
+                        setModalNewRoleLabel('');
+                      }}
+                      className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brand-700 hover:underline"
+                    >
+                      {modalNewRoleOpen ? 'Close' : '+ New Role'}
+                    </button>
+                  </div>
                   <select
                     value={editor.department}
                     onChange={(e) =>
@@ -271,11 +695,43 @@ export function TeamManager() {
                     }
                     className={ADMIN_SELECT_CLASS}
                   >
-                    <option value="LEADERSHIP">Leadership</option>
-                    <option value="MANAGEMENT">Management</option>
-                    <option value="ENGINEERING">Engineering</option>
-                    <option value="DESIGN">Design</option>
+                    {roleGroups.map((role) => (
+                      <option key={role.id} value={role.code}>
+                        {role.label}
+                      </option>
+                    ))}
+                    {!roleGroups.some((r) => r.code === editor.department) && (
+                      <option value={editor.department}>
+                        {formatAdminLabel(editor.department)}
+                      </option>
+                    )}
                   </select>
+
+                  {modalNewRoleOpen && (
+                    <div className="mt-2 flex items-center gap-1.5 rounded-sm border border-sand-border bg-brand-50/70 p-2">
+                      <input
+                        type="text"
+                        placeholder="Role name (e.g. Finance)"
+                        value={modalNewRoleLabel}
+                        onChange={(e) => setModalNewRoleLabel(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void handleQuickCreateRoleInModal();
+                          }
+                        }}
+                        className="h-8 flex-1 rounded-sm border border-sand-border bg-white px-2.5 text-xs text-stone-900 outline-none focus:border-brand-700"
+                      />
+                      <button
+                        type="button"
+                        disabled={roleSaving || !modalNewRoleLabel.trim()}
+                        onClick={() => void handleQuickCreateRoleInModal()}
+                        className="h-8 rounded-sm bg-brand-800 px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-brand-900 disabled:opacity-50"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className={ADMIN_LABEL_CLASS}>Display Order</label>
@@ -368,6 +824,7 @@ export function TeamManager() {
                 if (assets[0]) {
                   setEditor((prev) => (prev ? { ...prev, photo: assets[0] } : prev));
                 }
+                setPickerOpen(false);
               }}
               onClose={() => setPickerOpen(false)}
             />
