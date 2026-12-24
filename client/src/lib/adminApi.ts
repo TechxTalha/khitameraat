@@ -103,10 +103,17 @@ export function changeAdminPassword(currentPassword: string, newPassword: string
 
 // ===== Media =====
 
-export function listAdminMedia(page = 0, size = 24, signal?: AbortSignal) {
-  return adminFetch<PagedResponse<MediaAsset>>(`/api/v1/admin/media?page=${page}&size=${size}`, {
-    signal,
-  });
+export function listAdminMedia(
+  page = 0,
+  size = 24,
+  signal?: AbortSignal,
+  unusedOnly = false
+) {
+  const qs = unusedOnly ? '&unusedOnly=true' : '';
+  return adminFetch<PagedResponse<MediaAsset>>(
+    `/api/v1/admin/media?page=${page}&size=${size}${qs}`,
+    { signal }
+  );
 }
 
 export function uploadMediaFile(file: File, altText?: string) {

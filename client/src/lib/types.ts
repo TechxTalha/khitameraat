@@ -21,6 +21,7 @@ export interface MediaAsset {
   thumbSizeBytes: number;
   altText: string | null;
   createdAt: string;
+  referenceCount?: number | null;
 }
 
 export type ProjectCategory = 'RESIDENTIAL' | 'COMMERCIAL' | 'RENOVATION' | 'DESIGN';
