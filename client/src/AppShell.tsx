@@ -24,12 +24,15 @@ function ScrollToTop() {
 }
 
 export function AppShell() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+
   return (
     <>
       <ArchitecturalIntroCurtain />
       <ScrollToTop />
       <div className="flex min-h-screen flex-col bg-brand-50 text-stone-900 selection:bg-brand-100 selection:text-brand-900">
-        <Navbar />
+        {!isAdminRoute && <Navbar />}
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -44,8 +47,8 @@ export function AppShell() {
               element={
                 <Suspense
                   fallback={
-                    <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-stone-500">
-                      Loading Admin Portal...
+                    <div className="flex min-h-screen items-center justify-center bg-brand-50 px-4 text-xs font-semibold uppercase tracking-[0.22em] text-stone-500">
+                      Loading Studio CMS...
                     </div>
                   }
                 >
@@ -56,8 +59,8 @@ export function AppShell() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
-        <Footer />
-        <WhatsAppWidget />
+        {!isAdminRoute && <Footer />}
+        {!isAdminRoute && <WhatsAppWidget />}
       </div>
     </>
   );

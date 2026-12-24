@@ -1,5 +1,6 @@
-import { Lock, LogIn } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, LogIn } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { loginAdmin } from '../../lib/adminApi';
 import { ApiError } from '../../lib/api';
 import type { AdminUser } from '../../lib/types';
@@ -14,10 +15,11 @@ interface AdminLoginViewProps {
   onSuccess: (user: AdminUser) => void;
 }
 
-/** Architectural staff authentication screen matching the KHI Tameraat practice monograph. */
+/** Full-viewport architectural split login screen for the KHI Tameraat studio CMS. */
 export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,59 +39,72 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
   };
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
-      <div className="grid overflow-hidden rounded-sm border border-sand-border bg-white shadow-sm lg:grid-cols-12">
-        {/* Left Architectural Dark Spine */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-brand-950 p-8 text-white sm:p-10 lg:col-span-5">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -bottom-10 h-56 w-80 bg-gradient-to-t from-brand-300/[0.1] to-transparent"
-            style={{
-              WebkitMaskImage: "url('/logo.png?v=2')",
-              maskImage: "url('/logo.png?v=2')",
-              WebkitMaskRepeat: 'no-repeat',
-              maskRepeat: 'no-repeat',
-              WebkitMaskPosition: 'center',
-              maskPosition: 'center',
-              WebkitMaskSize: 'contain',
-              maskSize: 'contain',
-            }}
-          />
+    <section className="grid min-h-screen bg-brand-50 lg:grid-cols-12">
+      {/* Left Half: Full-Height Architectural Atelier Canvas */}
+      <div className="relative flex min-h-[280px] flex-col justify-between overflow-hidden bg-brand-950 p-8 text-white sm:p-12 lg:col-span-6 lg:min-h-screen lg:p-14">
+        <img
+          src="/images/studio-consultation.jpg"
+          alt="KHI Tameraat consultation atelier table and architectural scale model"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-30"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/80 to-brand-950/65"
+        />
 
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-400">
-              <Lock className="h-3.5 w-3.5" />
-              <span>Practice CMS Access</span>
-            </div>
-            <h1 className="mt-4 font-display text-3xl font-semibold tracking-[0.06em] text-white">
-              KHI TAMERAAT
-            </h1>
-            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-stone-400">
-              (PVT) LTD &middot; Internal Atelier
-            </p>
-          </div>
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-stone-300 transition-colors hover:text-brand-300"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Website</span>
+          </Link>
 
-          <p className="relative z-10 mt-8 border-t border-white/10 pt-5 text-xs leading-relaxed text-stone-300/85">
-            Authorized editorial portal for publishing completed builds, WebP photography galleries,
-            engineering leadership records, and incoming client briefs.
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-400">
+            <Lock className="h-3 w-3" />
+            <span>Staff Only</span>
+          </span>
+        </div>
+
+        <div className="relative z-10 my-auto py-8 lg:py-0">
+          <span className="block text-[10.5px] font-semibold uppercase tracking-[0.28em] text-brand-400">
+            Admin Portal
+          </span>
+          <h1 className="mt-3 flex flex-wrap items-baseline gap-x-3 font-display text-4xl font-semibold tracking-[0.07em] text-white sm:text-5xl">
+            <span>KHI TAMERAAT</span>
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.26em] text-brand-400">
+              (PVT) LTD
+            </span>
+          </h1>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-stone-300">
+            Manage published projects, upload WebP site photos, update team profiles, curate
+            client reviews, and track incoming contact inquiries.
           </p>
         </div>
 
-        {/* Right Clean Sign-In Sheet */}
-        <div className="p-8 sm:p-10 lg:col-span-7">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-700">
-            Staff Authentication
+        <div className="relative z-10 hidden border-t border-white/15 pt-5 text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-400 sm:flex sm:items-center sm:justify-between">
+          <span>Projects &middot; Media &middot; Team &middot; Testimonials &middot; Leads</span>
+          <span>Rawalpindi Office</span>
+        </div>
+      </div>
+
+      {/* Right Half: Centered Sign-In Form on Warm Limestone */}
+      <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-6 lg:px-20">
+        <div className="mx-auto w-full max-w-md">
+          <span className="block text-[10.5px] font-semibold uppercase tracking-[0.24em] text-brand-700">
+            Staff Account
           </span>
-          <h2 className="mt-1.5 font-display text-3xl font-semibold text-stone-900">
-            Portal Sign In
+          <h2 className="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-900">
+            Admin Sign In
           </h2>
-          <p className="mt-1.5 text-sm text-stone-600">
-            Enter your KHI Tameraat staff credentials to continue.
+          <p className="mt-2 text-sm text-stone-600">
+            Enter your KHI Tameraat staff username and password to continue.
           </p>
 
-          {error && <div className={`mt-5 ${ADMIN_ERROR_BANNER}`}>{error}</div>}
+          {error && <div className={`mt-6 ${ADMIN_ERROR_BANNER}`}>{error}</div>}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
               <label htmlFor="admin-user" className={ADMIN_LABEL_CLASS}>
                 Username
@@ -101,7 +116,8 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className={ADMIN_INPUT_CLASS}
+                placeholder="Enter username"
+                className={`${ADMIN_INPUT_CLASS} bg-white`}
               />
             </div>
 
@@ -109,15 +125,26 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
               <label htmlFor="admin-pass" className={ADMIN_LABEL_CLASS}>
                 Password
               </label>
-              <input
-                id="admin-pass"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
+              <div className="relative mt-1.5">
+                <input
+                  id="admin-pass"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full rounded-sm border border-sand-border bg-white py-2.5 pr-10 pl-3.5 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-700"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-stone-400 transition-colors hover:text-stone-700"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <button
@@ -129,6 +156,10 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
               {submitting ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
+
+          <div className="mt-10 border-t border-sand-border pt-5 text-xs text-stone-500">
+            Office # 431, Block D, Satellite Town, Rawalpindi
+          </div>
         </div>
       </div>
     </section>

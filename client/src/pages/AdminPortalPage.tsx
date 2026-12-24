@@ -1,5 +1,6 @@
-import { KeyRound, LogOut, X } from 'lucide-react';
+import { ArrowUpRight, KeyRound, LogOut, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { AdminLoginView } from '../components/admin/AdminLoginView';
 import { LeadsManager } from '../components/admin/LeadsManager';
 import { MediaManager } from '../components/admin/MediaManager';
@@ -78,7 +79,7 @@ export default function AdminPortalPage() {
   };
 
   return (
-    <div className="bg-brand-50">
+    <div className="min-h-screen bg-brand-50">
       <PageMeta
         title="Admin Portal"
         description="KHI Tameraat content management portal."
@@ -97,43 +98,32 @@ export default function AdminPortalPage() {
           <div className={`h-72 ${ADMIN_SKELETON_CLASS}`} />
         </div>
       ) : (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-          {/* Dark Architectural Practice CMS Masthead */}
-          <div className="relative overflow-hidden rounded-sm border border-brand-900 bg-brand-950 p-7 text-white sm:p-9">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 -right-8 hidden h-48 w-80 -translate-y-1/2 bg-gradient-to-l from-brand-300/[0.09] to-transparent md:block"
-              style={{
-                WebkitMaskImage: "url('/logo.png?v=2')",
-                maskImage: "url('/logo.png?v=2')",
-                WebkitMaskRepeat: 'no-repeat',
-                maskRepeat: 'no-repeat',
-                WebkitMaskPosition: 'center',
-                maskPosition: 'center',
-                WebkitMaskSize: 'contain',
-                maskSize: 'contain',
-              }}
-            />
-
-            <div className="relative z-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-brand-400">
-                  KHI TAMERAAT &middot; Practice CMS
-                </p>
-                <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                  Welcome,{' '}
-                  <span className="font-normal italic text-brand-300">
-                    {activeUser?.name ?? 'Admin'}
-                  </span>
-                </h1>
+        <>
+          {/* Dedicated Slim Architectural CMS Top Bar */}
+          <header className="sticky top-0 z-30 border-b border-brand-900 bg-brand-950 text-white">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <span className="font-display text-2xl font-semibold tracking-[0.07em] text-white">
+                  KHI TAMERAAT
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-400">
+                  Admin Portal
+                </span>
                 {activeUser && (
-                  <p className="mt-1.5 text-xs tracking-wide text-stone-400">
-                    Signed in as {activeUser.username} &middot; {activeUser.userType}
-                  </p>
+                  <span className="hidden text-xs text-stone-400 md:inline">
+                    &middot; {activeUser.name} ({activeUser.userType})
+                  </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-stone-300 transition-colors hover:border-brand-400 hover:text-white"
+                >
+                  <span>Live Site</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-brand-400" />
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -141,67 +131,67 @@ export default function AdminPortalPage() {
                     setPwFeedback(null);
                     setPwOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/20 bg-white/5 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-200 transition-colors hover:border-brand-300 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-stone-200 transition-colors hover:border-brand-300 hover:text-white"
                 >
                   <KeyRound className="h-3.5 w-3.5 text-brand-300" />
-                  Change Password
+                  <span className="hidden sm:inline">Password</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/20 bg-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-red-300/60 hover:bg-red-950/60"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/10 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-red-300/60 hover:bg-red-950/60"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
+                  <span>Sign Out</span>
                 </button>
               </div>
             </div>
-          </div>
+          </header>
 
-          {/* Hairline Architectural Tab Ledger */}
-          <div className="mt-8 flex flex-wrap border-b border-sand-border">
-            {ADMIN_TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative px-4 py-3.5 text-left transition-colors sm:px-6 ${
-                    isActive
-                      ? 'text-stone-900'
-                      : 'text-stone-500 hover:text-stone-800'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-0 bottom-0 h-[2px] transition-all duration-300 ${
-                      isActive ? 'bg-brand-700' : 'bg-transparent'
-                    }`}
-                  />
-                  <span
-                    className={`block text-[9.5px] font-semibold uppercase tracking-[0.2em] ${
-                      isActive ? 'text-brand-700' : 'text-stone-400'
+          <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            {/* Hairline Architectural Workspace Tabs */}
+            <div className="flex flex-wrap border-b border-sand-border">
+              {ADMIN_TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative px-4 py-3 text-left transition-colors sm:px-6 ${
+                      isActive ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'
                     }`}
                   >
-                    {tab.code}
-                  </span>
-                  <span className="mt-0.5 block font-display text-lg font-semibold leading-tight">
-                    {tab.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 bottom-0 h-[2px] transition-all duration-300 ${
+                        isActive ? 'bg-brand-700' : 'bg-transparent'
+                      }`}
+                    />
+                    <span
+                      className={`block text-[9.5px] font-semibold uppercase tracking-[0.2em] ${
+                        isActive ? 'text-brand-700' : 'text-stone-400'
+                      }`}
+                    >
+                      {tab.code}
+                    </span>
+                    <span className="mt-0.5 block font-display text-lg font-semibold leading-tight">
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="mt-8">
-            {activeTab === 'projects' && <ProjectsManager />}
-            {activeTab === 'media' && <MediaManager />}
-            {activeTab === 'team' && <TeamManager />}
-            {activeTab === 'testimonials' && <TestimonialsManager />}
-            {activeTab === 'leads' && <LeadsManager />}
-          </div>
-        </section>
+            <div className="mt-8 pb-12">
+              {activeTab === 'projects' && <ProjectsManager />}
+              {activeTab === 'media' && <MediaManager />}
+              {activeTab === 'team' && <TeamManager />}
+              {activeTab === 'testimonials' && <TestimonialsManager />}
+              {activeTab === 'leads' && <LeadsManager />}
+            </div>
+          </section>
+        </>
       )}
 
       {pwOpen && (
