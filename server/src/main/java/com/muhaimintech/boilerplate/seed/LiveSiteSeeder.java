@@ -14,26 +14,24 @@ import com.muhaimintech.boilerplate.portfolio.service.ProjectService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
+/**
+ * Seeds the initial real KHI Tameraat portfolio, team roster, and verified client testimonials
+ * from bundled classpath media when a fresh database starts with empty domain tables.
+ */
 @Component
-@Profile("seed-live")
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)
 public class LiveSiteSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(LiveSiteSeeder.class);
-    private static final String LIVE_HOST = "www.khitameraat.com";
 
     private final MediaService mediaService;
     private final ProjectService projectService;
@@ -41,11 +39,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
     private final ProjectRepository projectRepository;
     private final TeamMemberRepository teamMemberRepository;
     private final TestimonialRepository testimonialRepository;
-
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(15))
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
 
     public LiveSiteSeeder(
             MediaService mediaService,
@@ -65,19 +58,24 @@ public class LiveSiteSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        log.info("=== LiveSiteSeeder starting against local storage & MySQL ===");
-        seedProjectsIfEmpty();
-        seedTeamIfEmpty();
-        seedTestimonialsIfEmpty();
-        projectService.normalizeDisplayOrders();
-        contentService.normalizeDisplayOrders();
-        log.info("=== LiveSiteSeeder finished cleanly ===");
+        log.info("=== Initial site content seeder checking database ===");
+        boolean seededProjects = seedProjectsIfEmpty();
+        boolean seededTeam = seedTeamIfEmpty();
+        boolean seededTestimonials = seedTestimonialsIfEmpty();
+
+        if (seededProjects) {
+            projectService.normalizeDisplayOrders();
+        }
+        if (seededTeam || seededTestimonials) {
+            contentService.normalizeDisplayOrders();
+        }
+        log.info("=== Initial site content check finished cleanly ===");
     }
 
-    private void seedProjectsIfEmpty() {
+    private boolean seedProjectsIfEmpty() {
         if (projectRepository.count() > 0) {
             log.info("Skipping projects seed: {} project(s) already present.", projectRepository.count());
-            return;
+            return false;
         }
 
         List<SeedProjectSpec> specs = List.of(
@@ -93,7 +91,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "Complete architectural execution and turnkey finishing for a 1 Kanal family residence in Samundri, Faisalabad — engineered with double-height living volumes, balanced natural daylight, reinforced concrete framing, and bespoke facade cladding.",
                         true,
                         1,
-                        "/projects/1 Kanal Residential House, Samundri, Faislabad",
                         List.of(
                                 "IMG_1078.jpg", "IMG_1104.jpg", "IMG_1106.jpg", "IMG_1114.jpg",
                                 "IMG_1120.jpg", "IMG_1122.jpg", "IMG_1126.jpg", "IMG_1131.jpg",
@@ -114,7 +111,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "Institutional building housing lecture halls, administrative offices, and prayer spaces crafted around durable structural masonry, acoustic clarity, and timeless Islamic geometric detailing.",
                         true,
                         2,
-                        "/projects/10 Marla Madrissa (College of Shariah and Islamic Sciences), Samundri, Faislabad",
                         List.of("IMG_4668.jpg", "IMG_5165.jpg", "IMG_5167.jpg")
                 ),
                 new SeedProjectSpec(
@@ -129,7 +125,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "Custom-engineered 14 Marla residence in Korang Town, Islamabad combining clean cantilevered elevations, concealed MEP rough-ins, and high-spec interior woodwork and tiling.",
                         true,
                         3,
-                        "/projects/14 Marla Residential House, Korang Town, Islamabad",
                         List.of(
                                 "IMG_0994.jpg", "IMG_0998.jpg", "IMG_1001.jpg", "IMG_1008.jpg",
                                 "IMG_1010.jpg", "IMG_1014.jpg", "IMG_1028.jpg", "IMG_5166.jpg"
@@ -147,7 +142,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "Smart urban family residence maximizing every square foot across sunlit bedrooms, open kitchen flow, and durable modern facade materials.",
                         true,
                         4,
-                        "/projects/7 Marla Residential House, Samundri, Faislabad",
                         List.of(
                                 "samundri1.png", "samundri2.png", "samundri3.png", "samundri4.png",
                                 "samundri5.png", "samundri6.png", "samundri7.png", "samundri8.png",
@@ -166,7 +160,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "Turnkey residential build in Narowal delivering clean architectural lines, thermally considered roofing insulation, and disciplined site quality from foundation to handover.",
                         false,
                         5,
-                        "/projects/7 Marla Residential House, Zafarwal Road, Narowal",
                         List.of("IMG_6118.jpg", "IMG_6119.png", "IMG_6170.jpg")
                 )
         );
@@ -177,9 +170,9 @@ public class LiveSiteSeeder implements CommandLineRunner {
 
             for (int i = 0; i < spec.files().size(); i++) {
                 String filename = spec.files().get(i);
-                String remotePath = spec.remoteFolder() + "/" + filename;
-                MediaAssetResponseDto uploaded = downloadAndStoreImage(
-                        remotePath,
+                String resourcePath = "seed-media/projects/" + spec.slug() + "/" + stripExtension(filename) + ".webp";
+                MediaAssetResponseDto uploaded = loadBundledImage(
+                        resourcePath,
                         filename,
                         spec.title() + " — View " + (i + 1)
                 );
@@ -207,39 +200,45 @@ public class LiveSiteSeeder implements CommandLineRunner {
             ));
             log.info("Seeded project '{}' with {} WebP gallery image(s).", spec.title(), gallery.size());
         }
+        return true;
     }
 
-    private void seedTeamIfEmpty() {
+    private boolean seedTeamIfEmpty() {
         if (teamMemberRepository.count() > 0) {
             log.info("Skipping team seed: {} member(s) already present.", teamMemberRepository.count());
-            return;
+            return false;
         }
 
         List<SeedTeamSpec> members = List.of(
                 new SeedTeamSpec("Engr Muhammad Kabeer", "Chief Executive Officer (CEO)", "LEADERSHIP",
-                        "Leading the company with strategic vision and innovation", "/team/kabeer.png", 1),
+                        "Leading the company with strategic vision and innovation", "kabeer.png", 1),
                 new SeedTeamSpec("Engr Muhammad Ilman", "Chief Operational Officer (COO)", "LEADERSHIP",
-                        "Overseeing daily operations and ensuring excellence", "/team/Ilman.png", 2),
+                        "Overseeing daily operations and ensuring excellence", "Ilman.png", 2),
                 new SeedTeamSpec("Engr Haseeb Ali Khan", "Chief Technical Officer (CTO)", "LEADERSHIP",
-                        "Driving technical innovation and quality standards", "/team/haseeb.png", 3),
+                        "Driving technical innovation and quality standards", "haseeb.png", 3),
                 new SeedTeamSpec("Engr Muhammad Junaid", "Project Manager", "MANAGEMENT",
-                        "Managing projects with precision and dedication", "/team/junaid.png", 4),
+                        "Managing projects with precision and dedication", "junaid.png", 4),
                 new SeedTeamSpec("Engr Razaullah Khan", "Project Manager", "MANAGEMENT",
-                        "Ensuring timely and quality project delivery", "/team/razaullahgandapur.png", 5),
+                        "Ensuring timely and quality project delivery", "razaullahgandapur.png", 5),
                 new SeedTeamSpec("Engr Shahid Ullah Khan", "Project Manager", "MANAGEMENT",
-                        "Expert in project coordination and execution", "/team/shahidullahkhan.png", 6),
+                        "Expert in project coordination and execution", "shahidullahkhan.png", 6),
                 new SeedTeamSpec("Engr Muhammad Nadeem Malik", "Construction Manager", "ENGINEERING",
-                        "Leading construction operations with expertise", "/team/engrmuhammadnadeem.png", 7),
+                        "Leading construction operations with expertise", "engrmuhammadnadeem.png", 7),
                 new SeedTeamSpec("Engr Hamza Mehboob", "Construction Manager", "ENGINEERING",
-                        "Ensuring quality in construction processes", "/team/hamzamehboob.png", 8),
+                        "Ensuring quality in construction processes", "hamzamehboob.png", 8),
                 new SeedTeamSpec("Engr Mahira Zulfiqar", "HR Manager", "MANAGEMENT",
-                        "Building and nurturing our talented team", "/team/mahira.png", 9),
+                        "Building and nurturing our talented team", "mahira.png", 9),
                 new SeedTeamSpec("Muhammad Nabeer", "Director Marketing", "MARKETING",
-                        "Driving brand growth and market presence", "/team/nabeer.png", 10)
+                        "Driving brand growth and market presence", "nabeer.png", 10)
         );
 
         for (SeedTeamSpec m : members) {
-            MediaAssetResponseDto photo = downloadAndStoreImage(m.remotePath(), m.name(), m.name() + " — " + m.roleTitle());
+            String resourcePath = "seed-media/team/" + stripExtension(m.filename()) + ".webp";
+            MediaAssetResponseDto photo = loadBundledImage(
+                    resourcePath,
+                    m.filename(),
+                    m.name() + " — " + m.roleTitle()
+            );
             contentService.createTeamMember(new TeamMemberRequestDto(
                     m.name(),
                     m.roleTitle(),
@@ -251,12 +250,13 @@ public class LiveSiteSeeder implements CommandLineRunner {
             ));
             log.info("Seeded team member '{}' ({})", m.name(), m.department());
         }
+        return true;
     }
 
-    private void seedTestimonialsIfEmpty() {
+    private boolean seedTestimonialsIfEmpty() {
         if (testimonialRepository.count() > 0) {
             log.info("Skipping testimonials seed: {} record(s) already present.", testimonialRepository.count());
-            return;
+            return false;
         }
 
         List<TestimonialRequestDto> reviews = List.of(
@@ -284,35 +284,25 @@ public class LiveSiteSeeder implements CommandLineRunner {
             contentService.createTestimonial(r);
         }
         log.info("Seeded {} client testimonials.", reviews.size());
+        return true;
     }
 
-    private MediaAssetResponseDto downloadAndStoreImage(String remotePath, String displayName, String altText) {
-        try {
-            URI uri = new URI("https", LIVE_HOST, remotePath, null);
-            HttpRequest request = HttpRequest.newBuilder(uri)
-                    .timeout(Duration.ofSeconds(25))
-                    .header("User-Agent", "KHITameraat-Seeder/1.0")
-                    .GET()
-                    .build();
-
-            HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("HTTP " + response.statusCode() + " fetching " + uri);
-            }
-
-            String filename = remotePath.substring(remotePath.lastIndexOf('/') + 1);
-            String lower = filename.toLowerCase(Locale.ROOT);
-            String contentType = lower.endsWith(".png") ? "image/png"
-                    : lower.endsWith(".webp") ? "image/webp"
-                    : "image/jpeg";
-
-            return mediaService.uploadImageBytes(response.body(), filename, contentType, altText, null);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while downloading " + remotePath, ex);
-        } catch (IOException | URISyntaxException ex) {
-            throw new IllegalStateException("Failed to fetch and convert image for " + displayName + " (" + remotePath + ")", ex);
+    private MediaAssetResponseDto loadBundledImage(String resourcePath, String originalFilename, String altText) {
+        ClassPathResource resource = new ClassPathResource(resourcePath);
+        if (!resource.exists()) {
+            throw new IllegalStateException("Bundled seed media asset not found on classpath: " + resourcePath);
         }
+        try (InputStream in = resource.getInputStream()) {
+            byte[] bytes = in.readAllBytes();
+            return mediaService.uploadImageBytes(bytes, originalFilename, "image/webp", altText, null);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed reading bundled seed asset " + resourcePath, ex);
+        }
+    }
+
+    private static String stripExtension(String filename) {
+        int dot = filename.lastIndexOf('.');
+        return dot > 0 ? filename.substring(0, dot) : filename;
     }
 
     private record SeedProjectSpec(
@@ -327,7 +317,6 @@ public class LiveSiteSeeder implements CommandLineRunner {
             String description,
             boolean featured,
             int displayOrder,
-            String remoteFolder,
             List<String> files
     ) {
     }
@@ -337,7 +326,7 @@ public class LiveSiteSeeder implements CommandLineRunner {
             String roleTitle,
             String department,
             String bio,
-            String remotePath,
+            String filename,
             int displayOrder
     ) {
     }

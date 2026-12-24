@@ -33,3 +33,5 @@ app:
     rate-limit-window-seconds: 60
   mail:
     enabled: false
+  seed:
+    enabled: false

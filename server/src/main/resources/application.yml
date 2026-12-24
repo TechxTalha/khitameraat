@@ -54,3 +54,5 @@ app:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:noreply@khitameraat.com}
     to: ${MAIL_TO:info@khitameraat.com}
+  seed:
+    enabled: ${SEED_ENABLED:true}
