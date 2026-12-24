@@ -234,7 +234,7 @@ public class LiveSiteSeeder implements CommandLineRunner {
                         "Ensuring quality in construction processes", "/team/hamzamehboob.png", 8),
                 new SeedTeamSpec("Engr Mahira Zulfiqar", "HR Manager", "MANAGEMENT",
                         "Building and nurturing our talented team", "/team/mahira.png", 9),
-                new SeedTeamSpec("Muhammad Nabeer", "Director Marketing", "MANAGEMENT",
+                new SeedTeamSpec("Muhammad Nabeer", "Director Marketing", "MARKETING",
                         "Driving brand growth and market presence", "/team/nabeer.png", 10)
         );
 
