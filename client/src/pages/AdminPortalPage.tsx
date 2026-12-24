@@ -1,4 +1,4 @@
-import { ArrowUpRight, KeyRound, LogOut, X } from 'lucide-react';
+import { ArrowUpRight, HardDrive, KeyRound, LogOut, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AdminLoginView } from '../components/admin/AdminLoginView';
@@ -30,14 +30,14 @@ import { ApiError } from '../lib/api';
 import type { AdminUser } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 
-type AdminTab = 'projects' | 'media' | 'team' | 'testimonials' | 'leads';
+type AdminTab = 'projects' | 'team' | 'testimonials' | 'leads' | 'media';
 
-const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string }[] = [
+const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string; utility?: boolean }[] = [
   { id: 'projects', code: '01', label: 'Projects' },
-  { id: 'media', code: '02', label: 'Media Library' },
-  { id: 'team', code: '03', label: 'Team' },
-  { id: 'testimonials', code: '04', label: 'Testimonials' },
-  { id: 'leads', code: '05', label: 'Leads Inbox' },
+  { id: 'team', code: '02', label: 'Team' },
+  { id: 'testimonials', code: '03', label: 'Testimonials' },
+  { id: 'leads', code: '04', label: 'Leads Inbox' },
+  { id: 'media', code: 'Utility', label: 'Media Storage', utility: true },
 ];
 
 export default function AdminPortalPage() {
@@ -159,9 +159,9 @@ export default function AdminPortalPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-4 py-3 text-left transition-colors sm:px-6 ${
-                      isActive ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'
-                    }`}
+                    className={`relative shrink-0 whitespace-nowrap px-4 py-3 text-left transition-colors sm:px-6 ${
+                      tab.utility ? 'sm:ml-auto sm:border-l sm:border-sand-border' : ''
+                    } ${isActive ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'}`}
                   >
                     <span
                       aria-hidden="true"
@@ -170,13 +170,18 @@ export default function AdminPortalPage() {
                       }`}
                     />
                     <span
-                      className={`block text-[9.5px] font-semibold uppercase tracking-[0.2em] ${
+                      className={`flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] ${
                         isActive ? 'text-brand-700' : 'text-stone-400'
                       }`}
                     >
-                      {tab.code}
+                      {tab.utility && <HardDrive className="h-3 w-3" />}
+                      <span>{tab.code}</span>
                     </span>
-                    <span className="mt-0.5 block font-display text-lg font-semibold leading-tight">
+                    <span
+                      className={`mt-0.5 block font-display font-semibold leading-tight ${
+                        tab.utility ? 'text-base text-stone-700' : 'text-lg'
+                      }`}
+                    >
                       {tab.label}
                     </span>
                   </button>
@@ -186,10 +191,10 @@ export default function AdminPortalPage() {
 
             <div className="mt-8 pb-12">
               {activeTab === 'projects' && <ProjectsManager />}
-              {activeTab === 'media' && <MediaManager />}
               {activeTab === 'team' && <TeamManager />}
               {activeTab === 'testimonials' && <TestimonialsManager />}
               {activeTab === 'leads' && <LeadsManager />}
+              {activeTab === 'media' && <MediaManager />}
             </div>
           </section>
         </>
