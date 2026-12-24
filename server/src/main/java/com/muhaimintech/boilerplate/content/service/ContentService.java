@@ -21,6 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -289,9 +291,49 @@ public class ContentService {
         member.setRoleTitle(request.roleTitle().trim());
         member.setDepartment(resolveRoleCodeOrThrow(request.department()));
         member.setBio(request.bio() != null && !request.bio().isBlank() ? request.bio().trim() : null);
+        member.setLinkedinUrl(normalizeOptionalLinkedinUrl(request.linkedinUrl()));
         member.setDisplayOrder(request.displayOrder());
         member.setPublished(request.published());
         member.setPhotoMedia(request.photoMediaId() != null ? mediaService.getAssetEntity(request.photoMediaId()) : null);
+    }
+
+    private String normalizeOptionalLinkedinUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isBlank()) {
+            return null;
+        }
+        String candidate = rawUrl.trim();
+        if (!candidate.matches("(?i)^[a-z][a-z0-9+.-]*:.*")) {
+            candidate = "https://" + candidate;
+        }
+        try {
+            URI uri = new URI(candidate);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null
+                    || (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))
+                    || host == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "LinkedIn URL must start with https://linkedin.com/in/ or lnkd.in."
+                );
+            }
+            String lowerHost = host.toLowerCase(Locale.ROOT);
+            boolean isLinkedinDomain = "linkedin.com".equals(lowerHost)
+                    || lowerHost.endsWith(".linkedin.com")
+                    || "lnkd.in".equals(lowerHost);
+            if (!isLinkedinDomain) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Please enter a valid LinkedIn URL (for example https://www.linkedin.com/in/username)."
+                );
+            }
+            return uri.toString();
+        } catch (URISyntaxException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Please enter a valid LinkedIn URL (for example https://www.linkedin.com/in/username)."
+            );
+        }
     }
 
     // ===== Testimonials =====

@@ -25,6 +25,9 @@ public class TeamMember {
     @Column(length = 2000)
     private String bio;
 
+    @Column(name = "linkedin_url", length = 500)
+    private String linkedinUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "photo_media_id")
     private MediaAsset photoMedia;
@@ -87,6 +90,14 @@ public class TeamMember {
 
     public void setBio(String bio) {
         this.bio = bio;
+    }
+
+    public String getLinkedinUrl() {
+        return linkedinUrl;
+    }
+
+    public void setLinkedinUrl(String linkedinUrl) {
+        this.linkedinUrl = linkedinUrl;
     }
 
     public MediaAsset getPhotoMedia() {

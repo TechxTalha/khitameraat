@@ -57,6 +57,9 @@ public final class ContentDtos {
             @Size(max = 2000)
             String bio,
 
+            @Size(max = 500, message = "LinkedIn URL cannot exceed 500 characters.")
+            String linkedinUrl,
+
             Long photoMediaId,
             int displayOrder,
             boolean published
@@ -69,6 +72,7 @@ public final class ContentDtos {
             String roleTitle,
             String department,
             String bio,
+            String linkedinUrl,
             MediaAssetResponseDto photo,
             int displayOrder,
             boolean published,
@@ -84,6 +88,7 @@ public final class ContentDtos {
                     member.getRoleTitle(),
                     member.getDepartment(),
                     member.getBio(),
+                    member.getLinkedinUrl(),
                     photo,
                     member.getDisplayOrder(),
                     member.isPublished(),

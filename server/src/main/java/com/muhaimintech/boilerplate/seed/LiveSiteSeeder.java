@@ -244,6 +244,7 @@ public class LiveSiteSeeder implements CommandLineRunner {
                     m.roleTitle(),
                     m.department(),
                     m.bio(),
+                    null,
                     photo.id(),
                     m.displayOrder(),
                     true
