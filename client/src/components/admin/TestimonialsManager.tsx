@@ -172,26 +172,17 @@ export function TestimonialsManager() {
   };
 
   const handleMove = async (index: number, delta: -1 | 1) => {
-    const target = index + delta;
-    if (target < 0 || target >= items.length) return;
+    const targetIndex = index + delta;
+    if (targetIndex < 0 || targetIndex >= items.length) return;
 
+    const movingItem = items[index];
     setActionError(null);
-    setBusyId(items[index].id);
-
-    const reordered = [...items];
-    const [moved] = reordered.splice(index, 1);
-    reordered.splice(target, 0, moved);
+    setBusyId(movingItem.id);
 
     try {
-      // Assign clean 1-based sequential order numbers so moves work deterministically even if prior values tied
-      const updates = reordered
-        .map((entry, idx) => ({ entry, nextOrder: idx + 1 }))
-        .filter(({ entry, nextOrder }) => entry.displayOrder !== nextOrder);
-
-      await Promise.all(
-        updates.map(({ entry, nextOrder }) =>
-          updateAdminTestimonial(entry.id, buildPayloadFromRecord(entry, { displayOrder: nextOrder }))
-        )
+      await updateAdminTestimonial(
+        movingItem.id,
+        buildPayloadFromRecord(movingItem, { displayOrder: targetIndex + 1 })
       );
       retry();
     } catch (err) {
