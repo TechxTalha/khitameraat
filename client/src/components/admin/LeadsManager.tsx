@@ -10,6 +10,7 @@ import {
   ADMIN_CARD_CLASS,
   ADMIN_ERROR_BANNER,
   ADMIN_SKELETON_CLASS,
+  formatAdminLabel,
 } from './adminUi';
 
 const STATUS_BADGE: Record<LeadStatus, string> = {
@@ -124,7 +125,7 @@ export function LeadsManager() {
                           STATUS_BADGE[lead.status]
                         }`}
                       >
-                        {lead.status}
+                        {formatAdminLabel(lead.status)}
                       </span>
                       {lead.serviceType && (
                         <span className="rounded-sm border border-sand-border bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
@@ -158,9 +159,9 @@ export function LeadsManager() {
                       onChange={(e) => void handleStatusChange(lead.id, e.target.value as LeadStatus)}
                       className="rounded-sm border border-sand-border bg-brand-50/75 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-800 outline-none focus:border-brand-700"
                     >
-                      <option value="NEW">NEW</option>
-                      <option value="CONTACTED">CONTACTED</option>
-                      <option value="ARCHIVED">ARCHIVED</option>
+                      <option value="NEW">New</option>
+                      <option value="CONTACTED">Contacted</option>
+                      <option value="ARCHIVED">Archived</option>
                     </select>
                     <button
                       type="button"

@@ -42,6 +42,7 @@ import {
   ADMIN_MODAL_PANEL,
   ADMIN_SELECT_CLASS,
   ADMIN_SKELETON_CLASS,
+  formatAdminLabel,
 } from './adminUi';
 import { MediaPickerModal } from './MediaPickerModal';
 import { MediaUploadZone } from './MediaUploadZone';
@@ -101,7 +102,9 @@ export function ProjectsManager() {
 
   const openCreate = () => {
     setActionError(null);
-    setEditor({ ...EMPTY_FORM });
+    const items = data?.content ?? [];
+    const maxOrder = items.reduce((max, item) => Math.max(max, item.displayOrder), 0);
+    setEditor({ ...EMPTY_FORM, displayOrder: maxOrder + 1 });
   };
 
   const openEdit = async (summary: ProjectSummary) => {
@@ -310,7 +313,8 @@ export function ProjectsManager() {
                     )}
                   </div>
                   <p className="mt-1 text-xs text-stone-500">
-                    {project.category} &middot; {project.status} &middot; {project.location}
+                    {formatAdminLabel(project.category)} &middot; {formatAdminLabel(project.status)}{' '}
+                    &middot; {project.location}
                   </p>
                 </div>
               </div>

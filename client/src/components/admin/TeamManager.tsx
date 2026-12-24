@@ -23,6 +23,7 @@ import {
   ADMIN_MODAL_PANEL,
   ADMIN_SELECT_CLASS,
   ADMIN_SKELETON_CLASS,
+  formatAdminLabel,
 } from './adminUi';
 import { MediaPickerModal } from './MediaPickerModal';
 
@@ -133,7 +134,9 @@ export function TeamManager() {
           type="button"
           onClick={() => {
             setActionError(null);
-            setEditor({ ...EMPTY_TEAM });
+            const items = data?.content ?? [];
+            const maxOrder = items.reduce((max, item) => Math.max(max, item.displayOrder), 0);
+            setEditor({ ...EMPTY_TEAM, displayOrder: maxOrder + 1 });
           }}
           className={ADMIN_BTN_PRIMARY}
         >
@@ -176,7 +179,7 @@ export function TeamManager() {
                     {member.name}
                   </p>
                   <p className="mt-1 text-xs text-stone-500">
-                    {member.roleTitle} &middot; {member.department} &middot;{' '}
+                    {member.roleTitle} &middot; {formatAdminLabel(member.department)} &middot;{' '}
                     {member.published ? 'Published' : 'Hidden'}
                   </p>
                 </div>

@@ -102,7 +102,7 @@ export default function AdminPortalPage() {
           {/* Dedicated Slim Architectural CMS Top Bar */}
           <header className="sticky top-0 z-30 border-b border-brand-900 bg-brand-950 text-white">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="font-display text-2xl font-semibold tracking-[0.07em] text-white">
                   KHI TAMERAAT
                 </span>
@@ -110,8 +110,9 @@ export default function AdminPortalPage() {
                   Admin Portal
                 </span>
                 {activeUser && (
-                  <span className="hidden text-xs text-stone-400 md:inline">
-                    &middot; {activeUser.name} ({activeUser.userType})
+                  <span className="hidden items-center gap-2 border-l border-white/15 pl-4 text-xs text-stone-300 md:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-400" aria-hidden="true" />
+                    <span>{activeUser.name}</span>
                   </span>
                 )}
               </div>

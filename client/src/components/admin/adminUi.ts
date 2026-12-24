@@ -38,3 +38,11 @@ export const ADMIN_SUCCESS_BANNER =
   'rounded-sm border border-brand-600/30 bg-brand-100/70 px-4 py-3 text-xs font-medium text-brand-900';
 
 export const ADMIN_SKELETON_CLASS = 'animate-pulse rounded-sm border border-sand-border bg-travertine/80';
+
+/** Converts backend enum constants (e.g. IN_PROGRESS) into clean Title Case labels for CMS UI. */
+export function formatAdminLabel(value: string): string {
+  return value
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
