@@ -5,6 +5,14 @@ import { mediaUrl } from '../../lib/api';
 import type { MediaAsset } from '../../lib/types';
 import { useAsyncQuery } from '../../lib/useAsyncQuery';
 import { StatusNotice } from '../StatusNotice';
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_MODAL_BACKDROP,
+  ADMIN_MODAL_HEADER,
+  ADMIN_MODAL_PANEL,
+  ADMIN_SKELETON_CLASS,
+} from './adminUi';
 import { MediaUploadZone } from './MediaUploadZone';
 
 interface MediaPickerModalProps {
@@ -13,6 +21,7 @@ interface MediaPickerModalProps {
   onClose: () => void;
 }
 
+/** Modal asset selector backed by the WebP media library and inline upload zone. */
 export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaPickerModalProps) {
   const [page, setPage] = useState(0);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -47,18 +56,23 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
       role="dialog"
       aria-modal="true"
       aria-label="Select media from library"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className={ADMIN_MODAL_BACKDROP}
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
-          <h2 className="font-display text-lg font-bold text-stone-900">
-            Select or Upload WebP Media
-          </h2>
+      <div className={`${ADMIN_MODAL_PANEL} max-w-4xl`}>
+        <div className={ADMIN_MODAL_HEADER}>
+          <div>
+            <span className="block text-[9.5px] font-semibold uppercase tracking-[0.22em] text-brand-700">
+              Asset Selection
+            </span>
+            <h2 className="mt-0.5 font-display text-xl font-semibold text-stone-900">
+              Select or Upload WebP Media
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close media picker"
-            className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+            className="rounded-sm p-1.5 text-stone-500 transition-colors hover:bg-travertine hover:text-stone-900"
           >
             <X className="h-5 w-5" />
           </button>
@@ -74,14 +88,14 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
           />
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-stone-800">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-500">
               Existing Media Library
             </h3>
             <div className="mt-3">
               {loading ? (
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="aspect-square animate-pulse rounded-xl bg-stone-200" />
+                    <div key={i} className={`aspect-square ${ADMIN_SKELETON_CLASS}`} />
                   ))}
                 </div>
               ) : error ? (
@@ -102,10 +116,10 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
                         key={asset.id}
                         type="button"
                         onClick={() => toggleAsset(asset)}
-                        className={`group relative overflow-hidden rounded-xl border-2 text-left transition ${
+                        className={`group relative overflow-hidden rounded-sm border text-left transition ${
                           selected
                             ? 'border-brand-700 ring-2 ring-brand-700/30'
-                            : 'border-stone-200 hover:border-brand-500'
+                            : 'border-sand-border hover:border-brand-600'
                         }`}
                       >
                         <img
@@ -117,7 +131,7 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
                           className="aspect-square w-full object-cover"
                         />
                         {selected && (
-                          <span className="absolute top-1.5 right-1.5 rounded-full bg-brand-700 p-1 text-white">
+                          <span className="absolute top-1.5 right-1.5 rounded-sm bg-brand-700 p-1 text-white">
                             <Check className="h-3 w-3" />
                           </span>
                         )}
@@ -134,18 +148,18 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
                   type="button"
                   disabled={page === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  className="rounded-full border border-stone-300 px-4 py-1.5 text-xs font-medium disabled:opacity-40"
+                  className={ADMIN_BTN_SECONDARY}
                 >
                   Prev
                 </button>
-                <span className="text-xs text-stone-500">
+                <span className="text-xs font-medium text-stone-500">
                   {data.page + 1} / {data.totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={data.last}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-full border border-stone-300 px-4 py-1.5 text-xs font-medium disabled:opacity-40"
+                  className={ADMIN_BTN_SECONDARY}
                 >
                   Next
                 </button>
@@ -155,19 +169,15 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
         </div>
 
         {multiple && (
-          <div className="flex items-center justify-end gap-3 border-t border-stone-200 px-6 py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full border border-stone-300 px-5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
-            >
+          <div className="flex items-center justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
+            <button type="button" onClick={onClose} className={ADMIN_BTN_SECONDARY}>
               Cancel
             </button>
             <button
               type="button"
               disabled={selectedIds.length === 0}
               onClick={confirmMultiple}
-              className="rounded-full bg-brand-800 px-5 py-2 text-xs font-semibold text-white hover:bg-brand-900 disabled:opacity-45"
+              className={ADMIN_BTN_PRIMARY}
             >
               Add {selectedIds.length} Selected
             </button>

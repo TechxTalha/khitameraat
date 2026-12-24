@@ -2,6 +2,7 @@ import { Loader2, UploadCloud } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { uploadMediaFile } from '../../lib/adminApi';
 import type { MediaAsset } from '../../lib/types';
+import { ADMIN_BTN_PRIMARY, ADMIN_ERROR_BANNER } from './adminUi';
 
 interface MediaUploadZoneProps {
   multiple?: boolean;
@@ -9,6 +10,7 @@ interface MediaUploadZoneProps {
   onUploaded: (assets: MediaAsset[]) => void;
 }
 
+/** Architectural WebP drag-and-drop upload surface. */
 export function MediaUploadZone({
   multiple = true,
   label = 'Drop JPEG, PNG, or WebP images here (auto-converted to optimized WebP)',
@@ -70,10 +72,10 @@ export function MediaUploadZone({
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${
+        className={`flex flex-col items-center justify-center rounded-sm border border-dashed p-7 text-center transition-colors ${
           dragging
             ? 'border-brand-700 bg-brand-100/60'
-            : 'border-stone-300 bg-stone-50 hover:border-brand-600'
+            : 'border-stone-400/70 bg-travertine/60 hover:border-brand-700 hover:bg-travertine'
         }`}
       >
         {uploadingCount > 0 ? (
@@ -83,15 +85,15 @@ export function MediaUploadZone({
           </div>
         ) : (
           <>
-            <UploadCloud className="h-8 w-8 text-brand-700" />
-            <p className="mt-2 text-sm font-medium text-stone-800">{label}</p>
-            <p className="mt-1 text-xs text-stone-500">
-              Max 15 MB per file &bull; Resized to 1600px + 600px thumbnails
+            <UploadCloud className="h-7 w-7 text-brand-700" />
+            <p className="mt-2.5 text-sm font-medium text-stone-800">{label}</p>
+            <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-stone-500">
+              Max 15 MB per file &middot; Resized to 1600px + 600px thumbnails
             </p>
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="mt-4 rounded-full bg-brand-800 px-5 py-2 text-xs font-semibold text-white transition hover:bg-brand-900"
+              className={`mt-4 ${ADMIN_BTN_PRIMARY}`}
             >
               Browse Images
             </button>
@@ -108,11 +110,7 @@ export function MediaUploadZone({
         />
       </div>
 
-      {error && (
-        <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          {error}
-        </p>
-      )}
+      {error && <p className={`mt-2 ${ADMIN_ERROR_BANNER}`}>{error}</p>}
     </div>
   );
 }
