@@ -28,9 +28,10 @@ public class MediaAdminController {
     @GetMapping
     @PreAuthorize("hasPermission('RBAC', 'MEDIA_UPLOAD') or hasPermission('RBAC', 'PROJECT_MANAGE') or hasPermission('RBAC', 'TEAM_MANAGE')")
     public ResponseEntity<PagedResponse<MediaAssetResponseDto>> listMedia(
-            @PageableDefault(size = 24, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 24, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam(value = "unusedOnly", defaultValue = "false") boolean unusedOnly
     ) {
-        return ResponseEntity.ok(mediaService.listAssets(pageable));
+        return ResponseEntity.ok(mediaService.listAssets(pageable, unusedOnly));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -10,6 +10,8 @@ import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.YearMonth;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -66,8 +71,31 @@ public class MediaService {
 
     @Transactional(readOnly = true)
     public PagedResponse<MediaAssetResponseDto> listAssets(Pageable pageable) {
+        return listAssets(pageable, false);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<MediaAssetResponseDto> listAssets(Pageable pageable, boolean unusedOnly) {
+        Page<MediaAsset> pageResult = unusedOnly
+                ? mediaAssetRepository.findUnusedAssets(PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()))
+                : mediaAssetRepository.findAll(pageable);
+
+        List<Long> ids = pageResult.getContent().stream().map(MediaAsset::getId).toList();
+        Map<Long, Long> refCounts = new HashMap<>();
+        if (!unusedOnly && !ids.isEmpty()) {
+            for (Object[] row : mediaAssetRepository.countReferencesBatch(ids)) {
+                if (row[0] instanceof Number idNum && row[1] instanceof Number cntNum) {
+                    refCounts.put(idNum.longValue(), cntNum.longValue());
+                }
+            }
+        }
+
         return PagedResponse.from(
-                mediaAssetRepository.findAll(pageable).map(asset -> MediaAssetResponseDto.from(asset, publicUrlPrefix))
+                pageResult.map(asset -> MediaAssetResponseDto.from(
+                        asset,
+                        publicUrlPrefix,
+                        unusedOnly ? 0L : refCounts.getOrDefault(asset.getId(), 0L)
+                ))
         );
     }
 
