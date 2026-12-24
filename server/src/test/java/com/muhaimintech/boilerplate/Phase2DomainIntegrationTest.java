@@ -477,4 +477,88 @@ class Phase2DomainIntegrationTest {
                 .andReturn();
         return objectMapper.readTree(res.getResponse().getContentAsString()).get("id").asLong();
     }
+
+    @Test
+    void teamRoleGroupsCanBeCreatedAndAssignedExceptLeadership() throws Exception {
+        String adminToken = loginAs(UserType.ADMIN);
+
+        MvcResult rolesResult = mockMvc.perform(get("/api/v1/team/roles"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].code").value("LEADERSHIP"))
+                .andExpect(jsonPath("$[0].locked").value(true))
+                .andExpect(jsonPath("$[0].displayOrder").value(1))
+                .andReturn();
+
+        JsonNode initialRoles = objectMapper.readTree(rolesResult.getResponse().getContentAsString());
+        assertThat(initialRoles).isNotEmpty();
+        long leadershipId = initialRoles.get(0).get("id").asLong();
+        boolean hasMarketing = false;
+        for (JsonNode role : initialRoles) {
+            if ("MARKETING".equals(role.get("code").asText())) {
+                hasMarketing = true;
+                break;
+            }
+        }
+        assertThat(hasMarketing).isTrue();
+
+        // Leadership cannot be deleted
+        mockMvc.perform(delete("/api/v1/admin/team/roles/" + leadershipId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isBadRequest());
+
+        // Create a custom role group below Leadership
+        MvcResult createRoleRes = mockMvc.perform(post("/api/v1/admin/team/roles")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "label", "Quality Assurance",
+                                "displayOrder", 2
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("QUALITY_ASSURANCE"))
+                .andExpect(jsonPath("$.label").value("Quality Assurance"))
+                .andExpect(jsonPath("$.locked").value(false))
+                .andExpect(jsonPath("$.displayOrder").value(2))
+                .andReturn();
+
+        long qaRoleId = objectMapper.readTree(createRoleRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Assign a new team member to the custom role group
+        MvcResult createMemberRes = mockMvc.perform(post("/api/v1/admin/team")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Engr. Tariq Mahmood",
+                                "roleTitle", "QA/QC Lead",
+                                "department", "QUALITY_ASSURANCE",
+                                "bio", "Oversees concrete cube testing and MEP commissioning.",
+                                "displayOrder", 1,
+                                "published", true
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.department").value("QUALITY_ASSURANCE"))
+                .andReturn();
+
+        long memberId = objectMapper.readTree(createMemberRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(get("/api/v1/team")
+                        .param("department", "QUALITY_ASSURANCE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Engr. Tariq Mahmood"))
+                .andExpect(jsonPath("$[0].department").value("QUALITY_ASSURANCE"));
+
+        // Deleting an assigned custom role fails with 409 Conflict
+        mockMvc.perform(delete("/api/v1/admin/team/roles/" + qaRoleId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isConflict());
+
+        // Once the member is removed, deleting the custom role succeeds cleanly
+        mockMvc.perform(delete("/api/v1/admin/team/" + memberId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/v1/admin/team/roles/" + qaRoleId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+    }
 }
