@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png?v=3" />
+    <link rel="preload" as="image" href="/logo.png?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
@@ -23,6 +24,20 @@
       rel="stylesheet"
     />
     <title>KHI Tameraat</title>
+    <script>
+      try {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = window.localStorage.getItem('khitameraat_intro_v4');
+        var force = window.location.search.indexOf('intro=1') !== -1;
+        var isAdmin = window.location.pathname.indexOf('/admin') === 0;
+        if (!reduced && !isAdmin && (!seen || force)) {
+          document.documentElement.classList.add('intro-pending');
+          window.setTimeout(function () {
+            document.documentElement.classList.remove('intro-pending');
+          }, 4500);
+        }
+      } catch (e) {}
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
