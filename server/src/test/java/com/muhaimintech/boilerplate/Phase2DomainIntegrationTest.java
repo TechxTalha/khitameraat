@@ -566,7 +566,7 @@ class Phase2DomainIntegrationTest {
 
         long qaRoleId = objectMapper.readTree(createRoleRes.getResponse().getContentAsString()).get("id").asLong();
 
-        // Assign a new team member to the custom role group
+        // Assign a new team member to the custom role group with optional LinkedIn URL
         MvcResult createMemberRes = mockMvc.perform(post("/api/v1/admin/team")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -575,11 +575,13 @@ class Phase2DomainIntegrationTest {
                                 "roleTitle", "QA/QC Lead",
                                 "department", "QUALITY_ASSURANCE",
                                 "bio", "Oversees concrete cube testing and MEP commissioning.",
+                                "linkedinUrl", "www.linkedin.com/in/tariq-mahmood-eng",
                                 "displayOrder", 1,
                                 "published", true
                         ))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.department").value("QUALITY_ASSURANCE"))
+                .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/tariq-mahmood-eng"))
                 .andReturn();
 
         long memberId = objectMapper.readTree(createMemberRes.getResponse().getContentAsString()).get("id").asLong();
@@ -588,7 +590,37 @@ class Phase2DomainIntegrationTest {
                         .param("department", "QUALITY_ASSURANCE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Engr. Tariq Mahmood"))
-                .andExpect(jsonPath("$[0].department").value("QUALITY_ASSURANCE"));
+                .andExpect(jsonPath("$[0].department").value("QUALITY_ASSURANCE"))
+                .andExpect(jsonPath("$[0].linkedinUrl").value("https://www.linkedin.com/in/tariq-mahmood-eng"));
+
+        // Invalid / non-LinkedIn URLs are rejected
+        mockMvc.perform(put("/api/v1/admin/team/" + memberId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Engr. Tariq Mahmood",
+                                "roleTitle", "QA/QC Lead",
+                                "department", "QUALITY_ASSURANCE",
+                                "linkedinUrl", "javascript:alert(1)",
+                                "displayOrder", 1,
+                                "published", true
+                        ))))
+                .andExpect(status().isBadRequest());
+
+        // Clearing LinkedIn URL resets field to null cleanly
+        mockMvc.perform(put("/api/v1/admin/team/" + memberId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Engr. Tariq Mahmood",
+                                "roleTitle", "QA/QC Lead",
+                                "department", "QUALITY_ASSURANCE",
+                                "linkedinUrl", "",
+                                "displayOrder", 1,
+                                "published", true
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkedinUrl").isEmpty());
 
         // Deleting an assigned custom role fails with 409 Conflict
         mockMvc.perform(delete("/api/v1/admin/team/roles/" + qaRoleId)
