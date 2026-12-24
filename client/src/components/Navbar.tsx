@@ -278,8 +278,8 @@ export function Navbar() {
           ) : isHome ? (
             <div className="flex min-w-0 items-center gap-2.5 text-[10.5px] font-semibold tracking-[0.22em] text-stone-600 uppercase sm:text-[11px]">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />
-              <span className="hidden sm:inline">Rawalpindi &middot; Islamabad &middot; Punjab</span>
-              <span className="truncate sm:hidden">Rawalpindi &middot; PK</span>
+              <span className="hidden sm:inline">All Across Punjab</span>
+              <span className="truncate sm:hidden">Across Punjab</span>
             </div>
           ) : (
             <Link

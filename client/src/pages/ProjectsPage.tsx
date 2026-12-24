@@ -51,7 +51,7 @@ export function ProjectsPage() {
     <div className="bg-brand-50">
       <PageMeta
         title="Portfolio & Built Projects"
-        description="Explore completed residential houses, educational complexes, and architectural builds delivered by KHI Tameraat across Islamabad, Rawalpindi, Faisalabad, and Narowal."
+        description="Explore completed residential houses, educational complexes, and architectural builds delivered by KHI Tameraat all across Punjab."
         canonicalPath="/projects"
       />
 
@@ -69,7 +69,7 @@ export function ProjectsPage() {
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
                 Every completed home and institutional campus tells a story of structural rigor,
-                natural proportion, and faithful execution across Pakistan.
+                natural proportion, and faithful execution all across Punjab.
               </p>
             </div>
             {query.data && (

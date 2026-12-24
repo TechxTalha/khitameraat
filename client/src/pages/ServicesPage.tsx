@@ -123,7 +123,7 @@ export function ServicesPage() {
     <div ref={scopeRef} className="bg-brand-50">
       <PageMeta
         title="Services"
-        description="Explore KHI Tameraat services: residential and commercial construction, renovation and remodeling, and architectural 3D design across Pakistan."
+        description="Explore KHI Tameraat services: residential and commercial construction, renovation and remodeling, and architectural 3D design all across Punjab."
         canonicalPath="/services"
       />
 

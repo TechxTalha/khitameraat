@@ -12,7 +12,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
   '/': {
     title: 'KHI Tameraat — Construction, Renovation & Design Excellence',
     description:
-      'KHI Tameraat (PVT) LTD delivers turnkey residential & commercial construction, renovation, and 3D architectural design in Rawalpindi, Islamabad, and across Pakistan.',
+      'KHI Tameraat (PVT) LTD delivers turnkey residential & commercial construction, renovation, and 3D architectural design all across Punjab.',
     canonicalPath: '/',
   },
   '/services': {

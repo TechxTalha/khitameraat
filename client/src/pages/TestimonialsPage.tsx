@@ -41,7 +41,7 @@ export function TestimonialsPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
             Direct reflections from families and institutional clients who commissioned homes,
-            renovations, and complexes across Pakistan.
+            renovations, and complexes all across Punjab.
           </p>
         </div>
       </section>
