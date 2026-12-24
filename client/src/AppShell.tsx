@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { ArchitecturalIntroCurtain } from './components/ArchitecturalIntroCurtain';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
@@ -25,6 +26,7 @@ function ScrollToTop() {
 export function AppShell() {
   return (
     <>
+      <ArchitecturalIntroCurtain />
       <ScrollToTop />
       <div className="flex min-h-screen flex-col bg-brand-50 text-stone-900 selection:bg-brand-100 selection:text-brand-900">
         <Navbar />
