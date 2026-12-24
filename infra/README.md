@@ -81,4 +81,4 @@ Add a daily 3:00 AM backup cron job (`sudo crontab -e`) with MySQL credentials i
 0 3 * * * /opt/khitameraat/repo/infra/scripts/backup.sh >> /var/log/khitameraat-backup.log 2>&1
 ```
 
-> **First-login reminder:** After Flyway `V1` runs on a fresh database, immediately log in as `sadmin` / `admin` and rotate default passwords via `/admin` -> Change Password.
+> **Initial content & first-login reminder:** On a fresh database, Flyway `V1`–`V5` and the bundled content seeder (`SEED_ENABLED=true` by default) automatically populate the 5 portfolio projects, 10 team members, 5 role categories, and 6 featured testimonials from bundled offline WebP assets (zero test data, zero external fetch needed). After first boot, immediately log in as `sadmin` / `admin` and rotate default passwords via `/admin` -> Password.
