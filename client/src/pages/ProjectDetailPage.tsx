@@ -219,7 +219,7 @@ export function ProjectDetailPage() {
 
               <dl className="mt-6 space-y-5 border-t border-stone-200/80 pt-6 text-sm">
                 <div className="flex items-start justify-between gap-4">
-                  <dt className="inline-flex items-center gap-2 text-stone-500">
+                  <dt className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-stone-500">
                     <MapPin className="h-4 w-4 text-brand-700" />
                     Location
                   </dt>
@@ -228,7 +228,7 @@ export function ProjectDetailPage() {
 
                 {project.areaLabel && (
                   <div className="flex items-start justify-between gap-4 border-t border-stone-100 pt-4">
-                    <dt className="inline-flex items-center gap-2 text-stone-500">
+                    <dt className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-stone-500">
                       <Maximize2 className="h-4 w-4 text-brand-700" />
                       Plot Size
                     </dt>
@@ -238,7 +238,7 @@ export function ProjectDetailPage() {
 
                 {project.completionYear && (
                   <div className="flex items-start justify-between gap-4 border-t border-stone-100 pt-4">
-                    <dt className="inline-flex items-center gap-2 text-stone-500">
+                    <dt className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-stone-500">
                       <Calendar className="h-4 w-4 text-brand-700" />
                       Delivered
                     </dt>
