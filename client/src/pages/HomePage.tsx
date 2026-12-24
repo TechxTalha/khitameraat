@@ -175,13 +175,17 @@ export function HomePage() {
                   alt="KHI Tameraat Architectural Crest"
                   width={465}
                   height={271}
-                  className="h-24 w-auto object-contain drop-shadow-xs sm:h-26 lg:h-[6.75rem]"
+                  className="h-20 w-auto object-contain drop-shadow-xs sm:h-24 lg:h-24 xl:h-[6.75rem]"
                 />
               </div>
               <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-sand-border sm:block" />
             </div>
-            <p className="mt-2 text-[10.5px] font-semibold tracking-[0.26em] text-stone-600 uppercase sm:text-[11px]">
-              Architects &middot; Structural Engineers &middot; Turnkey Builders
+            <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] font-semibold tracking-[0.2em] text-stone-600 uppercase sm:text-[11px] sm:tracking-[0.26em]">
+              <span className="whitespace-nowrap">Architects</span>
+              <span className="text-stone-400" aria-hidden="true">&middot;</span>
+              <span className="whitespace-nowrap">Structural Engineers</span>
+              <span className="hidden text-stone-400 sm:inline" aria-hidden="true">&middot;</span>
+              <span className="whitespace-nowrap">Turnkey Builders</span>
             </p>
             <span
               aria-hidden="true"
@@ -189,18 +193,18 @@ export function HomePage() {
             />
           </div>
 
-          {/* Symmetrical 3-Track Grid [1fr | auto | 1fr]: Moderate Portal Increase with Equal Margins */}
-          <div className="mt-5 grid items-center gap-8 lg:mt-3 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-11">
+          {/* Symmetrical 3-Track Grid on Desktop | Balanced 2-Column Editorial Split on Tablet */}
+          <div className="mt-5 grid items-center gap-7 md:grid-cols-12 md:gap-x-8 md:gap-y-6 lg:mt-3 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6 xl:gap-11">
             {/* Left Editorial Wing — Equal Width & Font Scale to Right Wing */}
             <div
               data-hero-stagger
-              className="flex w-full flex-col justify-between lg:min-h-[244px] lg:max-w-[328px] lg:justify-self-start"
+              className="flex w-full flex-col justify-between md:col-span-6 md:col-start-1 md:row-start-1 lg:col-span-1 lg:col-start-auto lg:row-start-auto lg:min-h-[244px] lg:max-w-[328px] lg:justify-self-start"
             >
               <div>
                 <p className="text-[10.5px] font-semibold tracking-[0.22em] text-brand-700 uppercase sm:text-[11px]">
                   Since 2010 &middot; (PVT) LTD
                 </p>
-                <h1 className="mt-3 font-display text-[2.25rem] leading-[1.03] font-semibold tracking-tight text-stone-900 sm:text-[2.38rem] xl:text-[2.72rem]">
+                <h1 className="mt-2.5 font-display text-[2.15rem] leading-[1.03] font-semibold tracking-tight text-stone-900 sm:mt-3 sm:text-[2.38rem] lg:text-[2.2rem] xl:text-[2.72rem]">
                   <span className="block xl:whitespace-nowrap">Building Dreams,</span>
                   <span className="block italic font-medium text-brand-700 xl:whitespace-nowrap">
                     Creating Realities.
@@ -208,21 +212,21 @@ export function HomePage() {
                 </h1>
               </div>
 
-              <div className="mt-6 grid grid-cols-3 border-t border-sand-border pt-5 text-[11px] font-medium text-stone-600 sm:text-xs">
+              <div className="mt-5 grid grid-cols-3 border-t border-sand-border pt-4 text-[11px] font-medium text-stone-600 sm:mt-6 sm:pt-5 sm:text-xs">
                 <div className="pr-2 sm:pr-3">
-                  <span className="block font-display text-[1.4rem] leading-tight font-bold text-stone-900 xl:text-[1.65rem]">
+                  <span className="block font-display text-[1.35rem] leading-tight font-bold text-stone-900 xl:text-[1.65rem]">
                     100+
                   </span>
                   <span className="mt-0.5 block">Completed Builds</span>
                 </div>
                 <div className="border-l border-sand-border px-2 sm:px-3">
-                  <span className="block font-display text-[1.4rem] leading-tight font-bold text-brand-700 xl:text-[1.65rem]">
+                  <span className="block font-display text-[1.35rem] leading-tight font-bold text-brand-700 xl:text-[1.65rem]">
                     15+ <span className="text-sm italic font-medium">Yrs</span>
                   </span>
                   <span className="mt-0.5 block">Field Craft</span>
                 </div>
                 <div className="border-l border-sand-border pl-2 sm:pl-3">
-                  <span className="block font-display text-[1.4rem] leading-tight font-bold text-stone-900 xl:text-[1.65rem]">
+                  <span className="block font-display text-[1.35rem] leading-tight font-bold text-stone-900 xl:text-[1.65rem]">
                     30+
                   </span>
                   <span className="mt-0.5 block">Engineers</span>
@@ -230,10 +234,13 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Center Architectural Gable Aperture — Dead-Center with Equal Left/Right Margins */}
-            <div data-hero-stagger className="relative flex justify-center">
-              <div className="w-full max-w-[404px] drop-shadow-[0_24px_42px_rgba(24,32,25,0.16)] sm:w-[332px] xl:w-[404px]">
-                <div className="clip-gable-portal relative h-[350px] w-full overflow-hidden bg-travertine sm:h-[392px] xl:h-[430px]">
+            {/* Center Architectural Gable Aperture — Right Anchor on Tablet, Dead-Center on Desktop */}
+            <div
+              data-hero-stagger
+              className="relative flex justify-center md:col-span-6 md:col-start-7 md:row-span-2 md:row-start-1 md:justify-end lg:col-span-1 lg:col-start-auto lg:row-span-1 lg:row-start-auto lg:justify-center"
+            >
+              <div className="w-full max-w-[332px] drop-shadow-[0_24px_42px_rgba(24,32,25,0.16)] lg:w-[300px] xl:w-[404px]">
+                <div className="clip-gable-portal relative h-[300px] w-full overflow-hidden bg-travertine sm:h-[385px] lg:h-[344px] xl:h-[430px]">
                   {HERO_ATELIER_PLATES.map((plate, idx) => (
                     <img
                       key={plate.src}
@@ -261,7 +268,7 @@ export function HomePage() {
                     />
                   </svg>
 
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/76 via-brand-950/12 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/78 via-brand-950/12 to-transparent" />
 
                   <div className="absolute right-5 bottom-4.5 left-5 text-white">
                     <div className="flex items-center justify-between gap-2">
@@ -277,9 +284,9 @@ export function HomePage() {
                               (i) => (i - 1 + HERO_ATELIER_PLATES.length) % HERO_ATELIER_PLATES.length
                             )
                           }
-                          className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white/85 transition hover:border-brand-300 hover:text-brand-300"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-black/30 text-white/90 transition hover:border-brand-300 hover:text-brand-300 sm:h-6 sm:w-6"
                         >
-                          <ChevronLeft className="h-3 w-3" />
+                          <ChevronLeft className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                         <button
                           type="button"
@@ -287,9 +294,9 @@ export function HomePage() {
                           onClick={() =>
                             setHeroPlateIdx((i) => (i + 1) % HERO_ATELIER_PLATES.length)
                           }
-                          className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white/85 transition hover:border-brand-300 hover:text-brand-300"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-black/30 text-white/90 transition hover:border-brand-300 hover:text-brand-300 sm:h-6 sm:w-6"
                         >
-                          <ChevronRight className="h-3 w-3" />
+                          <ChevronRight className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                       </div>
                     </div>
@@ -320,13 +327,13 @@ export function HomePage() {
             {/* Right Editorial Wing — Exact Matched Display Scale, Width, and Outer-Edge Alignment */}
             <div
               data-hero-stagger
-              className="flex w-full flex-col justify-between lg:min-h-[244px] lg:max-w-[328px] lg:justify-self-end"
+              className="flex w-full flex-col justify-between md:col-span-6 md:col-start-1 md:row-start-2 lg:col-span-1 lg:col-start-auto lg:row-start-auto lg:min-h-[244px] lg:max-w-[328px] lg:justify-self-end"
             >
               <div>
                 <p className="text-[10.5px] font-semibold tracking-[0.22em] text-brand-700 uppercase sm:text-[11px]">
                   Turnkey Practice
                 </p>
-                <p className="mt-3 font-display text-[2.25rem] leading-[1.03] font-semibold tracking-tight text-stone-900 sm:text-[2.38rem] xl:text-[2.72rem]">
+                <p className="mt-2.5 font-display text-[2.15rem] leading-[1.03] font-semibold tracking-tight text-stone-900 sm:mt-3 sm:text-[2.38rem] lg:text-[2.2rem] xl:text-[2.72rem]">
                   <span className="block xl:whitespace-nowrap">Built to Endure,</span>
                   <span className="block italic font-medium text-brand-700 xl:whitespace-nowrap">
                     Delivered Turnkey.
@@ -334,16 +341,16 @@ export function HomePage() {
                 </p>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 border-t border-sand-border pt-5 text-[11px] font-medium text-stone-600 sm:text-xs">
+              <div className="mt-5 grid grid-cols-2 border-t border-sand-border pt-4 text-[11px] font-medium text-stone-600 sm:mt-6 sm:pt-5 sm:text-xs">
                 <Link to="/contact" className="group pr-2 xl:pr-3">
-                  <span className="inline-flex items-center gap-1 font-display text-[1.2rem] leading-tight font-bold whitespace-nowrap text-stone-900 transition-colors group-hover:text-brand-700 xl:gap-1.5 xl:text-[1.5rem]">
+                  <span className="inline-flex items-center gap-1 font-display text-[1.12rem] leading-tight font-bold whitespace-nowrap text-stone-900 transition-colors group-hover:text-brand-700 sm:text-[1.2rem] lg:text-[1.1rem] xl:gap-1.5 xl:text-[1.5rem]">
                     Start a Project
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                   <span className="mt-0.5 block">Private Consultation</span>
                 </Link>
                 <Link to="/services" className="group border-l border-sand-border pl-3 xl:pl-4">
-                  <span className="inline-flex items-center gap-1 font-display text-[1.2rem] leading-tight font-bold italic whitespace-nowrap text-brand-700 transition-colors group-hover:text-brand-800 xl:gap-1.5 xl:text-[1.5rem]">
+                  <span className="inline-flex items-center gap-1 font-display text-[1.12rem] leading-tight font-bold italic whitespace-nowrap text-brand-700 transition-colors group-hover:text-brand-800 sm:text-[1.2rem] lg:text-[1.1rem] xl:gap-1.5 xl:text-[1.5rem]">
                     Our Services
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
@@ -379,7 +386,7 @@ export function HomePage() {
       </Suspense>
 
       {/* ── CENTERED ARCHITECTURAL MANIFESTO & THREE-PILLAR MONOGRAPH ── */}
-      <section className="relative overflow-hidden bg-brand-50 py-20 sm:py-28">
+      <section className="relative overflow-hidden bg-brand-50 py-16 sm:py-24">
         <PracticeManifestoBackdrop />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -401,29 +408,29 @@ export function HomePage() {
             </p>
           </div>
 
-          {/* Open 3-Column Architectural Triad — Translucent Veils Over Blueprint Background */}
+          {/* Open 3-Column Architectural Triad — Balanced Tablet & Desktop Proportions */}
           <div
             data-reveal
-            className="mt-16 grid divide-y divide-sand-border border-y border-sand-border bg-brand-50/45 backdrop-blur-[1.5px] md:grid-cols-3 md:divide-x md:divide-y-0"
+            className="mt-14 grid divide-y divide-sand-border border-y border-sand-border bg-brand-50/45 backdrop-blur-[1.5px] md:grid-cols-3 md:divide-x md:divide-y-0"
           >
             {PRACTICE_PILLARS.map((pillar) => (
               <div
                 key={pillar.numeral}
-                className="group relative flex flex-col justify-between py-8 transition-colors duration-300 md:px-9 md:py-11"
+                className="group relative flex flex-col justify-between py-7 transition-colors duration-300 md:px-5 md:py-9 lg:px-8 lg:py-11"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-3xl italic font-medium text-brand-700">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="shrink-0 font-display text-2xl italic font-medium text-brand-700 lg:text-3xl">
                       {pillar.numeral}
                     </span>
-                    <span className="text-[10px] font-semibold tracking-[0.22em] text-stone-400 uppercase transition-colors group-hover:text-brand-700">
+                    <span className="text-right text-[9.5px] font-semibold tracking-[0.18em] text-stone-500 uppercase transition-colors group-hover:text-brand-700 lg:text-[10px] lg:tracking-[0.22em]">
                       {pillar.discipline}
                     </span>
                   </div>
-                  <h3 className="mt-6 font-display text-2xl font-semibold tracking-tight text-stone-900 transition-transform duration-300 group-hover:translate-x-1 sm:text-[1.75rem]">
+                  <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-stone-900 transition-transform duration-300 group-hover:translate-x-1 lg:mt-6 lg:text-2xl xl:text-[1.75rem]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-stone-600">
+                  <p className="mt-2.5 text-sm leading-relaxed text-stone-600 lg:mt-3">
                     {pillar.description}
                   </p>
                 </div>
@@ -549,7 +556,7 @@ export function HomePage() {
                         {service.title}
                       </h3>
 
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-stone-600 sm:text-[13px]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-stone-600 sm:text-[13px]">
                         {service.description}
                       </p>
                     </button>
@@ -561,7 +568,7 @@ export function HomePage() {
             {/* Right Framed 4:3 Architectural Plate — Compact & Proportional */}
             <div className="lg:col-span-6" data-reveal>
               <div className="h-full border border-sand-border bg-brand-50 p-2 shadow-[0_20px_44px_-24px_rgba(24,32,25,0.22)] sm:p-2.5">
-                <div className="relative flex h-[320px] flex-col justify-end overflow-hidden bg-brand-950 sm:h-[360px] lg:h-[385px]">
+                <div className="relative flex h-[330px] flex-col justify-end overflow-hidden bg-brand-950 sm:h-[360px] lg:h-[385px]">
                   {SERVICE_DISCIPLINES.map((service, idx) => (
                     <img
                       key={service.plateCode}
@@ -575,7 +582,7 @@ export function HomePage() {
                     />
                   ))}
 
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/25 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/95 via-brand-950/50 to-transparent" />
 
                   <span
                     aria-hidden="true"
@@ -590,14 +597,14 @@ export function HomePage() {
                     <p className="text-[10px] font-semibold tracking-[0.22em] text-brand-300 uppercase">
                       {activeDiscipline.plateCode} &middot; {activeDiscipline.subtitle}
                     </p>
-                    <div className="mt-1 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                    <div className="mt-1 flex flex-col items-start justify-between gap-2.5 sm:flex-row sm:items-end sm:gap-3">
                       <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
                         {activeDiscipline.title}
                       </h3>
 
                       <Link
                         to="/contact"
-                        className="group inline-flex shrink-0 items-center gap-1.5 border-b border-brand-300/80 pb-0.5 font-display text-lg italic text-white transition-colors hover:border-brand-300 hover:text-brand-300"
+                        className="group inline-flex shrink-0 self-start items-center gap-1.5 border-b border-brand-300/80 pb-0.5 font-display text-lg italic whitespace-nowrap text-white transition-colors hover:border-brand-300 hover:text-brand-300 sm:self-auto"
                       >
                         <span>Request Scope Quote</span>
                         <ArrowUpRight className="h-3.5 w-3.5 text-brand-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

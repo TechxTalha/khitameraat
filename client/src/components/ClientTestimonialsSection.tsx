@@ -35,7 +35,7 @@ export function ClientTestimonialsSection({
   };
 
   return (
-    <section className="border-b border-sand-border bg-travertine py-16 lg:py-20">
+    <section className="border-b border-sand-border bg-travertine py-14 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Masthead Datum Bar */}
         <div
@@ -174,7 +174,7 @@ export function ClientTestimonialsSection({
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute top-0 left-0 h-[2px] transition-all duration-500 ease-out ${
+                  className={`absolute bottom-0 left-0 h-[2px] transition-all duration-500 ease-out lg:top-0 lg:bottom-auto ${
                     isSelected
                       ? 'w-full bg-brand-700'
                       : 'w-0 bg-stone-400 group-hover:w-1/2'

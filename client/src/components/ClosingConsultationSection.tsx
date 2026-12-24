@@ -31,7 +31,7 @@ export function ClosingConsultationSection() {
 
             {/* Hairline Coordinates Ledger */}
             <div className="mt-10 grid divide-y divide-sand-border border-y border-sand-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              <div className="py-5 sm:pr-6">
+              <div className="py-5 sm:pr-4 xl:pr-6">
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-400">
                   Rawalpindi Atelier
                 </span>
@@ -40,13 +40,13 @@ export function ClosingConsultationSection() {
                 </p>
               </div>
 
-              <div className="py-5 sm:px-6">
+              <div className="py-5 sm:px-4 xl:px-6">
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-400">
                   Direct Engineering Desk
                 </span>
                 <a
                   href="tel:+923121955286"
-                  className="mt-1.5 block font-display text-xl font-semibold text-stone-900 transition-colors hover:text-brand-700"
+                  className="mt-1.5 block font-display text-lg font-semibold whitespace-nowrap text-stone-900 transition-colors hover:text-brand-700 xl:text-xl"
                 >
                   +92 312 1955286
                 </a>
@@ -55,7 +55,7 @@ export function ClosingConsultationSection() {
                 </span>
               </div>
 
-              <div className="py-5 sm:pl-6">
+              <div className="py-5 sm:pl-4 xl:pl-6">
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-400">
                   Studio Hours
                 </span>

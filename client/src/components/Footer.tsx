@@ -159,12 +159,18 @@ export function Footer() {
                 <dt className="text-[10px] uppercase tracking-[0.18em] text-stone-500">
                   Direct Desk
                 </dt>
-                <dd className="mt-1 font-display text-xl text-white">
-                  <a href="tel:+923121955286" className="transition-colors hover:text-brand-300">
+                <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-display text-lg text-white lg:text-xl">
+                  <a
+                    href="tel:+923121955286"
+                    className="whitespace-nowrap transition-colors hover:text-brand-300"
+                  >
                     +92 312 1955286
                   </a>
-                  <span className="mx-2.5 text-stone-600">/</span>
-                  <a href="tel:+923111144888" className="transition-colors hover:text-brand-300">
+                  <span className="text-stone-600" aria-hidden="true">/</span>
+                  <a
+                    href="tel:+923111144888"
+                    className="whitespace-nowrap transition-colors hover:text-brand-300"
+                  >
                     +92 311 1144888
                   </a>
                 </dd>

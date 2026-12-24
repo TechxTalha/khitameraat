@@ -60,7 +60,7 @@ const METHODOLOGY_STAGES: MethodologyStage[] = [
 /** Staggered architectural photography showcase of KHI Tameraat's 4-stage turnkey build practice. */
 export function EngineeringMethodologySection() {
   return (
-    <section className="bg-brand-950 text-white py-20 lg:py-28 border-t border-white/10">
+    <section className="border-t border-white/10 bg-brand-950 py-14 text-white sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div
           data-reveal

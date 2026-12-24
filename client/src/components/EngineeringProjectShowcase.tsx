@@ -117,7 +117,7 @@ export function EngineeringProjectShowcase({ projects }: EngineeringProjectShowc
             viewBox="0 0 320 220"
             fill="none"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-6 right-0 hidden w-64 text-sand-border/80 sm:block"
+            className="pointer-events-none absolute -top-6 right-0 hidden w-64 text-sand-border/80 lg:block"
           >
             {activeProject.category === 'COMMERCIAL' ? (
               <g stroke="currentColor" strokeWidth="1">
@@ -160,27 +160,27 @@ export function EngineeringProjectShowcase({ projects }: EngineeringProjectShowc
 
             {/* Open Vertical-Hairline Civil Engineering Specs (Echoing Hero Metrics) */}
             <div className="mt-8 grid grid-cols-3 border-t border-sand-border pt-6">
-              <div className="pr-3 sm:pr-4">
-                <span className="block text-[10px] font-semibold tracking-[0.2em] text-stone-400 uppercase">
+              <div className="pr-2 sm:pr-4">
+                <span className="block text-[9.5px] font-semibold tracking-[0.18em] text-stone-400 uppercase sm:text-[10px] sm:tracking-[0.2em]">
                   Site Location
                 </span>
-                <span className="mt-1.5 block font-display text-lg leading-snug font-semibold text-stone-900 sm:text-xl">
+                <span className="mt-1.5 block font-display text-base leading-snug font-semibold text-stone-900 sm:text-xl">
                   {activeProject.location}
                 </span>
               </div>
-              <div className="border-l border-sand-border px-3 sm:px-5">
-                <span className="block text-[10px] font-semibold tracking-[0.2em] text-stone-400 uppercase">
+              <div className="border-l border-sand-border px-2 sm:px-5">
+                <span className="block text-[9.5px] font-semibold tracking-[0.18em] text-stone-400 uppercase sm:text-[10px] sm:tracking-[0.2em]">
                   Plot Area
                 </span>
-                <span className="mt-1.5 block font-display text-lg leading-snug font-semibold text-brand-700 sm:text-xl">
+                <span className="mt-1.5 block font-display text-base leading-snug font-semibold text-brand-700 sm:text-xl">
                   {parcelLabel}
                 </span>
               </div>
-              <div className="border-l border-sand-border pl-3 sm:pl-5">
-                <span className="block text-[10px] font-semibold tracking-[0.2em] text-stone-400 uppercase">
+              <div className="border-l border-sand-border pl-2 sm:pl-5">
+                <span className="block text-[9.5px] font-semibold tracking-[0.18em] text-stone-400 uppercase sm:text-[10px] sm:tracking-[0.2em]">
                   Delivery Year
                 </span>
-                <span className="mt-1.5 block font-display text-lg leading-snug font-semibold text-stone-900 sm:text-xl">
+                <span className="mt-1.5 block font-display text-base leading-snug font-semibold text-stone-900 sm:text-xl">
                   {activeProject.completionYear ?? STATUS_LABELS[activeProject.status]}
                 </span>
               </div>
@@ -203,11 +203,11 @@ export function EngineeringProjectShowcase({ projects }: EngineeringProjectShowc
         </div>
       </div>
 
-      {/* Bottom Open Architectural Datum Axis Selector — Zero Boxes, Zero Truncated Ellipses */}
+      {/* Bottom Open Architectural Datum Axis Selector — Unambiguous Active Rules Across Breakpoints */}
       <div
         role="tablist"
         aria-label="Select featured engineering work"
-        className="mt-12 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-sand-border sm:grid-cols-4 lg:gap-x-10"
+        className="mt-10 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-sand-border sm:mt-12 sm:grid-cols-4 lg:gap-x-10"
       >
         {sheets.map((project, idx) => {
           const selected = idx === safeIdx;
@@ -225,26 +225,26 @@ export function EngineeringProjectShowcase({ projects }: EngineeringProjectShowc
               onMouseEnter={() => setActiveIdx(idx)}
               onFocus={() => setActiveIdx(idx)}
               onClick={() => setActiveIdx(idx)}
-              className="group relative cursor-pointer pt-5 pb-1 text-left transition-opacity duration-300"
+              className="group relative flex h-full cursor-pointer flex-col justify-start pt-4 pb-3 text-left transition-opacity duration-300 sm:pt-5 sm:pb-1"
             >
-              {/* Active top rule sliding effortlessly along datum axis */}
+              {/* Active rule sits at bottom edge on 2x2 mobile grid so row 2 never underlines row 1 */}
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 -top-px h-[2px] origin-left bg-brand-700 transition-transform duration-300 ${
+                className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand-700 transition-transform duration-300 sm:-top-px sm:bottom-auto ${
                   selected ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-60'
                 }`}
               />
 
-              <div className="flex items-baseline gap-2.5">
+              <div className="flex items-baseline gap-2">
                 <span
-                  className={`font-display text-sm italic transition-colors ${
+                  className={`shrink-0 font-display text-sm italic transition-colors ${
                     selected ? 'text-brand-700' : 'text-stone-400 group-hover:text-brand-700'
                   }`}
                 >
                   0{idx + 1}.
                 </span>
                 <span
-                  className={`font-display text-xl font-semibold transition-colors sm:text-[1.4rem] ${
+                  className={`font-display text-lg leading-tight font-semibold whitespace-nowrap transition-colors lg:text-xl xl:text-[1.4rem] ${
                     selected ? 'text-stone-900' : 'text-stone-500 group-hover:text-stone-900'
                   }`}
                 >
@@ -252,7 +252,7 @@ export function EngineeringProjectShowcase({ projects }: EngineeringProjectShowc
                 </span>
               </div>
 
-              <span className="mt-0.5 block pl-6 text-xs text-stone-500">
+              <span className="mt-1 block pl-6 text-xs text-stone-500">
                 {project.location}
               </span>
             </button>
