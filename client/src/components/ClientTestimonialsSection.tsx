@@ -5,20 +5,26 @@ import type { Testimonial } from '../lib/types';
 
 interface ClientTestimonialsSectionProps {
   reviews: Testimonial[];
+  totalStoriesCount?: number;
 }
 
 /** Editorial monograph client endorsement stage with open pull-quote typography and bottom ledger selector. */
-export function ClientTestimonialsSection({ reviews }: ClientTestimonialsSectionProps) {
+export function ClientTestimonialsSection({
+  reviews,
+  totalStoriesCount,
+}: ClientTestimonialsSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (reviews.length === 0) {
     return null;
   }
 
-  const featuredLedger = reviews.slice(0, 6);
+  const featuredLedger = reviews;
   const safeIdx = activeIndex % featuredLedger.length;
   const activeReview = featuredLedger[safeIdx];
   const ratingCount = Math.max(1, Math.min(5, activeReview.rating || 5));
+  const multiRowLedger = featuredLedger.length > 6;
+  const allStoriesTotal = totalStoriesCount ?? featuredLedger.length;
 
   const goPrev = () => {
     setActiveIndex((idx) => (idx - 1 + featuredLedger.length) % featuredLedger.length);
@@ -62,7 +68,7 @@ export function ClientTestimonialsSection({ reviews }: ClientTestimonialsSection
               to="/testimonials"
               className="group inline-flex items-center gap-1.5 font-display text-xl italic text-brand-800 transition-colors hover:text-brand-700"
             >
-              <span>All {reviews.length} Stories</span>
+              <span>All {allStoriesTotal} Stories</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
@@ -147,7 +153,11 @@ export function ClientTestimonialsSection({ reviews }: ClientTestimonialsSection
         {/* Bottom Hairline Client Index Ledger */}
         <div
           data-reveal
-          className="grid grid-cols-2 border-t border-sand-border sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:divide-x lg:divide-sand-border"
+          className={
+            multiRowLedger
+              ? 'grid grid-cols-2 border-t border-sand-border sm:grid-cols-3 lg:grid-cols-6'
+              : 'grid grid-cols-2 border-t border-sand-border sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:divide-x lg:divide-sand-border'
+          }
         >
           {featuredLedger.map((rev, idx) => {
             const isSelected = idx === safeIdx;
@@ -156,7 +166,11 @@ export function ClientTestimonialsSection({ reviews }: ClientTestimonialsSection
                 key={rev.id}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                className="group relative flex h-full flex-col items-start justify-start border-b border-sand-border py-4 pr-4 text-left transition-colors lg:border-b-0 lg:px-5 lg:py-4.5 lg:first:pl-0 lg:last:pr-0"
+                className={`group relative flex h-full flex-col items-start justify-start border-b border-sand-border py-4 pr-4 text-left transition-colors lg:px-5 lg:py-4.5 ${
+                  multiRowLedger
+                    ? 'lg:border-r lg:[&:nth-child(6n)]:border-r-0 lg:[&:nth-child(6n+1)]:pl-0'
+                    : 'lg:border-b-0 lg:first:pl-0 lg:last:pr-0'
+                }`}
               >
                 <span
                   aria-hidden="true"

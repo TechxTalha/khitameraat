@@ -17,6 +17,7 @@ import { PageMeta } from '../components/PageMeta';
 import { PracticeManifestoBackdrop } from '../components/PracticeManifestoBackdrop';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchProjects, fetchTestimonials } from '../lib/api';
+import { selectHomepageTestimonials } from '../lib/testimonials';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
@@ -148,6 +149,7 @@ export function HomePage() {
   }, []);
 
   const reviews = testimonialsQuery.data ?? [];
+  const homepageReviews = selectHomepageTestimonials(reviews);
   const activeDiscipline = SERVICE_DISCIPLINES[activeDisciplineIdx];
 
   return (
@@ -688,8 +690,11 @@ export function HomePage() {
       <EngineeringMethodologySection />
 
       {/* ── EDITORIAL CLIENT TESTIMONIALS STAGE ── */}
-      {!testimonialsQuery.error && reviews.length > 0 && (
-        <ClientTestimonialsSection reviews={reviews} />
+      {!testimonialsQuery.error && homepageReviews.length > 0 && (
+        <ClientTestimonialsSection
+          reviews={homepageReviews}
+          totalStoriesCount={reviews.length}
+        />
       )}
 
       {/* ── SCULPTURAL SPLIT CLOSING COMMISSION ATELIER ── */}
