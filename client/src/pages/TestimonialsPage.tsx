@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GoogleReviewsSection } from '../components/GoogleReviewsSection';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchTestimonials } from '../lib/api';
@@ -8,8 +9,8 @@ import { useAsyncQuery } from '../lib/useAsyncQuery';
 
 const SATISFACTION_STATS = [
   { value: '100%', label: 'Client Satisfaction' },
-  { value: '50+', label: 'Satisfied Clients' },
-  { value: '5.0 / 5', label: 'Average Rating' },
+  { value: '5.0 / 5', label: 'Google Maps Rating' },
+  { value: '23+', label: 'Verified Google Reviews' },
   { value: '100+', label: 'Projects Delivered' },
 ] as const;
 
@@ -189,6 +190,9 @@ export function TestimonialsPage() {
           </>
         )}
       </section>
+
+      {/* Verified Google Business Reviews (23 Reviews) */}
+      <GoogleReviewsSection />
 
       {/* Metrics & Earthy Timber CTA */}
       <section className="border-t border-sand-border bg-white py-18">
