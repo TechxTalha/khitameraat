@@ -400,4 +400,81 @@ class Phase2DomainIntegrationTest {
                         .content(leadPayload))
                 .andExpect(status().isTooManyRequests());
     }
+
+    @Test
+    void testimonialDisplayOrderAdjustsSiblingsAutomatically() throws Exception {
+        String adminToken = loginAs(UserType.ADMIN);
+
+        long id1 = createTestimonialForOrderTest(adminToken, "Client One", 1);
+        long id2 = createTestimonialForOrderTest(adminToken, "Client Two", 2);
+        long id3 = createTestimonialForOrderTest(adminToken, "Client Three", 3);
+
+        // Moving Client Three to position 1 shifts One -> 2 and Two -> 3
+        mockMvc.perform(put("/api/v1/admin/testimonials/" + id3)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "clientName", "Client Three",
+                                "rating", 5,
+                                "quote", "Review for Client Three",
+                                "featured", true,
+                                "published", true,
+                                "displayOrder", 1
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.displayOrder").value(1));
+
+        mockMvc.perform(get("/api/v1/testimonials"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(id3))
+                .andExpect(jsonPath("$[0].displayOrder").value(1))
+                .andExpect(jsonPath("$[1].id").value(id1))
+                .andExpect(jsonPath("$[1].displayOrder").value(2))
+                .andExpect(jsonPath("$[2].id").value(id2))
+                .andExpect(jsonPath("$[2].displayOrder").value(3));
+
+        // Inserting a new review at position 2 shifts Two/One accordingly
+        long id4 = createTestimonialForOrderTest(adminToken, "Inserted Second", 2);
+
+        mockMvc.perform(get("/api/v1/testimonials"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(id3))
+                .andExpect(jsonPath("$[1].id").value(id4))
+                .andExpect(jsonPath("$[1].displayOrder").value(2))
+                .andExpect(jsonPath("$[2].id").value(id1))
+                .andExpect(jsonPath("$[2].displayOrder").value(3))
+                .andExpect(jsonPath("$[3].id").value(id2))
+                .andExpect(jsonPath("$[3].displayOrder").value(4));
+
+        // Deleting position 2 closes the gap cleanly back into 1..3
+        mockMvc.perform(delete("/api/v1/admin/testimonials/" + id4)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/testimonials"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].displayOrder").value(1))
+                .andExpect(jsonPath("$[1].id").value(id1))
+                .andExpect(jsonPath("$[1].displayOrder").value(2))
+                .andExpect(jsonPath("$[2].id").value(id2))
+                .andExpect(jsonPath("$[2].displayOrder").value(3));
+    }
+
+    private long createTestimonialForOrderTest(String adminToken, String name, int displayOrder) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/admin/testimonials")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "clientName", name,
+                                "rating", 5,
+                                "quote", "Review for " + name,
+                                "featured", true,
+                                "published", true,
+                                "displayOrder", displayOrder
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString()).get("id").asLong();
+    }
 }
