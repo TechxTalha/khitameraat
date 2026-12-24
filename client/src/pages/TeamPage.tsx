@@ -3,23 +3,18 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
-import { fetchTeam, mediaUrl } from '../lib/api';
-import type { Department, TeamMember } from '../lib/types';
+import { fetchTeam, fetchTeamRoles, mediaUrl } from '../lib/api';
+import type { TeamMember } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 
-const DEPARTMENT_TABS: { value: 'ALL' | Department; label: string }[] = [
-  { value: 'ALL', label: 'All Practice' },
-  { value: 'LEADERSHIP', label: 'Leadership' },
-  { value: 'MANAGEMENT', label: 'Management' },
-  { value: 'ENGINEERING', label: 'Engineering' },
-];
-
-const DEPARTMENT_LABELS: Record<Department, string> = {
-  LEADERSHIP: 'Executive Board',
-  MANAGEMENT: 'Project Management',
-  ENGINEERING: 'Construction Engineering',
-  DESIGN: 'Architectural Design',
-};
+function humanizeRoleCode(code: string): string {
+  return code
+    .toLowerCase()
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
 
 const CORE_VALUES = [
   {
@@ -50,9 +45,11 @@ const CORE_VALUES = [
 
 function TeamPortraitCard({
   member,
+  roleLabel,
   featured = false,
 }: {
   member: TeamMember;
+  roleLabel: string;
   featured?: boolean;
 }) {
   return (
@@ -83,7 +80,7 @@ function TeamPortraitCard({
 
       <div className="flex flex-1 flex-col p-7">
         <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
-          {DEPARTMENT_LABELS[member.department] ?? member.department}
+          {roleLabel}
         </p>
         <h3 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-stone-900">
           {member.name}
@@ -98,10 +95,39 @@ function TeamPortraitCard({
 }
 
 export function TeamPage() {
-  const [activeDept, setActiveDept] = useState<'ALL' | Department>('ALL');
+  const [activeDept, setActiveDept] = useState<string>('ALL');
 
   const query = useAsyncQuery('team-roster', (signal) => fetchTeam(undefined, signal));
+  const rolesQuery = useAsyncQuery('team-roles', (signal) => fetchTeamRoles(signal));
   const members = useMemo(() => query.data ?? [], [query.data]);
+
+  const roleLabelByCode = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const role of rolesQuery.data ?? []) {
+      map.set(role.code, role.label);
+    }
+    return map;
+  }, [rolesQuery.data]);
+
+  const roleTabs = useMemo(() => {
+    const activeCodes = new Set(members.map((m) => m.department));
+    const ordered: { value: string; label: string }[] = [{ value: 'ALL', label: 'All Practice' }];
+    const seen = new Set<string>();
+
+    for (const role of rolesQuery.data ?? []) {
+      if (activeCodes.has(role.code)) {
+        ordered.push({ value: role.code, label: role.label });
+        seen.add(role.code);
+      }
+    }
+    for (const m of members) {
+      if (!seen.has(m.department)) {
+        ordered.push({ value: m.department, label: humanizeRoleCode(m.department) });
+        seen.add(m.department);
+      }
+    }
+    return ordered;
+  }, [members, rolesQuery.data]);
 
   const filtered = useMemo(() => {
     if (activeDept === 'ALL') return members;
@@ -109,7 +135,40 @@ export function TeamPage() {
   }, [members, activeDept]);
 
   const leadership = filtered.filter((m) => m.department === 'LEADERSHIP');
-  const operations = filtered.filter((m) => m.department !== 'LEADERSHIP');
+
+  const divisionSections = useMemo(() => {
+    const nonLeadership = filtered.filter((m) => m.department !== 'LEADERSHIP');
+    const byCode = new Map<string, TeamMember[]>();
+    for (const member of nonLeadership) {
+      const list = byCode.get(member.department) ?? [];
+      list.push(member);
+      byCode.set(member.department, list);
+    }
+
+    const orderedSections: { code: string; label: string; members: TeamMember[] }[] = [];
+    const seen = new Set<string>();
+
+    for (const role of rolesQuery.data ?? []) {
+      if (role.code === 'LEADERSHIP') continue;
+      const list = byCode.get(role.code);
+      if (list && list.length > 0) {
+        orderedSections.push({ code: role.code, label: role.label, members: list });
+        seen.add(role.code);
+      }
+    }
+
+    for (const [code, list] of byCode.entries()) {
+      if (!seen.has(code) && list.length > 0) {
+        orderedSections.push({
+          code,
+          label: roleLabelByCode.get(code) ?? humanizeRoleCode(code),
+          members: list,
+        });
+      }
+    }
+
+    return orderedSections;
+  }, [filtered, rolesQuery.data, roleLabelByCode]);
 
   return (
     <div className="bg-brand-50">
@@ -144,7 +203,7 @@ export function TeamPage() {
       <section className="border-b border-sand-border bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-2">
-            {DEPARTMENT_TABS.map((tab) => {
+            {roleTabs.map((tab) => {
               const active = activeDept === tab.value;
               return (
                 <button
@@ -196,7 +255,7 @@ export function TeamPage() {
           <StatusNotice
             variant="empty"
             title="No team members in this filter"
-            message="Switch tabs to view leadership, project management, and engineering personnel."
+            message="Switch tabs to view all active studio divisions and personnel."
           />
         )}
 
@@ -212,29 +271,39 @@ export function TeamPage() {
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {leadership.map((member) => (
-                <TeamPortraitCard key={member.id} member={member} featured />
+                <TeamPortraitCard
+                  key={member.id}
+                  member={member}
+                  roleLabel={roleLabelByCode.get(member.department) ?? 'Leadership'}
+                  featured
+                />
               ))}
             </div>
           </div>
         )}
 
-        {!query.loading && operations.length > 0 && (
-          <div>
-            <div className="mb-8 border-b border-sand-border pb-4">
-              <p className="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">
-                Site Operations &amp; Delivery
-              </p>
-              <h2 className="mt-1 font-display text-3xl font-semibold text-stone-900 sm:text-[2.25rem]">
-                Management &amp; Construction Engineers
-              </h2>
+        {!query.loading &&
+          divisionSections.map((section) => (
+            <div key={section.code}>
+              <div className="mb-8 border-b border-sand-border pb-4">
+                <p className="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">
+                  Practice Division
+                </p>
+                <h2 className="mt-1 font-display text-3xl font-semibold text-stone-900 sm:text-[2.25rem]">
+                  {section.label}
+                </h2>
+              </div>
+              <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+                {section.members.map((member) => (
+                  <TeamPortraitCard
+                    key={member.id}
+                    member={member}
+                    roleLabel={section.label}
+                  />
+                ))}
+              </div>
             </div>
-            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-              {operations.map((member) => (
-                <TeamPortraitCard key={member.id} member={member} />
-              ))}
-            </div>
-          </div>
-        )}
+          ))}
       </section>
 
       {/* Deep Earthy Timber Operating Ethos */}
