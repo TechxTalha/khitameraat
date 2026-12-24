@@ -78,7 +78,21 @@ export default function ArchitecturalBuildStage() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 180);
+    const baseVRad = THREE.MathUtils.degToRad(32);
+    const computeResponsiveFov = (aspectRatio: number) => {
+      const targetAspectFloor = 1.12;
+      if (aspectRatio >= targetAspectFloor) return 32;
+      const expandedRad =
+        2 * Math.atan(Math.tan(baseVRad / 2) * (targetAspectFloor / Math.max(0.45, aspectRatio)));
+      return Math.min(58, THREE.MathUtils.radToDeg(expandedRad));
+    };
+
+    const camera = new THREE.PerspectiveCamera(
+      computeResponsiveFov(width / Math.max(1, height)),
+      width / Math.max(1, height),
+      0.1,
+      180
+    );
 
     const hemi = new THREE.HemisphereLight(0xfffdf8, 0xc7bdac, 1.6);
     scene.add(hemi);
@@ -127,7 +141,7 @@ export default function ArchitecturalBuildStage() {
         progressRef.current = p;
 
         if (scrollHintRef.current) {
-          scrollHintRef.current.style.opacity = p < 0.06 ? '1' : '0';
+          scrollHintRef.current.style.opacity = p < 0.08 ? '1' : '0';
         }
 
         const active = typologyRef.current === 'residential' ? residential : commercial;
@@ -170,7 +184,9 @@ export default function ArchitecturalBuildStage() {
       const nextW = container.clientWidth;
       const nextH = container.clientHeight;
       if (nextW <= 0 || nextH <= 0) return;
-      camera.aspect = nextW / nextH;
+      const nextAspect = nextW / nextH;
+      camera.fov = computeResponsiveFov(nextAspect);
+      camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
       renderer.setSize(nextW, nextH);
     });
@@ -259,9 +275,9 @@ export default function ArchitecturalBuildStage() {
     <section
       ref={trackRef}
       aria-label="Interactive residential and commercial architectural build showcase"
-      className="relative min-h-[280vh] border-b border-sand-border bg-brand-50 lg:min-h-[380vh]"
+      className="relative min-h-[245vh] border-b border-sand-border bg-brand-50 lg:min-h-[380vh]"
     >
-      <div className="sticky top-16 h-[calc(100vh-4rem)] w-full overflow-hidden">
+      <div className="sticky top-[4.25rem] h-[calc(100svh-4.25rem)] w-full overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(239,235,224,0.72)_0%,rgba(250,248,243,1)_78%)]"
@@ -285,32 +301,42 @@ export default function ArchitecturalBuildStage() {
           </div>
         )}
 
-        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1480px] flex-col justify-between px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        {/* Subtle Top & Bottom Contrast Scrims Behind HUD Overlay */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-40 bg-gradient-to-b from-brand-50/92 via-brand-50/55 to-transparent sm:h-36"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-48 bg-gradient-to-t from-brand-50/94 via-brand-50/65 to-transparent sm:h-36"
+        />
+
+        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1480px] flex-col justify-between px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-9">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="max-w-xs sm:max-w-sm">
-              <p className="text-[11px] font-semibold tracking-[0.26em] text-brand-700 uppercase">
+              <p className="text-[10.5px] font-semibold tracking-[0.24em] text-brand-700 uppercase sm:text-[11px] sm:tracking-[0.26em]">
                 {beat.kicker}
               </p>
               <h2
                 key={`${typology}-${beat.kicker}`}
-                className="mt-2 font-display text-4xl leading-[0.98] font-semibold tracking-tight text-stone-900 transition-opacity duration-500 sm:text-5xl"
+                className="mt-1.5 font-display text-[2rem] leading-[0.98] font-semibold tracking-tight text-stone-900 transition-opacity duration-500 sm:mt-2 sm:text-5xl"
               >
                 <span className="block">{beat.headline}</span>
                 <span className="block italic font-medium text-brand-700">{beat.italicAccent}</span>
               </h2>
             </div>
 
-            {/* Petite Far-Right Typology Switcher Pill — Zero Overlap Over Center 3D Models */}
+            {/* Petite Far-Right Typology Switcher Pill — Seated Cleanly Above Stage */}
             <div
               role="group"
               aria-label="Switch architectural typology"
-              className="pointer-events-auto ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full border border-sand-border bg-white/85 p-0.5 shadow-xs backdrop-blur-md"
+              className="pointer-events-auto inline-flex shrink-0 self-start rounded-full border border-sand-border bg-white/90 p-0.5 shadow-xs backdrop-blur-md sm:ml-auto"
             >
               <button
                 type="button"
                 aria-pressed={typology === 'residential'}
                 onClick={() => handleSelectTypology('residential')}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[9.5px] font-semibold tracking-[0.14em] uppercase transition sm:px-3 sm:py-1.5 sm:text-[10px] ${typology === 'residential'
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-[9.5px] font-semibold tracking-[0.14em] uppercase transition sm:px-3 sm:text-[10px] ${typology === 'residential'
                     ? 'bg-brand-700 text-white shadow-xs'
                     : 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-900'
                   }`}
@@ -322,7 +348,7 @@ export default function ArchitecturalBuildStage() {
                 type="button"
                 aria-pressed={typology === 'commercial'}
                 onClick={() => handleSelectTypology('commercial')}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[9.5px] font-semibold tracking-[0.14em] uppercase transition sm:px-3 sm:py-1.5 sm:text-[10px] ${typology === 'commercial'
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-[9.5px] font-semibold tracking-[0.14em] uppercase transition sm:px-3 sm:text-[10px] ${typology === 'commercial'
                     ? 'bg-brand-700 text-white shadow-xs'
                     : 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-900'
                   }`}
@@ -333,27 +359,27 @@ export default function ArchitecturalBuildStage() {
             </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col items-start justify-between gap-4 pr-14 sm:flex-row sm:items-end sm:gap-6 sm:pr-20 2xl:pr-0">
             <p
               key={`${typology}-${beat.caption}`}
-              className="max-w-[260px] border-l border-brand-700/45 pl-4 text-xs leading-relaxed text-stone-700 transition-opacity duration-500 lg:max-w-[300px]"
+              className="max-w-[280px] border-l border-brand-700/55 pl-3.5 text-xs leading-relaxed text-stone-800 transition-opacity duration-500 sm:pl-4 lg:max-w-[300px]"
             >
               {beat.caption}
             </p>
 
             <div className="flex flex-col items-start sm:items-end">
-              <span className="text-[10px] font-semibold tracking-[0.24em] text-stone-500 uppercase">
+              <span className="text-[10px] font-semibold tracking-[0.24em] text-stone-600 uppercase">
                 Craft Focus
               </span>
               <p
                 key={`${typology}-${beat.materialTag}`}
-                className="mt-1 font-display text-xl italic text-stone-900 transition-opacity duration-500 sm:text-2xl"
+                className="mt-1 font-display text-lg italic text-stone-900 transition-opacity duration-500 sm:text-2xl"
               >
                 {beat.materialTag}
               </p>
               <div
                 ref={scrollHintRef}
-                className="mt-2 text-[10px] font-semibold tracking-[0.22em] text-brand-700 uppercase transition-opacity duration-500"
+                className="mt-1.5 text-[10px] font-semibold tracking-[0.22em] text-brand-800 uppercase transition-opacity duration-500"
               >
                 Scroll Gently To Build &darr;
               </div>
