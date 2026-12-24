@@ -10,6 +10,20 @@ import { ApiError } from '../../lib/api';
 import type { Testimonial } from '../../lib/types';
 import { useAsyncQuery } from '../../lib/useAsyncQuery';
 import { StatusNotice } from '../StatusNotice';
+import {
+  ADMIN_BTN_DANGER,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_ERROR_BANNER,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_LIST_CLASS,
+  ADMIN_MODAL_BACKDROP,
+  ADMIN_MODAL_HEADER,
+  ADMIN_MODAL_PANEL,
+  ADMIN_SELECT_CLASS,
+  ADMIN_SKELETON_CLASS,
+} from './adminUi';
 
 interface TestimonialFormState {
   id: number | null;
@@ -35,6 +49,7 @@ const EMPTY_REVIEW: TestimonialFormState = {
   displayOrder: 0,
 };
 
+/** Client endorsement manager for featured homepage reviews and public /testimonials stories. */
 export function TestimonialsManager() {
   const [editor, setEditor] = useState<TestimonialFormState | null>(null);
   const [saving, setSaving] = useState(false);
@@ -104,10 +119,17 @@ export function TestimonialsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-sand-border pb-4">
         <div>
-          <h2 className="font-display text-lg font-bold text-stone-900">Client Testimonials</h2>
-          <p className="text-xs text-stone-500">Manage featured slider and public client reviews.</p>
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-700">
+            Endorsement Ledger
+          </span>
+          <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
+            Client Testimonials
+          </h2>
+          <p className="mt-1 text-xs text-stone-500">
+            Manage homepage monograph reviews and public client stories.
+          </p>
         </div>
         <button
           type="button"
@@ -115,21 +137,17 @@ export function TestimonialsManager() {
             setActionError(null);
             setEditor({ ...EMPTY_REVIEW });
           }}
-          className="inline-flex items-center gap-2 rounded-full bg-brand-800 px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-900"
+          className={ADMIN_BTN_PRIMARY}
         >
           <MessageSquarePlus className="h-4 w-4" />
           Add Testimonial
         </button>
       </div>
 
-      {actionError && !editor && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
-          {actionError}
-        </div>
-      )}
+      {actionError && !editor && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl bg-stone-200" />
+        <div className={`h-48 ${ADMIN_SKELETON_CLASS}`} />
       ) : error ? (
         <StatusNotice variant="error" title="Unable to Load Testimonials" message={error} onRetry={retry} />
       ) : !data || data.content.length === 0 ? (
@@ -139,43 +157,50 @@ export function TestimonialsManager() {
           message="Add verified client feedback to display on the homepage and /testimonials."
         />
       ) : (
-        <div className="divide-y divide-stone-100 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className={ADMIN_LIST_CLASS}>
           {data.content.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
             >
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-sm font-semibold text-stone-900">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <p className="font-display text-lg font-semibold leading-tight text-stone-900">
                     {item.clientName}
                   </p>
-                  <span className="inline-flex items-center gap-0.5 text-xs text-amber-500">
-                    <Star className="h-3.5 w-3.5 fill-current" />
+                  <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brass-500">
+                    <Star className="h-3.5 w-3.5 fill-brass-500" />
                     {item.rating}
                   </span>
                   {item.featured && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                    <span className="rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
                       Featured
                     </span>
                   )}
+                  {!item.published && (
+                    <span className="rounded-sm bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600">
+                      Hidden
+                    </span>
+                  )}
                 </div>
-                <p className="mt-1 line-clamp-1 text-xs text-stone-600">&ldquo;{item.quote}&rdquo;</p>
+                <p className="mt-1 line-clamp-1 font-display text-base italic text-stone-600">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex items-center gap-1 rounded-full border border-stone-200 px-3 py-1.5 text-xs font-medium text-brand-800 hover:bg-brand-100/50"
+                  className={ADMIN_BTN_SECONDARY}
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil className="h-3.5 w-3.5 text-brand-700" />
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleDelete(item.id)}
-                  className="inline-flex items-center gap-1 rounded-full border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                  className={ADMIN_BTN_DANGER}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
@@ -191,69 +216,61 @@ export function TestimonialsManager() {
           role="dialog"
           aria-modal="true"
           aria-label="Testimonial editor"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className={ADMIN_MODAL_BACKDROP}
         >
-          <form
-            onSubmit={handleSave}
-            className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
-              <h3 className="font-display text-lg font-bold text-stone-900">
-                {editor.id === null ? 'Add Testimonial' : 'Edit Testimonial'}
-              </h3>
+          <form onSubmit={handleSave} className={`${ADMIN_MODAL_PANEL} max-w-xl`}>
+            <div className={ADMIN_MODAL_HEADER}>
+              <div>
+                <span className="block text-[9.5px] font-semibold uppercase tracking-[0.22em] text-brand-700">
+                  Client Record
+                </span>
+                <h3 className="mt-0.5 font-display text-xl font-semibold text-stone-900">
+                  {editor.id === null ? 'Add Testimonial' : 'Edit Testimonial'}
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setEditor(null)}
                 aria-label="Close testimonial editor"
-                className="rounded-lg p-1 text-stone-500 hover:bg-stone-100"
+                className="rounded-sm p-1.5 text-stone-500 transition-colors hover:bg-travertine hover:text-stone-900"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-5 space-y-4">
-              {actionError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {actionError}
-                </div>
-              )}
+            <div className="flex-1 space-y-4 overflow-y-auto p-6">
+              {actionError && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 uppercase">
-                    Client Name *
-                  </label>
+                  <label className={ADMIN_LABEL_CLASS}>Client Name *</label>
                   <input
                     type="text"
                     required
                     value={editor.clientName}
                     onChange={(e) => setEditor({ ...editor, clientName: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 uppercase">
-                    Project Label
-                  </label>
+                  <label className={ADMIN_LABEL_CLASS}>Project Label</label>
                   <input
                     type="text"
                     value={editor.projectLabel}
                     onChange={(e) => setEditor({ ...editor, projectLabel: e.target.value })}
                     placeholder="e.g. 1 Kanal House, Islamabad"
-                    className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 uppercase">
-                    Rating (1-5)
-                  </label>
+                  <label className={ADMIN_LABEL_CLASS}>Rating (1-5)</label>
                   <select
                     value={editor.rating}
                     onChange={(e) => setEditor({ ...editor, rating: Number(e.target.value) })}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                    className={ADMIN_SELECT_CLASS}
                   >
                     {[5, 4, 3, 2, 1].map((n) => (
                       <option key={n} value={n}>
@@ -263,52 +280,46 @@ export function TestimonialsManager() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 uppercase">
-                    Review Date
-                  </label>
+                  <label className={ADMIN_LABEL_CLASS}>Review Date</label>
                   <input
                     type="text"
                     value={editor.reviewDate}
                     onChange={(e) => setEditor({ ...editor, reviewDate: e.target.value })}
                     placeholder="2026"
-                    className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 uppercase">
-                    Display Order
-                  </label>
+                  <label className={ADMIN_LABEL_CLASS}>Display Order</label>
                   <input
                     type="number"
                     value={editor.displayOrder}
                     onChange={(e) =>
                       setEditor({ ...editor, displayOrder: Number(e.target.value) || 0 })
                     }
-                    className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 uppercase">
-                  Quote *
-                </label>
+                <label className={ADMIN_LABEL_CLASS}>Quote *</label>
                 <textarea
                   required
                   rows={4}
                   value={editor.quote}
                   onChange={(e) => setEditor({ ...editor, quote: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
 
-              <div className="flex flex-wrap gap-6">
+              <div className="flex flex-wrap gap-6 border-y border-sand-border py-3.5">
                 <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-800">
                   <input
                     type="checkbox"
                     checked={editor.published}
                     onChange={(e) => setEditor({ ...editor, published: e.target.checked })}
-                    className="h-4 w-4 rounded border-stone-300 text-brand-800"
+                    className="h-4 w-4 rounded-sm border-sand-border text-brand-800"
                   />
                   Published
                 </label>
@@ -317,26 +328,22 @@ export function TestimonialsManager() {
                     type="checkbox"
                     checked={editor.featured}
                     onChange={(e) => setEditor({ ...editor, featured: e.target.checked })}
-                    className="h-4 w-4 rounded border-stone-300 text-brand-800"
+                    className="h-4 w-4 rounded-sm border-sand-border text-brand-800"
                   />
                   Featured
                 </label>
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3 border-t border-stone-200 pt-4">
+            <div className="flex justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
               <button
                 type="button"
                 onClick={() => setEditor(null)}
-                className="rounded-full border border-stone-300 px-5 py-2 text-xs font-semibold text-stone-700"
+                className={ADMIN_BTN_SECONDARY}
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-full bg-brand-800 px-6 py-2 text-xs font-semibold text-white hover:bg-brand-900 disabled:opacity-60"
-              >
+              <button type="submit" disabled={saving} className={ADMIN_BTN_PRIMARY}>
                 {saving ? 'Saving...' : 'Save Testimonial'}
               </button>
             </div>

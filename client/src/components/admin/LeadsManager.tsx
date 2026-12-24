@@ -5,13 +5,27 @@ import { ApiError } from '../../lib/api';
 import type { LeadStatus } from '../../lib/types';
 import { useAsyncQuery } from '../../lib/useAsyncQuery';
 import { StatusNotice } from '../StatusNotice';
+import {
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD_CLASS,
+  ADMIN_ERROR_BANNER,
+  ADMIN_SKELETON_CLASS,
+} from './adminUi';
 
 const STATUS_BADGE: Record<LeadStatus, string> = {
-  NEW: 'bg-amber-100 text-amber-900',
-  CONTACTED: 'bg-emerald-100 text-emerald-900',
-  ARCHIVED: 'bg-stone-200 text-stone-700',
+  NEW: 'border border-amber-300/70 bg-amber-50 text-amber-900',
+  CONTACTED: 'border border-brand-600/35 bg-brand-100 text-brand-900',
+  ARCHIVED: 'border border-sand-border bg-travertine text-stone-700',
 };
 
+const FILTER_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: '', label: 'All' },
+  { value: 'NEW', label: 'New' },
+  { value: 'CONTACTED', label: 'Contacted' },
+  { value: 'ARCHIVED', label: 'Archived' },
+];
+
+/** Incoming client inquiry inbox with status workflow and pagination. */
 export function LeadsManager() {
   const [filterStatus, setFilterStatus] = useState<string>('');
   const [page, setPage] = useState(0);
@@ -45,48 +59,47 @@ export function LeadsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-sand-border pb-4">
         <div>
-          <h2 className="font-display text-lg font-bold text-stone-900">Lead Inquiries</h2>
-          <p className="text-xs text-stone-500">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-700">
+            Studio Consultation Briefs
+          </span>
+          <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
+            Lead Inquiries
+          </h2>
+          <p className="mt-1 text-xs text-stone-500">
             Track incoming project quotes submitted via the Contact page.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {[
-            { value: '', label: 'All' },
-            { value: 'NEW', label: 'New' },
-            { value: 'CONTACTED', label: 'Contacted' },
-            { value: 'ARCHIVED', label: 'Archived' },
-          ].map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => {
-                setFilterStatus(item.value);
-                setPage(0);
-              }}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                filterStatus === item.value
-                  ? 'bg-brand-800 text-white'
-                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap border border-sand-border bg-white">
+          {FILTER_OPTIONS.map((item) => {
+            const active = filterStatus === item.value;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  setFilterStatus(item.value);
+                  setPage(0);
+                }}
+                className={`border-r border-sand-border px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors last:border-r-0 ${
+                  active
+                    ? 'bg-brand-950 text-white'
+                    : 'text-stone-600 hover:bg-travertine/60 hover:text-stone-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {actionError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
-          {actionError}
-        </div>
-      )}
+      {actionError && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl bg-stone-200" />
+        <div className={`h-48 ${ADMIN_SKELETON_CLASS}`} />
       ) : error ? (
         <StatusNotice variant="error" title="Unable to Load Leads" message={error} onRetry={retry} />
       ) : !data || data.content.length === 0 ? (
@@ -99,41 +112,38 @@ export function LeadsManager() {
         <>
           <div className="space-y-4">
             {data.content.map((lead) => (
-              <article
-                key={lead.id}
-                className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
-              >
+              <article key={lead.id} className={`${ADMIN_CARD_CLASS} p-5 sm:p-6`}>
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-display text-base font-semibold text-stone-900">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="font-display text-xl font-semibold leading-tight text-stone-900">
                         {lead.name}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
                           STATUS_BADGE[lead.status]
                         }`}
                       >
                         {lead.status}
                       </span>
                       {lead.serviceType && (
-                        <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-medium text-brand-900">
+                        <span className="rounded-sm border border-sand-border bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
                           {lead.serviceType}
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-2 flex flex-wrap gap-4 text-xs text-stone-600">
-                      <a href={`tel:${lead.phone}`} className="inline-flex items-center gap-1 hover:text-brand-800">
+                    <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-600">
+                      <a href={`tel:${lead.phone}`} className="inline-flex items-center gap-1.5 hover:text-brand-800">
                         <Phone className="h-3.5 w-3.5 text-brand-700" />
                         {lead.phone}
                       </a>
-                      <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1 hover:text-brand-800">
+                      <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 hover:text-brand-800">
                         <Mail className="h-3.5 w-3.5 text-brand-700" />
                         {lead.email}
                       </a>
                       {lead.location && (
-                        <span className="inline-flex items-center gap-1">
+                        <span className="inline-flex items-center gap-1.5">
                           <MapPin className="h-3.5 w-3.5 text-brand-700" />
                           {lead.location}
                         </span>
@@ -141,12 +151,12 @@ export function LeadsManager() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <select
                       aria-label={`Change status for ${lead.name}`}
                       value={lead.status}
                       onChange={(e) => void handleStatusChange(lead.id, e.target.value as LeadStatus)}
-                      className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-800"
+                      className="rounded-sm border border-sand-border bg-brand-50/75 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-800 outline-none focus:border-brand-700"
                     >
                       <option value="NEW">NEW</option>
                       <option value="CONTACTED">CONTACTED</option>
@@ -156,14 +166,14 @@ export function LeadsManager() {
                       type="button"
                       onClick={() => void handleDelete(lead.id)}
                       aria-label={`Delete inquiry from ${lead.name}`}
-                      className="rounded-xl border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                      className="rounded-sm border border-red-200 bg-white p-2 text-red-700 transition-colors hover:bg-red-50"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
 
-                <p className="mt-3 rounded-xl bg-stone-50 p-3.5 text-sm leading-relaxed text-stone-700">
+                <p className="mt-4 border-l-2 border-brand-700/70 bg-travertine/45 px-4 py-3 text-sm leading-relaxed text-stone-700">
                   {lead.message}
                 </p>
               </article>
@@ -171,23 +181,23 @@ export function LeadsManager() {
           </div>
 
           {data.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3">
+            <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="rounded-full border border-stone-300 px-4 py-1.5 text-xs font-medium disabled:opacity-40"
+                className={ADMIN_BTN_SECONDARY}
               >
                 Previous
               </button>
-              <span className="text-xs text-stone-600">
+              <span className="text-xs font-medium text-stone-600">
                 Page {data.page + 1} of {data.totalPages}
               </span>
               <button
                 type="button"
                 disabled={data.last}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-full border border-stone-300 px-4 py-1.5 text-xs font-medium disabled:opacity-40"
+                className={ADMIN_BTN_SECONDARY}
               >
                 Next
               </button>
