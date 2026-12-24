@@ -322,11 +322,16 @@ export function ArchitecturalIntroCurtain() {
         {/* Top Metadata Horizon */}
         <div
           data-intro-chrome
-          className="relative z-10 flex flex-wrap items-center justify-between gap-4"
+          style={{ opacity: 0 }}
+          className="relative z-10 flex flex-wrap items-center justify-between gap-2 sm:gap-4"
         >
-          <div className="flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-stone-600 sm:text-[11px]">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-700" aria-hidden="true" />
-            <span>Established 2010 &middot; All Across Punjab</span>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-600 sm:text-[11px] sm:tracking-[0.24em]">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />
+              <span>Established 2010</span>
+            </span>
+            <span className="hidden text-stone-400 sm:inline" aria-hidden="true">&middot;</span>
+            <span className="whitespace-nowrap">All Across Punjab</span>
           </div>
           <span className="hidden font-display text-lg italic text-stone-600 sm:inline">
             Building Dreams, Creating Realities
@@ -338,6 +343,7 @@ export function ArchitecturalIntroCurtain() {
           <div className="flex w-full items-center justify-center gap-6 sm:gap-10">
             <span
               data-intro-wing
+              style={{ opacity: 0 }}
               className="hidden h-px flex-1 origin-right bg-gradient-to-r from-transparent to-sand-border sm:block"
               aria-hidden="true"
             />
@@ -459,6 +465,7 @@ export function ArchitecturalIntroCurtain() {
             </div>
             <span
               data-intro-wing
+              style={{ opacity: 0 }}
               className="hidden h-px flex-1 origin-left bg-gradient-to-l from-transparent to-sand-border sm:block"
               aria-hidden="true"
             />
@@ -466,30 +473,40 @@ export function ArchitecturalIntroCurtain() {
 
           <p
             data-intro-subtitle
-            className="mt-3 text-center text-[10.5px] font-semibold uppercase tracking-[0.26em] text-stone-600 sm:text-[11px]"
+            style={{ opacity: 0 }}
+            className="mt-3 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-600 sm:text-[11px] sm:tracking-[0.26em]"
           >
-            Architects &middot; Structural Engineers &middot; Turnkey Builders
+            <span className="whitespace-nowrap">Architects</span>
+            <span className="text-stone-400" aria-hidden="true">&middot;</span>
+            <span className="whitespace-nowrap">Structural Engineers</span>
+            <span className="hidden text-stone-400 sm:inline" aria-hidden="true">&middot;</span>
+            <span className="whitespace-nowrap">Turnkey Builders</span>
           </p>
         </div>
 
         {/* Bottom Architectural Scale Bar & Skip Action */}
         <div
           data-intro-chrome
-          className="pointer-events-auto relative z-10 flex items-center justify-between gap-6 border-t border-sand-border/70 pt-4"
+          style={{ opacity: 0 }}
+          className="pointer-events-auto relative z-10 flex items-center justify-between gap-4 border-t border-sand-border/70 pt-3 sm:gap-6 sm:pt-4"
         >
-          <div className="flex flex-1 items-center gap-4">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-500">
+          <div className="flex flex-1 items-center gap-3 sm:gap-4">
+            <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-500 sm:tracking-[0.22em]">
               Practice Elevation
             </span>
             <div className="h-px max-w-[220px] flex-1 overflow-hidden bg-sand-border">
-              <div data-intro-progress className="h-full w-full bg-brand-700" />
+              <div
+                data-intro-progress
+                style={{ transform: 'scaleX(0)', transformOrigin: 'left center' }}
+                className="h-full w-full bg-brand-700"
+              />
             </div>
           </div>
 
           <button
             type="button"
             onClick={dismissNow}
-            className="text-[10px] font-semibold uppercase tracking-[0.24em] text-stone-500 transition-colors hover:text-stone-900"
+            className="-mr-2 inline-flex min-h-[40px] shrink-0 items-center px-2.5 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-stone-600 transition-colors hover:text-stone-950 sm:text-[10px] sm:tracking-[0.24em]"
           >
             Skip &rarr;
           </button>

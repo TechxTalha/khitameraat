@@ -493,20 +493,26 @@ export function Navbar() {
             {/* Quiet Single-Line Contact & Hours Datum Strip */}
             <div
               data-blueprint-stage
-              className="flex flex-col justify-between gap-2 border-t border-white/10 pt-4 text-xs text-stone-400 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-2.5 border-t border-white/10 pt-4 text-xs text-stone-400 md:flex-row md:items-center"
             >
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
                 <span>Office # 431, Block D, Satellite Town, Rawalpindi</span>
-                <span className="text-stone-600" aria-hidden="true">&middot;</span>
-                <a href="tel:+923121955286" className="text-stone-300 transition hover:text-brand-400">
+                <span className="hidden text-stone-600 lg:inline" aria-hidden="true">&middot;</span>
+                <a
+                  href="tel:+923121955286"
+                  className="whitespace-nowrap text-stone-300 transition hover:text-brand-400"
+                >
                   +92 312 1955286
                 </a>
-                <span className="text-stone-600" aria-hidden="true">&middot;</span>
-                <a href="mailto:info@khitameraat.com" className="text-stone-300 transition hover:text-brand-400">
+                <span className="hidden text-stone-600 lg:inline" aria-hidden="true">&middot;</span>
+                <a
+                  href="mailto:info@khitameraat.com"
+                  className="whitespace-nowrap text-stone-300 transition hover:text-brand-400"
+                >
                   info@khitameraat.com
                 </a>
               </div>
-              <span className="tracking-[0.14em] text-stone-400 uppercase">
+              <span className="shrink-0 whitespace-nowrap tracking-[0.14em] text-stone-400 uppercase">
                 Mon &ndash; Sat &middot; 9:00 AM &ndash; 6:00 PM
               </span>
             </div>

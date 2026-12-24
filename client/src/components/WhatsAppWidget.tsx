@@ -10,7 +10,7 @@ export function WhatsAppWidget() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-5 sm:bottom-5">
       {open && (
         <div
           role="dialog"
@@ -53,7 +53,7 @@ export function WhatsAppWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Close WhatsApp quick chat' : 'Open WhatsApp quick chat'}
         aria-expanded={open}
-        className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-xl ring-2 ring-white/95 transition hover:scale-105 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+        className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow-xl ring-2 ring-white/95 transition hover:scale-105 hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 sm:h-13.5 sm:w-13.5"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
       </button>
