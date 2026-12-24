@@ -278,9 +278,9 @@ export function ProjectsManager() {
           {data.content.map((project) => (
             <div
               key={project.id}
-              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
+              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:gap-6 sm:p-5"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
                 <div className="h-15 w-22 shrink-0 overflow-hidden rounded-sm border border-sand-border bg-brand-950">
                   {project.coverImage ? (
                     <img
@@ -292,13 +292,13 @@ export function ProjectsManager() {
                     />
                   ) : null}
                 </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-display text-lg font-semibold leading-tight text-stone-900">
-                      {project.title}
-                    </p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-lg font-semibold leading-snug text-stone-900">
+                    {project.title}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-stone-500">
                     <span
-                      className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                      className={`shrink-0 rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
                         project.published
                           ? 'bg-brand-100 text-brand-800'
                           : 'bg-travertine text-stone-600'
@@ -307,19 +307,19 @@ export function ProjectsManager() {
                       {project.published ? 'Published' : 'Draft'}
                     </span>
                     {project.featured && (
-                      <span className="rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
+                      <span className="shrink-0 rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
                         Featured
                       </span>
                     )}
+                    <span>
+                      {formatAdminLabel(project.category)} &middot;{' '}
+                      {formatAdminLabel(project.status)} &middot; {project.location}
+                    </span>
                   </div>
-                  <p className="mt-1 text-xs text-stone-500">
-                    {formatAdminLabel(project.category)} &middot; {formatAdminLabel(project.status)}{' '}
-                    &middot; {project.location}
-                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                 <button
                   type="button"
                   onClick={() => void handleTogglePublish(project)}
@@ -568,7 +568,7 @@ export function ProjectsManager() {
                       Project Gallery ({editor.gallery.length})
                     </h4>
                     <p className="text-xs text-stone-500">
-                      Upload new photos directly or select from the Media Library, then order &amp;
+                      Upload new photos directly or select from Media Storage, then order &amp;
                       pick cover.
                     </p>
                   </div>
@@ -604,7 +604,7 @@ export function ProjectsManager() {
                             alt={item.media.originalFilename}
                             className="h-16 w-24 shrink-0 rounded-sm border border-sand-border object-cover"
                           />
-                          <div className="flex-1">
+                          <div className="min-w-0 flex-1">
                             <input
                               type="text"
                               value={item.caption}
@@ -623,7 +623,7 @@ export function ProjectsManager() {
                             />
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
                             <button
                               type="button"
                               onClick={() => setEditor({ ...editor, coverMediaId: item.media.id })}

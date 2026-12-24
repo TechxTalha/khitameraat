@@ -114,21 +114,21 @@ export function LeadsManager() {
           <div className="space-y-4">
             {data.content.map((lead) => (
               <article key={lead.id} className={`${ADMIN_CARD_CLASS} p-5 sm:p-6`}>
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="font-display text-xl font-semibold leading-tight text-stone-900">
-                        {lead.name}
-                      </h3>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start sm:gap-6">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-xl font-semibold leading-tight text-stone-900">
+                      {lead.name}
+                    </h3>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                        className={`shrink-0 rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
                           STATUS_BADGE[lead.status]
                         }`}
                       >
                         {formatAdminLabel(lead.status)}
                       </span>
                       {lead.serviceType && (
-                        <span className="rounded-sm border border-sand-border bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
+                        <span className="shrink-0 rounded-sm border border-sand-border bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
                           {lead.serviceType}
                         </span>
                       )}

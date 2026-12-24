@@ -14,13 +14,13 @@ export const ADMIN_LABEL_CLASS =
   'block text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-500';
 
 export const ADMIN_BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-2 rounded-sm bg-brand-950 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-800 disabled:opacity-55';
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-950 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-800 disabled:opacity-55';
 
 export const ADMIN_BTN_SECONDARY =
-  'inline-flex items-center justify-center gap-1.5 rounded-sm border border-sand-border bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-700 transition-colors hover:border-brand-700 hover:text-brand-800 disabled:opacity-45';
+  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-sand-border bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-700 transition-colors hover:border-brand-700 hover:text-brand-800 disabled:opacity-45';
 
 export const ADMIN_BTN_DANGER =
-  'inline-flex items-center justify-center gap-1.5 rounded-sm border border-red-200 bg-white px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-red-700 transition-colors hover:bg-red-50';
+  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-red-200 bg-white px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-red-700 transition-colors hover:bg-red-50';
 
 export const ADMIN_MODAL_BACKDROP =
   'fixed inset-0 z-50 flex items-center justify-center bg-brand-950/65 p-4 backdrop-blur-[2px]';

@@ -271,9 +271,9 @@ export function TestimonialsManager() {
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
+                className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 lg:flex-row lg:items-center lg:gap-6 sm:p-5"
               >
-                <div className="flex min-w-0 items-start gap-4">
+                <div className="flex min-w-0 flex-1 items-start gap-4">
                   <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
                     <span className="font-display text-lg font-semibold italic text-stone-500">
                       {String(idx + 1).padStart(2, '0')}
@@ -283,18 +283,20 @@ export function TestimonialsManager() {
                     </span>
                   </div>
 
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5">
                       <p className="font-display text-lg font-semibold leading-tight text-stone-900">
                         {item.clientName}
                       </p>
-                      <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brass-500">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-brass-500">
                         <Star className="h-3.5 w-3.5 fill-brass-500" />
                         {item.rating}
                       </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {homeSlot && (
                         <span
-                          className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                          className={`shrink-0 rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
                             item.featured
                               ? 'bg-brand-100 text-brand-900'
                               : 'border border-amber-300 bg-amber-50 text-amber-900'
@@ -305,23 +307,23 @@ export function TestimonialsManager() {
                         </span>
                       )}
                       {item.featured && (
-                        <span className="rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
+                        <span className="shrink-0 rounded-sm border border-brass-500/35 bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-500">
                           Featured
                         </span>
                       )}
                       {!item.published && (
-                        <span className="rounded-sm bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600">
+                        <span className="shrink-0 rounded-sm bg-travertine px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                           Hidden
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 line-clamp-1 font-display text-base italic text-stone-600">
+                    <p className="mt-1.5 line-clamp-1 font-display text-base italic text-stone-600">
                       &ldquo;{item.quote}&rdquo;
                     </p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 lg:flex-nowrap">
                   <button
                     type="button"
                     disabled={idx === 0 || isBusy}

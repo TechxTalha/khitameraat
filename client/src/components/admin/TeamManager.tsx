@@ -417,10 +417,10 @@ export function TeamManager() {
               return (
                 <div
                   key={role.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
+                  className="flex flex-col justify-between gap-3 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:gap-6 sm:px-5"
                 >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-sm border border-sand-border bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand-800">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+                    <span className="inline-flex min-w-[2.25rem] shrink-0 items-center justify-center rounded-sm border border-sand-border bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand-800">
                       #{String(role.displayOrder).padStart(2, '0')}
                     </span>
 
@@ -464,12 +464,12 @@ export function TeamManager() {
                       <span className="font-medium text-stone-900">{role.label}</span>
                     )}
 
-                    <span className="text-[11px] text-stone-500">
+                    <span className="shrink-0 text-[11px] whitespace-nowrap text-stone-500">
                       {assignedCount} {assignedCount === 1 ? 'member' : 'members'}
                     </span>
 
                     {role.locked && (
-                      <span className="inline-flex items-center gap-1 rounded-sm border border-brand-700/20 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-brand-700/20 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800">
                         <Lock className="h-2.5 w-2.5" />
                         Fixed Executive Tier
                       </span>
@@ -477,8 +477,8 @@ export function TeamManager() {
                   </div>
 
                   {!role.locked && (
-                    <div className="flex items-center gap-1.5">
-                      <div className="inline-flex items-center rounded-sm border border-sand-border bg-brand-50/70">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
+                      <div className="inline-flex shrink-0 items-center rounded-sm border border-sand-border bg-brand-50/70">
                         <button
                           type="button"
                           title="Move role up"
@@ -506,7 +506,7 @@ export function TeamManager() {
                           setEditingRoleLabel(role.label);
                         }}
                         title="Rename role"
-                        className="inline-flex items-center gap-1 rounded-sm border border-sand-border bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-stone-700 hover:bg-travertine"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-sand-border bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-stone-700 hover:bg-travertine"
                       >
                         <Pencil className="h-3 w-3 text-brand-700" />
                         Rename
@@ -521,7 +521,7 @@ export function TeamManager() {
                             : 'Delete unused role'
                         }
                         onClick={() => void handleDeleteRole(role)}
-                        className="inline-flex items-center gap-1 rounded-sm border border-red-200 bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:border-sand-border disabled:text-stone-400"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-red-200 bg-white px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:border-sand-border disabled:text-stone-400"
                       >
                         <Trash2 className="h-3 w-3" />
                         Delete
@@ -551,9 +551,9 @@ export function TeamManager() {
           {items.map((member, index) => (
             <div
               key={member.id}
-              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:p-5"
+              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-brand-50/45 sm:flex-row sm:items-center sm:gap-6 sm:p-5"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-sm border border-sand-border bg-brand-950">
                   {member.photo ? (
                     <img
@@ -563,7 +563,7 @@ export function TeamManager() {
                     />
                   ) : null}
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-display text-lg font-semibold leading-tight text-stone-900">
                     {member.name}
                   </p>
@@ -577,8 +577,8 @@ export function TeamManager() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="inline-flex items-center rounded-sm border border-sand-border bg-brand-50/70">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                <div className="inline-flex shrink-0 items-center rounded-sm border border-sand-border bg-brand-50/70">
                   <button
                     type="button"
                     title="Move earlier"
