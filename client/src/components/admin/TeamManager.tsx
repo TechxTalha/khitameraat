@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpRight,
   Check,
   ImagePlus,
   Lock,
@@ -48,6 +49,7 @@ interface TeamFormState {
   roleTitle: string;
   department: Department;
   bio: string;
+  linkedinUrl: string;
   photo: MediaAsset | null;
   displayOrder: number;
   published: boolean;
@@ -59,6 +61,7 @@ const EMPTY_TEAM: TeamFormState = {
   roleTitle: '',
   department: 'LEADERSHIP',
   bio: '',
+  linkedinUrl: '',
   photo: null,
   displayOrder: 0,
   published: true,
@@ -131,6 +134,7 @@ export function TeamManager() {
       roleTitle: member.roleTitle,
       department: member.department,
       bio: member.bio ?? '',
+      linkedinUrl: member.linkedinUrl ?? '',
       photo: member.photo,
       displayOrder: member.displayOrder,
       published: member.published,
@@ -148,6 +152,7 @@ export function TeamManager() {
       roleTitle: editor.roleTitle.trim(),
       department: editor.department,
       bio: editor.bio.trim() || undefined,
+      linkedinUrl: editor.linkedinUrl.trim() || null,
       photoMediaId: editor.photo?.id ?? null,
       displayOrder: editor.displayOrder,
       published: editor.published,
@@ -191,6 +196,7 @@ export function TeamManager() {
         roleTitle: member.roleTitle,
         department: member.department,
         bio: member.bio ?? undefined,
+        linkedinUrl: member.linkedinUrl ?? null,
         photoMediaId: member.photo?.id ?? null,
         displayOrder: targetOrder,
         published: member.published,
@@ -573,6 +579,21 @@ export function TeamManager() {
                     </span>{' '}
                     &middot; {member.roleTitle} &middot; {resolveRoleLabel(member.department)}{' '}
                     &middot; {member.published ? 'Published' : 'Hidden'}
+                    {member.linkedinUrl && (
+                      <>
+                        {' '}
+                        &middot;{' '}
+                        <a
+                          href={member.linkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 font-medium text-brand-700 hover:underline"
+                        >
+                          LinkedIn
+                          <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -754,6 +775,22 @@ export function TeamManager() {
                   onChange={(e) => setEditor({ ...editor, bio: e.target.value })}
                   className={ADMIN_INPUT_CLASS}
                 />
+              </div>
+
+              <div>
+                <label className={ADMIN_LABEL_CLASS}>LinkedIn Profile URL (Optional)</label>
+                <input
+                  type="text"
+                  inputMode="url"
+                  maxLength={500}
+                  placeholder="https://www.linkedin.com/in/username"
+                  value={editor.linkedinUrl}
+                  onChange={(e) => setEditor({ ...editor, linkedinUrl: e.target.value })}
+                  className={ADMIN_INPUT_CLASS}
+                />
+                <p className="mt-1 text-[11px] text-stone-500">
+                  Leave empty to omit LinkedIn from this member&apos;s public profile card.
+                </p>
               </div>
 
               <div className="flex items-center justify-between rounded-sm border border-sand-border bg-brand-50/75 p-3.5">

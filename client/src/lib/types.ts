@@ -73,6 +73,7 @@ export interface TeamMember {
   roleTitle: string;
   department: Department;
   bio: string | null;
+  linkedinUrl: string | null;
   photo: MediaAsset | null;
   displayOrder: number;
   published: boolean;
@@ -166,6 +167,7 @@ export interface TeamMemberInput {
   roleTitle: string;
   department: Department;
   bio?: string;
+  linkedinUrl?: string | null;
   photoMediaId?: number | null;
   displayOrder: number;
   published: boolean;
