@@ -1,28 +1,22 @@
 import {
-  ArrowRight,
   ArrowUpRight,
   Building2,
   ChevronLeft,
   ChevronRight,
-  Compass,
   DraftingCompass,
   Hammer,
-  HardHat,
-  Layers,
-  MapPin,
-  Phone,
-  Quote,
-  Ruler,
-  Star,
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ClientTestimonialsSection } from '../components/ClientTestimonialsSection';
+import { ClosingConsultationSection } from '../components/ClosingConsultationSection';
+import { EngineeringMethodologySection } from '../components/EngineeringMethodologySection';
+import { EngineeringProjectShowcase } from '../components/EngineeringProjectShowcase';
 import { HeroArchitecturalBackdrop } from '../components/HeroArchitecturalBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { PracticeManifestoBackdrop } from '../components/PracticeManifestoBackdrop';
-import { ProjectCard } from '../components/ProjectCard';
 import { StatusNotice } from '../components/StatusNotice';
-import { fetchProjects, fetchTestimonials, mediaUrl } from '../lib/api';
+import { fetchProjects, fetchTestimonials } from '../lib/api';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
@@ -71,7 +65,7 @@ const PRACTICE_PILLARS = [
     discipline: 'Stewardship',
     title: 'Calm Handover',
     description:
-      'Itemized BOQ transparency, seasoned joinery finishes, and committed schedules across Rawalpindi, Islamabad & Punjab.',
+      'Itemized BOQ transparency, seasoned joinery finishes, and committed schedules all across Punjab.',
   },
 ] as const;
 
@@ -126,38 +120,10 @@ const SERVICE_DISCIPLINES = [
   },
 ] as const;
 
-const DELIVERY_STEPS = [
-  {
-    roman: 'I.',
-    title: 'Consultation & Feasibility',
-    text: 'On-site plot review, orientation study, by-law guidance, and clear baseline cost projection.',
-    icon: Compass,
-  },
-  {
-    roman: 'II.',
-    title: 'Spatial & 3D Architecture',
-    text: 'Bespoke floor plans, 3D elevation modeling, and full structural & MEP shop drawings before groundwork.',
-    icon: Ruler,
-  },
-  {
-    roman: 'III.',
-    title: 'Supervised Site Execution',
-    text: 'Daily resident engineering oversight over steel tying, concrete pouring, curing, and finish carpentry.',
-    icon: HardHat,
-  },
-  {
-    roman: 'IV.',
-    title: 'Testing & Final Handover',
-    text: 'Pressure checks, electrical balancing, detailed snag resolution, and keys delivered on commitment.',
-    icon: Layers,
-  },
-] as const;
-
 export function HomePage() {
   const scopeRef = useRef<HTMLDivElement>(null);
   const [heroPlateIdx, setHeroPlateIdx] = useState(0);
   const [activeDisciplineIdx, setActiveDisciplineIdx] = useState(0);
-  const [activeReviewIdx, setActiveReviewIdx] = useState(0);
 
   useGsapReveal(scopeRef);
 
@@ -170,8 +136,6 @@ export function HomePage() {
   );
 
   const featuredProjects = projectsQuery.data?.content ?? [];
-  const heroProject = featuredProjects[0] ?? null;
-  const secondaryProjects = featuredProjects.slice(1, 5);
 
   const safeHeroPlateIdx = heroPlateIdx % HERO_ATELIER_PLATES.length;
   const activeHeroPlate = HERO_ATELIER_PLATES[safeHeroPlateIdx];
@@ -184,15 +148,13 @@ export function HomePage() {
   }, []);
 
   const reviews = testimonialsQuery.data ?? [];
-  const safeReviewIdx = reviews.length > 0 ? activeReviewIdx % reviews.length : 0;
-  const activeReview = reviews[safeReviewIdx] ?? null;
   const activeDiscipline = SERVICE_DISCIPLINES[activeDisciplineIdx];
 
   return (
     <div ref={scopeRef} className="overflow-x-clip">
       <PageMeta
         title="KHI Tameraat (PVT) LTD | Architecture, Engineering & Construction"
-        description="Building Dreams, Creating Realities. KHI Tameraat delivers bespoke residential homes, commercial buildings, renovation, and 3D architectural design across Rawalpindi, Islamabad, Faisalabad, and Narowal."
+        description="Building Dreams, Creating Realities. KHI Tameraat delivers bespoke residential homes, commercial buildings, renovation, and 3D architectural design all across Punjab."
         canonicalPath="/"
       />
 
@@ -659,36 +621,42 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ── SELECTED PORTFOLIO EXHIBITION ── */}
-      <section className="bg-white py-16 sm:py-22">
+      {/* ── SELECTED PORTFOLIO EXHIBITION · CIVIL ENGINEERING DRAWING REGISTER ── */}
+      <section className="bg-brand-50 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 border-b border-stone-200 pb-7 sm:flex-row sm:items-end" data-reveal>
+          <div
+            className="flex flex-col justify-between gap-4 border-b border-sand-border pb-6 sm:flex-row sm:items-end"
+            data-reveal
+          >
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
-                Selected Works
+              <p className="inline-flex items-center gap-2.5 text-[10.5px] font-semibold tracking-[0.24em] text-brand-700 uppercase sm:text-[11px]">
+                <span className="h-1.5 w-1.5 rotate-45 bg-brand-700" aria-hidden="true" />
+                Selected Works &middot; Engineering Dossier
               </p>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.7rem]">
-                Built Landmarks Across Pakistan
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-[2.65rem]">
+                Built Landmarks{' '}
+                <span className="italic font-medium text-brand-700">Across Punjab.</span>
               </h2>
             </div>
+
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 border-b border-brand-700 pb-1 text-xs font-semibold tracking-widest text-brand-700 uppercase transition hover:text-brand-800"
+              className="group relative inline-flex items-center gap-2 self-start pb-1 font-display text-xl font-medium italic tracking-tight text-stone-900 transition-colors hover:text-brand-700 sm:self-auto"
             >
-              View Complete Archive
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>View Complete Archive</span>
+              <ArrowUpRight className="h-4 w-4 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-brand-700/80 transition-transform duration-300 group-hover:scale-x-100"
+              />
             </Link>
           </div>
 
-          <div className="mt-12 space-y-10">
+          <div className="mt-10">
             {projectsQuery.loading && (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="h-96 animate-pulse rounded-3xl border border-sand-border bg-brand-50"
-                  />
-                ))}
+              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+                <div className="h-[340px] animate-pulse bg-travertine/70 sm:h-[400px] lg:col-span-6 lg:h-[420px]" />
+                <div className="h-72 animate-pulse bg-travertine/40 lg:col-span-6" />
               </div>
             )}
 
@@ -709,226 +677,23 @@ export function HomePage() {
               />
             )}
 
-            {!projectsQuery.loading && heroProject && (
-              <>
-                <ProjectCard project={heroProject} featuredLayout />
-                {secondaryProjects.length > 0 && (
-                  <div className="grid gap-8 md:grid-cols-2">
-                    {secondaryProjects.map((project) => (
-                      <ProjectCard key={project.id} project={project} />
-                    ))}
-                  </div>
-                )}
-              </>
+            {!projectsQuery.loading && featuredProjects.length > 0 && (
+              <EngineeringProjectShowcase projects={featuredProjects} />
             )}
           </div>
         </div>
       </section>
 
       {/* ── EARTHY TIMBER ARCHITECTURAL PROCESS CHAPTER ── */}
-      <section className="bg-brand-950 py-16 text-stone-100 sm:py-22">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-12 lg:grid-cols-12">
-            <div className="lg:sticky lg:top-24 lg:col-span-5" data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-400 uppercase">
-                Methodology
-              </p>
-              <h2 className="mt-2.5 font-display text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.7rem]">
-                How Craft Turns Into{' '}
-                <span className="italic text-brand-400">Architecture.</span>
-              </h2>
-              <p className="mt-5 text-sm leading-relaxed text-stone-300 sm:text-base">
-                Great builds feel effortless because every beam, elevation ratio, and material
-                delivery is settled long before formwork rises. Our four-stage practice protects your
-                schedule and investment.
-              </p>
-              <blockquote className="mt-8 border-l-2 border-brand-400 pl-5 font-display text-xl italic text-stone-200">
-                &ldquo;Enduring architecture honors both the family inside and the land beneath
-                it.&rdquo;
-              </blockquote>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-              {DELIVERY_STEPS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.roman}
-                    data-reveal
-                    className="flex flex-col justify-between rounded-3xl border border-white/12 bg-brand-900/70 p-7 transition hover:border-brand-400/50"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-display text-3xl font-semibold italic text-brand-400">
-                          {item.roman}
-                        </span>
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-brand-300">
-                          <Icon className="h-4 w-4" />
-                        </span>
-                      </div>
-                      <h3 className="mt-6 font-display text-2xl font-semibold text-white">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-stone-300">{item.text}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
+      <EngineeringMethodologySection />
 
       {/* ── EDITORIAL CLIENT TESTIMONIALS STAGE ── */}
-      {!testimonialsQuery.error && activeReview && (
-        <section className="border-b border-sand-border bg-brand-50 py-16 sm:py-22">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-4" data-reveal>
-                <p className="text-[11px] font-semibold tracking-[0.2em] text-brand-700 uppercase">
-                  Client Perspectives
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-semibold text-stone-900 sm:text-4xl lg:text-[2.7rem]">
-                  Trusted by Homeowners
-                </h2>
-                <div className="mt-6 flex items-center gap-2 text-amber-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-amber-500" />
-                  ))}
-                  <span className="ml-2 text-xs font-semibold text-stone-700">
-                    5.0 Client Rating
-                  </span>
-                </div>
-
-                <div className="mt-8 flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="Previous client review"
-                    onClick={() =>
-                      setActiveReviewIdx((i) => (i - 1 + reviews.length) % reviews.length)
-                    }
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 transition hover:border-brand-700 hover:bg-brand-700 hover:text-white"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next client review"
-                    onClick={() => setActiveReviewIdx((i) => (i + 1) % reviews.length)}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 transition hover:border-brand-700 hover:bg-brand-700 hover:text-white"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                  <Link
-                    to="/testimonials"
-                    className="ml-3 border-b border-stone-400 pb-0.5 text-xs font-semibold tracking-wider text-stone-700 uppercase hover:border-brand-700 hover:text-brand-700"
-                  >
-                    All {reviews.length} Stories
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-8" data-reveal>
-                <div className="rounded-3xl border border-sand-border bg-white p-8 shadow-sm sm:p-12">
-                  <Quote className="h-8 w-8 text-brand-700/40" />
-                  <blockquote className="mt-4 font-display text-xl leading-snug font-medium italic text-stone-900 sm:text-2xl lg:text-[1.75rem]">
-                    &ldquo;{activeReview.quote}&rdquo;
-                  </blockquote>
-                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200/80 pt-6">
-                    <div className="flex items-center gap-3.5">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 font-display text-lg font-bold text-white">
-                        {activeReview.clientName.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-display text-xl font-bold text-stone-900">
-                          {activeReview.clientName}
-                        </p>
-                        <p className="text-xs font-medium text-stone-500">
-                          {activeReview.projectLabel ?? 'Verified Client'}
-                          {activeReview.reviewDate ? ` · ${activeReview.reviewDate}` : ''}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {reviews.map((rev, idx) => (
-                        <button
-                          key={rev.id}
-                          type="button"
-                          onClick={() => setActiveReviewIdx(idx)}
-                          className={`rounded-full px-3 py-1 text-xs font-medium transition ${idx === safeReviewIdx
-                            ? 'bg-brand-700 text-white'
-                            : 'bg-travertine text-stone-600 hover:bg-stone-300'
-                            }`}
-                        >
-                          {rev.clientName.split(' ').slice(-1)[0]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+      {!testimonialsQuery.error && reviews.length > 0 && (
+        <ClientTestimonialsSection reviews={reviews} />
       )}
 
       {/* ── SCULPTURAL SPLIT CLOSING COMMISSION ATELIER ── */}
-      <section className="bg-brand-50 py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div
-            data-reveal
-            className="grid overflow-hidden rounded-3xl border border-sand-border bg-brand-900 text-white shadow-2xl lg:grid-cols-12"
-          >
-            <div className="relative min-h-[260px] overflow-hidden lg:col-span-5">
-              <img
-                src={
-                  heroProject?.coverImage
-                    ? mediaUrl(heroProject.coverImage.url)
-                    : '/images/homepageimage.jpg'
-                }
-                alt={heroProject?.title ?? 'KHI Tameraat completed architectural residence'}
-                data-reveal-photo
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-brand-950/20" />
-            </div>
-
-            <div className="flex flex-col justify-between p-8 sm:p-11 lg:col-span-7 lg:p-12">
-              <div>
-                <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-brand-300 uppercase">
-                  <MapPin className="h-3.5 w-3.5" />
-                  Office # 431, Block D, Satellite Town, Rawalpindi
-                </p>
-                <h2 className="mt-3 font-display text-3xl leading-[1.08] font-semibold text-white sm:text-4xl lg:text-[2.65rem]">
-                  Ready to shape your residence or commercial landmark?
-                </h2>
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-stone-200 sm:text-base">
-                  Book a consultation with our senior engineers for architectural planning, grey
-                  structure schedules, and turnkey build proposals tailored to your plot.
-                </p>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-xs font-semibold tracking-widest text-brand-950 uppercase transition hover:bg-brand-100"
-                >
-                  Schedule Consultation
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="tel:+923121955286"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-white/20"
-                >
-                  <Phone className="h-4 w-4" />
-                  +92 312 1955286
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ClosingConsultationSection />
     </div>
   );
 }
