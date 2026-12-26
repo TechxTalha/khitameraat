@@ -50,4 +50,7 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
             """,
             nativeQuery = true)
     Page<MediaAsset> findUnusedAssets(Pageable pageable);
+
+    @Query("SELECT COALESCE(SUM(m.sizeBytes + m.thumbSizeBytes), 0) FROM MediaAsset m")
+    long sumTotalStorageBytes();
 }
