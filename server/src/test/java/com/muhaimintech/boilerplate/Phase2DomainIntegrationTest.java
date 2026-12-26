@@ -457,6 +457,137 @@ class Phase2DomainIntegrationTest {
                         .content(emailOnlyPayload))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber());
+
+        // Callback consultation submission accepting both 0319... and 319... formats
+        String callbackLocalZeroPayload = objectMapper.writeValueAsString(Map.of(
+                "name", "Usman Tariq",
+                "phone", "0319 1234567",
+                "serviceType", "Free Consultation · Home Build",
+                "location", "Rawalpindi"
+        ));
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.88")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(callbackLocalZeroPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber());
+
+        String callbackWithoutZeroPayload = objectMapper.writeValueAsString(Map.of(
+                "name", "Hammad Raza",
+                "phone", "319 1234567",
+                "serviceType", "Free Consultation · Grey Structure",
+                "location", "Lahore"
+        ));
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.89")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(callbackWithoutZeroPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber());
+
+        // Reject invalid Pakistani mobile prefixes, short numbers, or repeated placeholders
+        String[] invalidPhones = {"03811234567", "31912345", "+923000000000", "1234567890"};
+        for (int i = 0; i < invalidPhones.length; i++) {
+            mockMvc.perform(post("/api/v1/leads")
+                            .header("X-Forwarded-For", "203.0.113." + (90 + i))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "name", "Invalid Phone Test",
+                                    "phone", invalidPhones[i],
+                                    "location", "Lahore"
+                            ))))
+                    .andExpect(status().isBadRequest());
+        }
+
+        // Reject misspelled, non-Punjab, non-city, or empty locations on Free Consultation popup leads
+        String[] invalidConsultationCities = {"Rawlpindi", "Karachi", "Peshawar", "1 Kanal Residential House", "   "};
+        for (int i = 0; i < invalidConsultationCities.length; i++) {
+            mockMvc.perform(post("/api/v1/leads")
+                            .header("X-Forwarded-For", "203.0.113." + (100 + i))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "name", "Invalid City Test",
+                                    "phone", "03191234567",
+                                    "channel", "CONSULTATION_POPUP",
+                                    "location", invalidConsultationCities[i]
+                            ))))
+                    .andExpect(status().isBadRequest());
+        }
+
+        // Canonicalizes case-insensitive defined Punjab city keyword on Free Consultation lead
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.110")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Hamza Ali",
+                                "phone", "03191234567",
+                                "serviceType", "Free Consultation · Commercial",
+                                "channel", "CONSULTATION_POPUP",
+                                "location", "  dg khan  "
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber());
+
+        // Admin inbox strictly separates Home Free Consultation callbacks from Contact email inquiries
+        String consultationListJson = mockMvc.perform(get("/api/v1/admin/leads?channel=CONSULTATION_POPUP")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(consultationListJson)
+                .contains("Usman Tariq")
+                .contains("Hammad Raza")
+                .contains("Hamza Ali")
+                .contains("Dera Ghazi Khan")
+                .doesNotContain("Sana Tariq");
+
+        String emailListJson = mockMvc.perform(get("/api/v1/admin/leads?channel=CONTACT_EMAIL")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(emailListJson)
+                .contains("Sana Tariq")
+                .contains("Bilal Khan")
+                .doesNotContain("Usman Tariq");
+
+        // Marking a consultation as VERIFIED with an admin response comment persists and exports in Verified CSV
+        long usmanId = objectMapper.readTree(consultationListJson).get("content").get(0).get("id").asLong();
+        mockMvc.perform(patch("/api/v1/admin/leads/" + usmanId + "/status")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "status", "VERIFIED",
+                                "adminComment", "Verified 10 Marla residential plot in Rawalpindi; shared grey structure rate."
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("VERIFIED"))
+                .andExpect(jsonPath("$.adminComment")
+                        .value("Verified 10 Marla residential plot in Rawalpindi; shared grey structure rate."));
+
+        String csvContent = mockMvc.perform(get("/api/v1/admin/leads/export?channel=CONSULTATION_POPUP&status=VERIFIED")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(csvContent)
+                .contains("Verification Comment / Response")
+                .contains("+92 319 1234567")
+                .contains("Verified 10 Marla residential plot in Rawalpindi; shared grey structure rate.")
+                .doesNotContain("Sana Tariq");
+
+        // Reject inquiry if both phone and email are omitted
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "No Contact",
+                                "location", "Lahore"
+                        ))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
