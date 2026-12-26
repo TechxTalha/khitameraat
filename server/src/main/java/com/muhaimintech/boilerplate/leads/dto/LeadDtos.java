@@ -38,6 +38,9 @@ public final class LeadDtos {
             @Size(max = 32)
             String channel,
 
+            @Size(max = 64)
+            String chatSessionId,
+
             String turnstileToken
     ) {
     }

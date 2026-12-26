@@ -1,5 +1,7 @@
 package com.muhaimintech.boilerplate.leads.service;
 
+import com.muhaimintech.boilerplate.ai.model.AiChatSession;
+import com.muhaimintech.boilerplate.ai.repository.AiChatSessionRepository;
 import com.muhaimintech.boilerplate.common.dto.PagedResponse;
 import com.muhaimintech.boilerplate.leads.dto.LeadDtos.LeadRequestDto;
 import com.muhaimintech.boilerplate.leads.dto.LeadDtos.LeadResponseDto;
@@ -40,19 +42,22 @@ public class LeadService {
     private final TurnstileVerifier turnstileVerifier;
     private final LeadNotificationService notificationService;
     private final PunjabCityCatalog punjabCityCatalog;
+    private final AiChatSessionRepository aiChatSessionRepository;
 
     public LeadService(
             LeadInquiryRepository leadRepository,
             LeadRateLimiter rateLimiter,
             TurnstileVerifier turnstileVerifier,
             LeadNotificationService notificationService,
-            PunjabCityCatalog punjabCityCatalog
+            PunjabCityCatalog punjabCityCatalog,
+            AiChatSessionRepository aiChatSessionRepository
     ) {
         this.leadRepository = leadRepository;
         this.rateLimiter = rateLimiter;
         this.turnstileVerifier = turnstileVerifier;
         this.notificationService = notificationService;
         this.punjabCityCatalog = punjabCityCatalog;
+        this.aiChatSessionRepository = aiChatSessionRepository;
     }
 
     @Transactional
@@ -87,18 +92,35 @@ public class LeadService {
                     ));
         }
 
+        AiChatSession linkedChatSession = null;
+        if (request.chatSessionId() != null && !request.chatSessionId().isBlank()) {
+            linkedChatSession = aiChatSessionRepository
+                    .findBySessionUuid(request.chatSessionId().trim())
+                    .orElse(null);
+        }
+
+        String resolvedMessage = trimOrNull(request.message());
+        if (resolvedMessage == null && linkedChatSession != null
+                && linkedChatSession.getSummary() != null && !linkedChatSession.getSummary().isBlank()) {
+            resolvedMessage = "AI Advisor Context: " + linkedChatSession.getSummary();
+        }
+
         LeadInquiry lead = new LeadInquiry();
         lead.setName(request.name().trim());
         lead.setEmail(cleanEmail);
         lead.setPhone(cleanPhone);
         lead.setServiceType(trimOrNull(request.serviceType()));
         lead.setLocation(resolvedLocation);
-        lead.setMessage(trimOrNull(request.message()));
+        lead.setMessage(resolvedMessage);
         lead.setChannel(resolvedChannel);
         lead.setStatus(LeadStatus.NEW);
         lead.setSourceIp(clientIp != null && clientIp.length() > 64 ? clientIp.substring(0, 64) : clientIp);
 
         LeadInquiry saved = leadRepository.save(lead);
+        if (linkedChatSession != null) {
+            linkedChatSession.setLeadId(saved.getId());
+            aiChatSessionRepository.save(linkedChatSession);
+        }
         notificationService.sendNewLeadNotification(saved);
         return new LeadSubmissionResponseDto(saved.getId(), "Thank you. Our engineers have received your request and will contact you shortly.");
     }

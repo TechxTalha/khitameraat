@@ -67,7 +67,10 @@ public final class SiteAnalyticsDtos {
             long popupShownCount,
             long popupSubmittedCount,
             long popupDismissedCount,
-            int popupConversionRatePercent
+            int popupConversionRatePercent,
+            long aiChatOpens,
+            long aiChatMessages,
+            long aiChatLeads
     ) {
     }
 

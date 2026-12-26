@@ -132,6 +132,9 @@ public class SiteAnalyticsService {
         long popupShownCount = 0;
         long popupSubmittedCount = 0;
         long popupDismissedCount = 0;
+        long aiChatOpens = 0;
+        long aiChatMessages = 0;
+        long aiChatLeads = 0;
 
         Map<LocalDate, DayAccumulator> dayBuckets = new LinkedHashMap<>();
         for (int i = 0; i < rangeDays; i++) {
@@ -206,6 +209,15 @@ public class SiteAnalyticsService {
                 case POPUP_SHOWN -> popupShownCount++;
                 case POPUP_SUBMITTED -> popupSubmittedCount++;
                 case POPUP_DISMISSED -> popupDismissedCount++;
+                case AI_CHAT_OPEN -> aiChatOpens++;
+                case AI_CHAT_MESSAGE -> {
+                    aiChatMessages++;
+                    if (dayAcc != null) dayAcc.engagementClicks++;
+                }
+                case AI_CHAT_LEAD -> {
+                    aiChatLeads++;
+                    if (dayAcc != null) dayAcc.engagementClicks++;
+                }
             }
         }
 
@@ -301,7 +313,10 @@ public class SiteAnalyticsService {
                         popupShownCount,
                         popupSubmittedCount,
                         popupDismissedCount,
-                        popupConversionRatePercent
+                        popupConversionRatePercent,
+                        aiChatOpens,
+                        aiChatMessages,
+                        aiChatLeads
                 ),
                 new LeadPipelineSummaryDto(
                         totalConsultations,

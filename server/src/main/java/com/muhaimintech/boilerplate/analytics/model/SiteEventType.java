@@ -13,7 +13,10 @@ public enum SiteEventType {
     EMAIL_CLICK,
     POPUP_SHOWN,
     POPUP_DISMISSED,
-    POPUP_SUBMITTED;
+    POPUP_SUBMITTED,
+    AI_CHAT_OPEN,
+    AI_CHAT_MESSAGE,
+    AI_CHAT_LEAD;
 
     public static SiteEventType fromValue(String raw) {
         if (raw == null || raw.isBlank()) {
