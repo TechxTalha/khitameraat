@@ -1,6 +1,10 @@
 import { ApiError, apiUrl } from './api';
 import type {
   AdminUser,
+  AiSessionDetail,
+  AiSessionSummary,
+  AiSettings,
+  AiSettingsUpdateInput,
   AnalyticsOverview,
   ApiErrorPayload,
   AuthResponse,
@@ -317,4 +321,28 @@ export function fetchAdminAnalyticsOverview(days: 7 | 30 | 90 = 30, signal?: Abo
   return adminFetch<AnalyticsOverview>(`/api/v1/admin/analytics/overview?days=${days}`, {
     signal,
   });
+}
+
+// ===== AI Engineering Assistant & Training =====
+
+export function fetchAdminAiSettings(signal?: AbortSignal) {
+  return adminFetch<AiSettings>('/api/v1/admin/ai/settings', { signal });
+}
+
+export function updateAdminAiSettings(input: AiSettingsUpdateInput) {
+  return adminFetch<AiSettings>('/api/v1/admin/ai/settings', {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+}
+
+export function listAdminAiSessions(page = 0, size = 20, signal?: AbortSignal) {
+  return adminFetch<PagedResponse<AiSessionSummary>>(
+    `/api/v1/admin/ai/sessions?page=${page}&size=${size}`,
+    { signal }
+  );
+}
+
+export function getAdminAiSessionDetail(id: number, signal?: AbortSignal) {
+  return adminFetch<AiSessionDetail>(`/api/v1/admin/ai/sessions/${id}`, { signal });
 }

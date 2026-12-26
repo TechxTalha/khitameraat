@@ -211,14 +211,12 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
                 {totalEngagementIntents.toLocaleString()}
               </p>
               <p className="mt-1.5 text-xs text-stone-500">
-                WhatsApp:{' '}
-                <span className="font-semibold text-stone-800">
-                  {data.traffic.whatsappClicks}
-                </span>{' '}
-                &middot; Calls:{' '}
-                <span className="font-semibold text-stone-800">{data.traffic.callClicks}</span>{' '}
-                &middot; Email:{' '}
-                <span className="font-semibold text-stone-800">{data.traffic.emailClicks}</span>
+                <span>
+                  WhatsApp:{' '}
+                  <strong className="text-stone-800">{data.traffic.whatsappClicks}</strong> &middot;{' '}
+                  AI Chats: <strong className="text-stone-800">{data.traffic.aiChatMessages}</strong>{' '}
+                  ({data.traffic.aiChatLeads} leads)
+                </span>
               </p>
             </div>
 

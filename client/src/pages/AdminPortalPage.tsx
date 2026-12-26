@@ -2,6 +2,7 @@ import { ArrowUpRight, HardDrive, KeyRound, LogOut, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AdminLoginView } from '../components/admin/AdminLoginView';
+import { AiAssistantManager } from '../components/admin/AiAssistantManager';
 import { AnalyticsOverview } from '../components/admin/AnalyticsOverview';
 import { LeadsManager } from '../components/admin/LeadsManager';
 import { MediaManager } from '../components/admin/MediaManager';
@@ -31,7 +32,7 @@ import { ApiError } from '../lib/api';
 import type { AdminUser, LeadChannel } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 
-type AdminTab = 'overview' | 'projects' | 'team' | 'testimonials' | 'leads' | 'media';
+type AdminTab = 'overview' | 'projects' | 'team' | 'testimonials' | 'leads' | 'ai' | 'media';
 
 const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string; utility?: boolean }[] = [
   { id: 'overview', code: '00', label: 'Analytics' },
@@ -39,6 +40,7 @@ const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string; utility?
   { id: 'team', code: '02', label: 'Team' },
   { id: 'testimonials', code: '03', label: 'Testimonials' },
   { id: 'leads', code: '04', label: 'Leads Inbox' },
+  { id: 'ai', code: '05', label: 'AI Assistant' },
   { id: 'media', code: 'Utility', label: 'Media Storage', utility: true },
 ];
 
@@ -49,6 +51,7 @@ function resolveAdminTab(rawTab: string | null): AdminTab {
     rawTab === 'team' ||
     rawTab === 'testimonials' ||
     rawTab === 'leads' ||
+    rawTab === 'ai' ||
     rawTab === 'media'
   ) {
     return rawTab;
@@ -176,8 +179,8 @@ export default function AdminPortalPage() {
           </header>
 
           <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-            {/* Hairline Architectural Workspace Tabs: 2x3 Mobile Grid, 3x2 Tablet Grid, Single Ribbon on Desktop */}
-            <div className="grid grid-cols-2 gap-px border border-sand-border bg-sand-border sm:grid-cols-3 lg:flex lg:flex-nowrap lg:gap-0 lg:border-0 lg:border-b lg:bg-transparent">
+            {/* Hairline Architectural Workspace Tabs: 2-col Mobile Grid, Flexible Tablet Grid, Single Ribbon on Desktop */}
+            <div className="grid grid-cols-2 gap-px border border-sand-border bg-sand-border sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-0 lg:border-0 lg:border-b lg:bg-transparent">
               {ADMIN_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -185,8 +188,8 @@ export default function AdminPortalPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative shrink-0 bg-white px-3.5 py-2.5 text-left transition-colors sm:px-4 sm:py-3 lg:whitespace-nowrap lg:bg-transparent lg:px-5 xl:px-6 ${
-                      tab.utility ? 'lg:ml-auto lg:border-l lg:border-sand-border' : ''
+                    className={`relative shrink-0 bg-white px-3.5 py-2.5 text-left transition-colors sm:px-4 sm:py-3 lg:whitespace-nowrap lg:bg-transparent lg:px-4 xl:px-5 ${
+                      tab.utility ? 'col-span-2 sm:col-span-3 lg:col-span-1 lg:ml-auto lg:border-l lg:border-sand-border' : ''
                     } ${isActive ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'}`}
                   >
                     <span
@@ -226,6 +229,7 @@ export default function AdminPortalPage() {
               {activeTab === 'team' && <TeamManager />}
               {activeTab === 'testimonials' && <TestimonialsManager />}
               {activeTab === 'leads' && <LeadsManager />}
+              {activeTab === 'ai' && <AiAssistantManager />}
               {activeTab === 'media' && <MediaManager />}
             </div>
           </section>
