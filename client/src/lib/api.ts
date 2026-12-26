@@ -1,4 +1,7 @@
 import type {
+  AiChatRequest,
+  AiChatResponse,
+  AiPublicConfig,
   ApiErrorPayload,
   LeadRequest,
   LeadSubmissionResponse,
@@ -104,5 +107,17 @@ export function submitLead(payload: LeadRequest) {
   return apiFetch<LeadSubmissionResponse>('/api/v1/leads', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export function fetchAiPublicConfig(signal?: AbortSignal) {
+  return apiFetch<AiPublicConfig>('/api/v1/ai/config', { signal });
+}
+
+export function sendAiChatMessage(payload: AiChatRequest, signal?: AbortSignal) {
+  return apiFetch<AiChatResponse>('/api/v1/ai/chat', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    signal,
   });
 }

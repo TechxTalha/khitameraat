@@ -103,6 +103,7 @@ export interface LeadRequest {
   location?: string;
   message?: string;
   channel?: LeadChannel;
+  chatSessionId?: string;
   turnstileToken?: string;
 }
 
@@ -239,6 +240,9 @@ export interface TrafficMetrics {
   popupSubmittedCount: number;
   popupDismissedCount: number;
   popupConversionRatePercent: number;
+  aiChatOpens: number;
+  aiChatMessages: number;
+  aiChatLeads: number;
 }
 
 export interface LeadPipelineSummary {
@@ -273,4 +277,92 @@ export interface AnalyticsOverview {
   engagementTargets: RankedMetric[];
   topCities: RankedMetric[];
   topScopes: RankedMetric[];
+}
+
+export type AiActionType =
+  | 'WHATSAPP_SUPPORT'
+  | 'CALLBACK_FORM'
+  | 'CALL_SUPPORT'
+  | 'NAVIGATE_PAGE';
+
+export interface AiAction {
+  type: AiActionType;
+  label: string;
+  description: string | null;
+  target: string | null;
+  prefillScope: string | null;
+  whatsappMessage: string | null;
+}
+
+export interface AiPublicConfig {
+  enabled: boolean;
+  liveModelConfigured: boolean;
+  assistantName: string;
+  welcomeMessage: string;
+  starterPrompts: string[];
+}
+
+export interface AiChatRequest {
+  sessionId?: string;
+  message: string;
+  currentPage?: string;
+}
+
+export interface AiChatResponse {
+  sessionId: string;
+  reply: string;
+  intent: string;
+  actions: AiAction[];
+  suggestedPrompts: string[];
+  liveModelUsed: boolean;
+}
+
+export interface AiSettings {
+  enabled: boolean;
+  apiKeyConfigured: boolean;
+  defaultModelEnv: string;
+  assistantName: string;
+  welcomeMessage: string;
+  systemInstructions: string;
+  trainingData: string;
+  starterPrompts: string[];
+  modelName: string;
+  temperature: number;
+  updatedAt: string | null;
+}
+
+export interface AiSettingsUpdateInput {
+  enabled: boolean;
+  assistantName: string;
+  welcomeMessage: string;
+  systemInstructions: string;
+  trainingData: string;
+  starterPrompts: string[];
+  modelName: string;
+  temperature: number;
+}
+
+export interface AiSessionSummary {
+  id: number;
+  sessionUuid: string;
+  lastPagePath: string | null;
+  summary: string | null;
+  lastIntent: string | null;
+  messageCount: number;
+  leadId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiMessageRecord {
+  id: number;
+  role: 'USER' | 'ASSISTANT' | string;
+  content: string;
+  actions: AiAction[];
+  suggestedPrompts: string[];
+  createdAt: string;
+}
+
+export interface AiSessionDetail extends AiSessionSummary {
+  messages: AiMessageRecord[];
 }

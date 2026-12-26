@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { AiAdvisorWidget } from './components/AiAdvisorWidget';
 import { ArchitecturalIntroCurtain } from './components/ArchitecturalIntroCurtain';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -64,7 +65,12 @@ export function AppShell() {
           </Routes>
         </main>
         {!isAdminRoute && <Footer />}
-        {!isAdminRoute && <WhatsAppWidget />}
+        {!isAdminRoute && (
+          <div className="fixed right-3 bottom-3 z-40 flex items-center gap-2.5 sm:right-5 sm:bottom-5">
+            <AiAdvisorWidget />
+            <WhatsAppWidget />
+          </div>
+        )}
       </div>
     </>
   );

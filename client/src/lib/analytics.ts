@@ -8,7 +8,10 @@ export type SiteEventType =
   | 'EMAIL_CLICK'
   | 'POPUP_SHOWN'
   | 'POPUP_DISMISSED'
-  | 'POPUP_SUBMITTED';
+  | 'POPUP_SUBMITTED'
+  | 'AI_CHAT_OPEN'
+  | 'AI_CHAT_MESSAGE'
+  | 'AI_CHAT_LEAD';
 
 const SESSION_UTM_KEY = 'khitameraat_utm_source';
 let lastPageViewPath = '';
