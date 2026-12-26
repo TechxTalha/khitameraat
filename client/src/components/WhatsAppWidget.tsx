@@ -1,4 +1,4 @@
-import { ArrowUpRight, MessageCircle, PhoneCall, X } from 'lucide-react';
+import { ArrowUpRight, MessageCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { trackSiteEvent } from '../lib/analytics';
@@ -80,22 +80,6 @@ export function WhatsAppWidget() {
                 <span className="text-xs font-semibold text-brand-700">{num.display}</span>
               </a>
             ))}
-
-            <a
-              href="tel:+923121955286"
-              onClick={() =>
-                trackSiteEvent('CALL_CLICK', {
-                  targetLabel: 'WhatsApp Card Direct Call (+92 312 1955286)',
-                })
-              }
-              className="flex items-center justify-between rounded-xl border border-sand-border px-3.5 py-2.5 text-sm text-stone-800 transition hover:border-brand-700 hover:bg-brand-50"
-            >
-              <span className="inline-flex items-center gap-2 font-medium">
-                <PhoneCall className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-                Call Desk
-              </span>
-              <span className="text-xs font-semibold text-stone-700">+92 312 1955286</span>
-            </a>
 
             <Link
               to="/consultation"
