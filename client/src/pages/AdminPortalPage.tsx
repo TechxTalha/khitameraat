@@ -1,7 +1,8 @@
 import { ArrowUpRight, HardDrive, KeyRound, LogOut, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AdminLoginView } from '../components/admin/AdminLoginView';
+import { AnalyticsOverview } from '../components/admin/AnalyticsOverview';
 import { LeadsManager } from '../components/admin/LeadsManager';
 import { MediaManager } from '../components/admin/MediaManager';
 import { ProjectsManager } from '../components/admin/ProjectsManager';
@@ -27,12 +28,13 @@ import {
   getStoredToken,
 } from '../lib/adminApi';
 import { ApiError } from '../lib/api';
-import type { AdminUser } from '../lib/types';
+import type { AdminUser, LeadChannel } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 
-type AdminTab = 'projects' | 'team' | 'testimonials' | 'leads' | 'media';
+type AdminTab = 'overview' | 'projects' | 'team' | 'testimonials' | 'leads' | 'media';
 
 const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string; utility?: boolean }[] = [
+  { id: 'overview', code: '00', label: 'Analytics' },
   { id: 'projects', code: '01', label: 'Projects' },
   { id: 'team', code: '02', label: 'Team' },
   { id: 'testimonials', code: '03', label: 'Testimonials' },
@@ -40,10 +42,33 @@ const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string; utility?
   { id: 'media', code: 'Utility', label: 'Media Storage', utility: true },
 ];
 
+function resolveAdminTab(rawTab: string | null): AdminTab {
+  if (
+    rawTab === 'overview' ||
+    rawTab === 'projects' ||
+    rawTab === 'team' ||
+    rawTab === 'testimonials' ||
+    rawTab === 'leads' ||
+    rawTab === 'media'
+  ) {
+    return rawTab;
+  }
+  return 'overview';
+}
+
 export default function AdminPortalPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hasToken, setHasToken] = useState(() => Boolean(getStoredToken()));
   const [loggedInUser, setLoggedInUser] = useState<AdminUser | null>(null);
-  const [activeTab, setActiveTab] = useState<AdminTab>('projects');
+  const activeTab = resolveAdminTab(searchParams.get('tab'));
+
+  const setActiveTab = (tab: AdminTab) => {
+    setSearchParams(tab === 'overview' ? {} : { tab }, { replace: true });
+  };
+
+  const openLeadsChannel = (channel: LeadChannel) => {
+    setSearchParams({ tab: 'leads', channel }, { replace: true });
+  };
   const [pwOpen, setPwOpen] = useState(false);
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -190,6 +215,12 @@ export default function AdminPortalPage() {
             </div>
 
             <div className="mt-8 pb-12">
+              {activeTab === 'overview' && (
+                <AnalyticsOverview
+                  onOpenLeads={openLeadsChannel}
+                  onOpenMedia={() => setActiveTab('media')}
+                />
+              )}
               {activeTab === 'projects' && <ProjectsManager />}
               {activeTab === 'team' && <TeamManager />}
               {activeTab === 'testimonials' && <TestimonialsManager />}

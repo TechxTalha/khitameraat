@@ -1,8 +1,10 @@
 import { ApiError, apiUrl } from './api';
 import type {
   AdminUser,
+  AnalyticsOverview,
   ApiErrorPayload,
   AuthResponse,
+  LeadChannel,
   LeadRecord,
   LeadStatus,
   MediaAsset,
@@ -254,21 +256,65 @@ export function deleteAdminTestimonial(id: number) {
 
 // ===== Leads =====
 
-export function listAdminLeads(status?: string, page = 0, size = 20, signal?: AbortSignal) {
+export function listAdminLeads(
+  channel?: LeadChannel,
+  status?: string,
+  page = 0,
+  size = 20,
+  signal?: AbortSignal
+) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (channel) params.set('channel', channel);
   if (status) params.set('status', status);
   return adminFetch<PagedResponse<LeadRecord>>(`/api/v1/admin/leads?${params.toString()}`, {
     signal,
   });
 }
 
-export function updateAdminLeadStatus(id: number, status: LeadStatus) {
+export function updateAdminLeadStatus(id: number, status: LeadStatus, adminComment?: string) {
   return adminFetch<LeadRecord>(`/api/v1/admin/leads/${id}/status`, {
     method: 'PATCH',
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({
+      status,
+      ...(adminComment !== undefined ? { adminComment } : {}),
+    }),
   });
+}
+
+export async function exportVerifiedConsultationsCsv(): Promise<{ blob: Blob; filename: string }> {
+  const token = getStoredToken();
+  const headers = new Headers();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const response = await fetch(
+    apiUrl('/api/v1/admin/leads/export?channel=CONSULTATION_POPUP&status=VERIFIED'),
+    { headers }
+  );
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      clearStoredToken();
+    }
+    throw await parseErrorResponse(response);
+  }
+
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const match = /filename="([^"]+)"/.exec(disposition);
+  const filename = match?.[1] ?? 'khitameraat-verified-consultations.csv';
+  const blob = await response.blob();
+  return { blob, filename };
 }
 
 export function deleteAdminLead(id: number) {
   return adminFetch<void>(`/api/v1/admin/leads/${id}`, { method: 'DELETE' });
+}
+
+// ===== Analytics Overview =====
+
+export function fetchAdminAnalyticsOverview(days: 7 | 30 | 90 = 30, signal?: AbortSignal) {
+  return adminFetch<AnalyticsOverview>(`/api/v1/admin/analytics/overview?days=${days}`, {
+    signal,
+  });
 }
