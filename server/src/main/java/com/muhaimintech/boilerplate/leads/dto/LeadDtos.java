@@ -23,7 +23,6 @@ public final class LeadDtos {
             @Size(max = 255)
             String email,
 
-            @NotBlank(message = "Phone number is required.")
             @Size(max = 50)
             String phone,
 

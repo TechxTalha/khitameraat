@@ -35,8 +35,9 @@ public class LeadNotificationService {
     @Async
     public void sendNewLeadNotification(LeadInquiry lead) {
         if (!mailEnabled) {
+            String contactChannel = lead.getPhone() != null ? lead.getPhone() : lead.getEmail();
             log.info("Lead #{} received from {} ({}) [email notification disabled]",
-                    lead.getId(), lead.getName(), lead.getPhone());
+                    lead.getId(), lead.getName(), contactChannel);
             return;
         }
 
@@ -53,20 +54,20 @@ public class LeadNotificationService {
             msg.setReplyTo(lead.getEmail());
             msg.setSubject("New KHI Tameraat Inquiry #" + lead.getId() + " — " + lead.getName());
             msg.setText("""
-                    New inquiry submitted on khitameraat.com
+                    New email inquiry submitted on khitameraat.com
 
                     Name: %s
                     Email: %s
-                    Phone: %s
-                    Service: %s
-                    Location: %s
+                    Phone / WhatsApp: %s
+                    Topic: %s
+                    City / Context: %s
 
                     Message:
                     %s
                     """.formatted(
                     lead.getName(),
                     lead.getEmail(),
-                    lead.getPhone(),
+                    lead.getPhone() != null ? lead.getPhone() : "Not provided (Email inquiry)",
                     lead.getServiceType() != null ? lead.getServiceType() : "Not specified",
                     lead.getLocation() != null ? lead.getLocation() : "Not specified",
                     lead.getMessage()

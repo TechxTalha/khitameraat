@@ -42,7 +42,7 @@ public class LeadService {
         LeadInquiry lead = new LeadInquiry();
         lead.setName(request.name().trim());
         lead.setEmail(request.email().trim());
-        lead.setPhone(request.phone().trim());
+        lead.setPhone(trimOrNull(request.phone()));
         lead.setServiceType(trimOrNull(request.serviceType()));
         lead.setLocation(trimOrNull(request.location()));
         lead.setMessage(request.message().trim());
@@ -51,7 +51,7 @@ public class LeadService {
 
         LeadInquiry saved = leadRepository.save(lead);
         notificationService.sendNewLeadNotification(saved);
-        return new LeadSubmissionResponseDto(saved.getId(), "Thank you. Your inquiry has been received.");
+        return new LeadSubmissionResponseDto(saved.getId(), "Thank you. Your email inquiry has been received by our studio desk.");
     }
 
     @Transactional(readOnly = true)

@@ -20,7 +20,7 @@ public class LeadInquiry {
     @Column(nullable = false)
     private String email;
 
-    @Column(nullable = false, length = 50)
+    @Column(length = 50)
     private String phone;
 
     @Column(name = "service_type", length = 100)
