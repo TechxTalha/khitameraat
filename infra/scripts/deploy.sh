@@ -8,6 +8,12 @@ APP_JAR="/opt/khitameraat/khitameraat-server.jar"
 cd "$REPO_DIR"
 git pull --ff-only
 
+if [ -f /etc/khitameraat/server.env ]; then
+  set -a
+  source /etc/khitameraat/server.env
+  set +a
+fi
+
 # Build pre-rendered frontend
 cd "$REPO_DIR/client"
 npm ci

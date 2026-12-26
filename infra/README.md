@@ -34,18 +34,15 @@ GRANT ALL PRIVILEGES ON khitameraat.* TO 'khitameraat'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-## 3. Configure Environment Secrets
+## 3. Configure Environment Secrets (GitHub Secrets or Manual `/etc/khitameraat/server.env`)
 
-Copy `server/.env.example` to `/etc/khitameraat/server.env` (`chmod 600`) and set:
+If deploying via GitHub Actions (`.github/workflows/deploy.yml`), add the following repository/environment **GitHub Secrets** (or populate `/etc/khitameraat/server.env` directly with `chmod 600`):
 
-- `SPRING_PROFILES_ACTIVE=prod`
-- `DB_URL=jdbc:mysql://localhost:3306/khitameraat?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`
-- `DB_USERNAME=khitameraat`
-- `DB_PASSWORD=<your-strong-db-password>`
-- `JWT_SECRET=<random-64-char-secret>`
-- `CORS_ALLOWED_ORIGINS=https://www.khitameraat.com`
-- `MEDIA_UPLOAD_DIR=/var/lib/khitameraat/uploads`
-- `TURNSTILE_ENABLED=true` and `TURNSTILE_SECRET_KEY=<your-turnstile-secret>`
+- **VPS SSH:** `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and optional `VPS_PORT` (defaults to `22`)
+- **Database & Security:** `DB_URL` (`jdbc:mysql://localhost:3306/khitameraat?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`), `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (random 64-char secret)
+- **Domain & CORS:** `SITE_BASE_URL` (e.g. `https://www.khitameraat.com`), `CORS_ALLOWED_ORIGINS` (e.g. `https://www.khitameraat.com`)
+- **Email Alerts (SMTP):** `MAIL_ENABLED` (`true`), `MAIL_FROM`, `MAIL_TO`, `SMTP_HOST`, `SMTP_PORT` (`587`), `SMTP_USERNAME`, `SMTP_PASSWORD`
+- **Cloudflare Turnstile:** `TURNSTILE_ENABLED` (`true`), `TURNSTILE_SECRET_KEY`, `VITE_TURNSTILE_SITE_KEY`
 
 ## 4. Install Service & Nginx
 
@@ -81,4 +78,4 @@ Add a daily 3:00 AM backup cron job (`sudo crontab -e`) with MySQL credentials i
 0 3 * * * /opt/khitameraat/repo/infra/scripts/backup.sh >> /var/log/khitameraat-backup.log 2>&1
 ```
 
-> **Initial content & first-login reminder:** On a fresh database, Flyway `V1`–`V5` and the bundled content seeder (`SEED_ENABLED=true` by default) automatically populate the 5 portfolio projects, 10 team members, 5 role categories, and 6 featured testimonials from bundled offline WebP assets (zero test data, zero external fetch needed). After first boot, immediately log in as `sadmin` / `admin` and rotate default passwords via `/admin` -> Password.
+> **Initial content & first-login reminder:** On a fresh database, Flyway `V1`–`V11` and the bundled content seeder (`SEED_ENABLED=true` by default) automatically populate the 5 portfolio projects, 10 team members, 5 role categories, and 6 featured testimonials from bundled offline WebP assets (zero test data, zero external fetch needed). After first boot, immediately log in as `sadmin` / `admin` and rotate default passwords via `/admin` -> Password.
