@@ -8,6 +8,7 @@ import java.util.Locale;
 public enum LeadStatus {
     NEW,
     CONTACTED,
+    VERIFIED,
     ARCHIVED;
 
     public static LeadStatus fromValue(String raw) {
@@ -19,7 +20,7 @@ public enum LeadStatus {
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid status. Allowed values: NEW, CONTACTED, ARCHIVED."
+                    "Invalid status. Allowed values: NEW, CONTACTED, VERIFIED, ARCHIVED."
             );
         }
     }

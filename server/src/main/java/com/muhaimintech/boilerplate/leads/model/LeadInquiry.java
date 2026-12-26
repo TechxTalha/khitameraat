@@ -17,7 +17,7 @@ public class LeadInquiry {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column
     private String email;
 
     @Column(length = 50)
@@ -29,8 +29,16 @@ public class LeadInquiry {
     @Column(length = 255)
     private String location;
 
-    @Column(nullable = false, length = 4000)
+    @Column(length = 4000)
     private String message;
+
+    @Column(name = "admin_comment", length = 4000)
+    private String adminComment;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(nullable = false, length = 32)
+    private LeadChannel channel = LeadChannel.CONTACT_EMAIL;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -108,6 +116,22 @@ public class LeadInquiry {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getAdminComment() {
+        return adminComment;
+    }
+
+    public void setAdminComment(String adminComment) {
+        this.adminComment = adminComment;
+    }
+
+    public LeadChannel getChannel() {
+        return channel;
+    }
+
+    public void setChannel(LeadChannel channel) {
+        this.channel = channel;
     }
 
     public LeadStatus getStatus() {

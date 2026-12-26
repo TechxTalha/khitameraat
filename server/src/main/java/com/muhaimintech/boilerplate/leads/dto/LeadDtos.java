@@ -1,5 +1,6 @@
 package com.muhaimintech.boilerplate.leads.dto;
 
+import com.muhaimintech.boilerplate.leads.model.LeadChannel;
 import com.muhaimintech.boilerplate.leads.model.LeadInquiry;
 import com.muhaimintech.boilerplate.leads.model.LeadStatus;
 import jakarta.validation.constraints.Email;
@@ -18,7 +19,6 @@ public final class LeadDtos {
             @Size(max = 255)
             String name,
 
-            @NotBlank(message = "Email is required.")
             @Email(message = "Email must be valid.")
             @Size(max = 255)
             String email,
@@ -32,9 +32,11 @@ public final class LeadDtos {
             @Size(max = 255)
             String location,
 
-            @NotBlank(message = "Project details or message is required.")
             @Size(max = 4000)
             String message,
+
+            @Size(max = 32)
+            String channel,
 
             String turnstileToken
     ) {
@@ -48,7 +50,10 @@ public final class LeadDtos {
 
     public record LeadStatusUpdateDto(
             @NotBlank(message = "Status is required.")
-            String status
+            String status,
+
+            @Size(max = 4000)
+            String adminComment
     ) {
     }
 
@@ -60,6 +65,8 @@ public final class LeadDtos {
             String serviceType,
             String location,
             String message,
+            String adminComment,
+            LeadChannel channel,
             LeadStatus status,
             Instant createdAt,
             Instant updatedAt
@@ -73,6 +80,8 @@ public final class LeadDtos {
                     lead.getServiceType(),
                     lead.getLocation(),
                     lead.getMessage(),
+                    lead.getAdminComment(),
+                    lead.getChannel(),
                     lead.getStatus(),
                     lead.getCreatedAt(),
                     lead.getUpdatedAt()
