@@ -290,8 +290,8 @@ export function LeadsManager() {
     <div className="space-y-6">
       {/* Segregated Lead Channels — Free Consultations vs Email Inquiries */}
       <div className="flex flex-col gap-4 border-b border-sand-border pb-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex flex-wrap border border-sand-border bg-white">
+        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center lg:gap-4">
+          <div className="grid w-full grid-cols-2 border border-sand-border bg-white sm:inline-flex sm:w-auto">
             {CHANNEL_TABS.map((tab) => {
               const selected = tab.id === activeChannel;
               return (
@@ -299,25 +299,25 @@ export function LeadsManager() {
                   key={tab.id}
                   type="button"
                   onClick={() => selectChannel(tab.id)}
-                  className={`inline-flex cursor-pointer items-center gap-2 border-r border-sand-border px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors last:border-r-0 ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 border-r border-sand-border px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors last:border-r-0 sm:gap-2 sm:px-5 sm:text-[11px] sm:tracking-[0.16em] ${
                     selected
                       ? 'bg-brand-950 text-white'
                       : 'text-stone-600 hover:bg-travertine/70 hover:text-stone-900'
                   }`}
                 >
                   {tab.id === 'CONSULTATION_POPUP' ? (
-                    <Phone className={`h-3.5 w-3.5 ${selected ? 'text-brand-300' : 'text-brand-700'}`} />
+                    <Phone className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-brand-300' : 'text-brand-700'}`} />
                   ) : (
-                    <Mail className={`h-3.5 w-3.5 ${selected ? 'text-brand-300' : 'text-brand-700'}`} />
+                    <Mail className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-brand-300' : 'text-brand-700'}`} />
                   )}
-                  <span>{tab.label}</span>
+                  <span className="truncate">{tab.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap border border-sand-border bg-white">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <div className="grid w-full grid-cols-4 border border-sand-border bg-white sm:flex sm:w-auto">
               {statusFilterOptions.map((item) => {
                 const active = filterStatus === item.value;
                 return (
@@ -328,7 +328,7 @@ export function LeadsManager() {
                       setFilterStatus(item.value);
                       setPage(0);
                     }}
-                    className={`cursor-pointer border-r border-sand-border px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors last:border-r-0 ${
+                    className={`cursor-pointer border-r border-sand-border px-2 py-2 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] transition-colors last:border-r-0 sm:px-3.5 sm:text-[10px] sm:tracking-[0.16em] ${
                       active
                         ? 'bg-brand-700 text-white'
                         : 'text-stone-600 hover:bg-travertine/60 hover:text-stone-900'
@@ -345,9 +345,9 @@ export function LeadsManager() {
                 type="button"
                 disabled={exportingCsv}
                 onClick={() => void handleExportVerifiedCsv()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-brand-700/40 bg-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-brand-800 transition-colors hover:bg-brand-950 hover:text-white disabled:cursor-not-allowed disabled:opacity-55"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-brand-700/40 bg-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-brand-800 transition-colors hover:bg-brand-950 hover:text-white disabled:cursor-not-allowed disabled:opacity-55 sm:w-auto"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 shrink-0" />
                 <span>{exportingCsv ? 'Exporting...' : 'Export Verified CSV'}</span>
               </button>
             )}
@@ -394,7 +394,7 @@ export function LeadsManager() {
                 isConsultationChannel && lead.status === 'ARCHIVED' ? 'VERIFIED' : lead.status;
 
               return (
-                <article key={lead.id} className={`${ADMIN_CARD_CLASS} p-5 sm:p-6`}>
+                <article key={lead.id} className={`${ADMIN_CARD_CLASS} p-4 sm:p-6`}>
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start sm:gap-6">
                     <div className="min-w-0 flex-1">
                       <h3 className="font-display text-xl font-semibold leading-tight text-stone-900">
@@ -446,23 +446,23 @@ export function LeadsManager() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
                       {isConsultationChannel && waDigits && (
                         <button
                           type="button"
                           onClick={() => openWhatsAppComposer(lead)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-brand-700/35 bg-brand-100/80 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-900 transition-colors hover:bg-brand-700 hover:text-white"
+                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-brand-700/35 bg-brand-100/80 px-3 py-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap text-brand-900 transition-colors hover:bg-brand-700 hover:text-white sm:flex-none sm:text-[11px] sm:tracking-[0.14em]"
                         >
-                          <MessageCircle className="h-3.5 w-3.5" />
+                          <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                           <span>Reply on WhatsApp</span>
                         </button>
                       )}
                       {activeChannel === 'CONTACT_EMAIL' && lead.email && (
                         <a
                           href={`mailto:${lead.email}?subject=${encodeURIComponent(`Re: ${lead.serviceType ?? 'KHI Tameraat Inquiry'}`)}`}
-                          className="inline-flex items-center gap-1.5 rounded-sm border border-sand-border bg-white px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-700 transition-colors hover:border-brand-700 hover:text-brand-800"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-sand-border bg-white px-3 py-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap text-stone-700 transition-colors hover:border-brand-700 hover:text-brand-800 sm:flex-none sm:text-[11px] sm:tracking-[0.14em]"
                         >
-                          <Mail className="h-3.5 w-3.5 text-brand-700" />
+                          <Mail className="h-3.5 w-3.5 shrink-0 text-brand-700" />
                           <span>Reply Email</span>
                         </a>
                       )}
@@ -499,12 +499,12 @@ export function LeadsManager() {
                   )}
 
                   {isConsultationChannel && lead.adminComment && (
-                    <div className="mt-4 flex items-start justify-between gap-4 border-l-2 border-emerald-600/70 bg-emerald-50/60 px-4 py-3">
+                    <div className="mt-4 flex flex-col items-start justify-between gap-3 border-l-2 border-emerald-600/70 bg-emerald-50/60 px-3.5 py-3 sm:flex-row sm:gap-4 sm:px-4">
                       <div className="min-w-0">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-800">
                           Verification Response Note
                         </p>
-                        <p className="mt-1 text-sm leading-relaxed text-stone-800">
+                        <p className="mt-1 break-words text-sm leading-relaxed text-stone-800">
                           {lead.adminComment}
                         </p>
                       </div>
@@ -582,8 +582,8 @@ export function LeadsManager() {
               </button>
             </div>
 
-            <div className="space-y-4 p-6">
-              <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-sm border border-sand-border bg-brand-50/75 px-4 py-3 text-xs text-stone-700">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-sm border border-sand-border bg-brand-50/75 px-3.5 py-3 text-xs text-stone-700 sm:px-4">
                 {verifyLead.phone && (
                   <span>
                     <strong className="text-stone-900">Phone:</strong> {verifyLead.phone}
@@ -627,7 +627,7 @@ export function LeadsManager() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-sand-border bg-brand-50/75 px-6 py-4">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-sand-border bg-brand-50/75 px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
               <button
                 type="button"
                 disabled={savingVerify}
@@ -677,8 +677,8 @@ export function LeadsManager() {
               </button>
             </div>
 
-            <div className="space-y-4 overflow-y-auto p-6">
-              <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-sm border border-sand-border bg-brand-50/75 px-4 py-3 text-xs text-stone-700">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-sm border border-sand-border bg-brand-50/75 px-3.5 py-3 text-xs text-stone-700 sm:px-4">
                 <span>
                   <strong className="text-stone-900">Phone:</strong> {replyLead.phone}
                 </span>
@@ -756,7 +756,7 @@ export function LeadsManager() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-sand-border bg-brand-50/75 px-6 py-4">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-sand-border bg-brand-50/75 px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
               <button type="button" onClick={closeWhatsAppComposer} className={ADMIN_BTN_SECONDARY}>
                 Cancel
               </button>

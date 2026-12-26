@@ -75,6 +75,7 @@ function MetricBarList({
 /** First-party Website Traffic, Engagement & Conversion Dashboard for Admin Portal. */
 export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOverviewProps) {
   const [rangeDays, setRangeDays] = useState<7 | 30 | 90>(30);
+  const [inspectedIso, setInspectedIso] = useState<string | null>(null);
 
   const { data, error, loading, retry } = useAsyncQuery(
     `admin:analytics:${rangeDays}`,
@@ -90,11 +91,15 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
 
   const dailySeries = data?.dailySeries ?? [];
   const maxDailyViews = Math.max(1, ...dailySeries.map((point) => point.pageViews));
+  const inspectedDay =
+    dailySeries.find((day) => day.isoDate === inspectedIso) ??
+    dailySeries[dailySeries.length - 1] ??
+    null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Masthead + Range Switcher */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-sand-border pb-4">
+      <div className="flex flex-col justify-between gap-4 border-b border-sand-border pb-4 sm:flex-row sm:items-end">
         <div>
           <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-700">
             First-Party Telemetry &amp; Conversion
@@ -107,7 +112,7 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2.5 sm:w-auto sm:justify-end">
           <div className="flex border border-sand-border bg-white">
             {RANGE_OPTIONS.map((days) => {
               const active = rangeDays === days;
@@ -115,8 +120,11 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
                 <button
                   key={days}
                   type="button"
-                  onClick={() => setRangeDays(days)}
-                  className={`cursor-pointer border-r border-sand-border px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors last:border-r-0 ${
+                  onClick={() => {
+                    setRangeDays(days);
+                    setInspectedIso(null);
+                  }}
+                  className={`cursor-pointer border-r border-sand-border px-3 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors last:border-r-0 sm:px-3.5 ${
                     active
                       ? 'bg-brand-950 text-white'
                       : 'text-stone-600 hover:bg-travertine/60 hover:text-stone-900'
@@ -156,13 +164,13 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
       ) : (
         <>
           {/* 4 Headline KPI Tiles */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className={`${ADMIN_CARD_CLASS} p-5`}>
+          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            <div className={`${ADMIN_CARD_CLASS} p-4 sm:p-5`}>
               <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500">
                 <span>Page Views ({data.rangeDays}d)</span>
                 <Eye className="h-4 w-4 text-brand-700" />
               </div>
-              <p className="mt-2 font-display text-4xl font-semibold text-stone-900">
+              <p className="mt-2 font-display text-3xl font-semibold text-stone-900 sm:text-4xl">
                 {data.traffic.totalPageViews.toLocaleString()}
               </p>
               <p className="mt-1.5 text-xs text-stone-500">
@@ -174,12 +182,12 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </p>
             </div>
 
-            <div className={`${ADMIN_CARD_CLASS} p-5`}>
+            <div className={`${ADMIN_CARD_CLASS} p-4 sm:p-5`}>
               <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500">
                 <span>Unique Daily Visits</span>
                 <Users className="h-4 w-4 text-brand-700" />
               </div>
-              <p className="mt-2 font-display text-4xl font-semibold text-stone-900">
+              <p className="mt-2 font-display text-3xl font-semibold text-stone-900 sm:text-4xl">
                 {data.traffic.uniqueVisitors.toLocaleString()}
               </p>
               <p className="mt-1.5 text-xs text-stone-500">
@@ -194,12 +202,12 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </p>
             </div>
 
-            <div className={`${ADMIN_CARD_CLASS} p-5`}>
+            <div className={`${ADMIN_CARD_CLASS} p-4 sm:p-5`}>
               <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500">
                 <span>WhatsApp &amp; Call Clicks</span>
                 <MessageCircle className="h-4 w-4 text-brand-700" />
               </div>
-              <p className="mt-2 font-display text-4xl font-semibold text-stone-900">
+              <p className="mt-2 font-display text-3xl font-semibold text-stone-900 sm:text-4xl">
                 {totalEngagementIntents.toLocaleString()}
               </p>
               <p className="mt-1.5 text-xs text-stone-500">
@@ -214,12 +222,12 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </p>
             </div>
 
-            <div className={`${ADMIN_CARD_CLASS} p-5`}>
+            <div className={`${ADMIN_CARD_CLASS} p-4 sm:p-5`}>
               <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500">
                 <span>Popup Conversion</span>
                 <CheckCircle2 className="h-4 w-4 text-brand-700" />
               </div>
-              <p className="mt-2 font-display text-4xl font-semibold text-brand-800">
+              <p className="mt-2 font-display text-3xl font-semibold text-brand-800 sm:text-4xl">
                 {data.traffic.popupConversionRatePercent}%
               </p>
               <p className="mt-1.5 text-xs text-stone-500">
@@ -233,18 +241,18 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
           </div>
 
           {/* Daily Page Views & Engagement Timeline */}
-          <div className={`${ADMIN_CARD_CLASS} p-6`}>
+          <div className={`${ADMIN_CARD_CLASS} p-4 sm:p-6`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-border pb-4">
               <div>
-                <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-stone-900">
-                  <BarChart3 className="h-4 w-4 text-brand-700" />
+                <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-stone-900 sm:text-xl">
+                  <BarChart3 className="h-4 w-4 shrink-0 text-brand-700" />
                   <span>Daily Traffic &amp; Intent Activity (PKT)</span>
                 </h3>
                 <p className="mt-0.5 text-xs text-stone-500">
                   Hover or tap any day bar to inspect views, unique visitors, contact clicks, and leads.
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-600">
+              <div className="flex flex-wrap items-center gap-4 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 bg-brand-950" />
                   Page Views
@@ -256,54 +264,93 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </div>
             </div>
 
-            <div className="mt-6">
-              <div className="flex h-44 items-end gap-1 border-b border-sand-border pb-1 sm:gap-1.5">
-                {dailySeries.map((day) => {
-                  const viewPct =
-                    day.pageViews > 0 ? Math.max(8, Math.round((day.pageViews / maxDailyViews) * 100)) : 2;
-                  const actionsCount = day.engagementClicks + day.leadsCount;
-                  const actionPct =
-                    actionsCount > 0
-                      ? Math.min(viewPct, Math.max(8, Math.round((actionsCount / maxDailyViews) * 100)))
-                      : 0;
-                  const tooltip = `${day.dateLabel}: ${day.pageViews} views · ${day.uniqueVisitors} unique · ${day.engagementClicks} clicks · ${day.leadsCount} leads`;
+            <div className="mt-5 sm:mt-6">
+              <div className="overflow-x-auto pb-1">
+                <div className={dailySeries.length > 45 ? 'min-w-[520px] sm:min-w-0' : 'w-full'}>
+                  <div
+                    className={`flex h-40 items-end border-b border-sand-border pb-1 sm:h-44 ${
+                      dailySeries.length > 45 ? 'gap-0.5 sm:gap-1' : 'gap-1 sm:gap-1.5'
+                    }`}
+                  >
+                    {dailySeries.map((day) => {
+                      const viewPct =
+                        day.pageViews > 0
+                          ? Math.max(8, Math.round((day.pageViews / maxDailyViews) * 100))
+                          : 2;
+                      const actionsCount = day.engagementClicks + day.leadsCount;
+                      const actionPct =
+                        actionsCount > 0
+                          ? Math.min(
+                              viewPct,
+                              Math.max(8, Math.round((actionsCount / maxDailyViews) * 100))
+                            )
+                          : 0;
+                      const isInspected = inspectedDay?.isoDate === day.isoDate;
+                      const tooltip = `${day.dateLabel}: ${day.pageViews} views · ${day.uniqueVisitors} unique · ${day.engagementClicks} clicks · ${day.leadsCount} leads`;
 
-                  return (
-                    <div
-                      key={day.isoDate}
-                      title={tooltip}
-                      className="group relative flex h-full flex-1 flex-col items-center justify-end"
-                    >
-                      <div className="relative flex h-full w-full max-w-[22px] items-end overflow-hidden bg-travertine/40">
-                        <div
-                          className="w-full bg-brand-950/85 transition-colors group-hover:bg-brand-800"
-                          style={{ height: `${viewPct}%` }}
-                        />
-                        {actionPct > 0 && (
+                      return (
+                        <button
+                          key={day.isoDate}
+                          type="button"
+                          title={tooltip}
+                          aria-label={tooltip}
+                          onClick={() => setInspectedIso(day.isoDate)}
+                          className="group relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end focus:outline-none"
+                        >
                           <div
-                            className="absolute inset-x-0 bottom-0 bg-brand-500"
-                            style={{ height: `${actionPct}%` }}
-                          />
-                        )}
-                      </div>
+                            className={`relative flex h-full w-full max-w-[22px] items-end overflow-hidden bg-travertine/40 ${
+                              isInspected ? 'ring-1 ring-brand-700' : ''
+                            }`}
+                          >
+                            <div
+                              className={`w-full transition-colors ${
+                                isInspected
+                                  ? 'bg-brand-800'
+                                  : 'bg-brand-950/85 group-hover:bg-brand-800'
+                              }`}
+                              style={{ height: `${viewPct}%` }}
+                            />
+                            {actionPct > 0 && (
+                              <div
+                                className="absolute inset-x-0 bottom-0 bg-brand-500"
+                                style={{ height: `${actionPct}%` }}
+                              />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {dailySeries.length > 0 && (
+                    <div className="mt-2 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.14em] text-stone-400">
+                      <span>{dailySeries[0].dateLabel}</span>
+                      <span>{dailySeries[Math.floor(dailySeries.length / 2)].dateLabel}</span>
+                      <span>{dailySeries[dailySeries.length - 1].dateLabel}</span>
                     </div>
-                  );
-                })}
+                  )}
+                </div>
               </div>
 
-              {dailySeries.length > 0 && (
-                <div className="mt-2 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.14em] text-stone-400">
-                  <span>{dailySeries[0].dateLabel}</span>
-                  <span>{dailySeries[Math.floor(dailySeries.length / 2)].dateLabel}</span>
-                  <span>{dailySeries[dailySeries.length - 1].dateLabel}</span>
+              {inspectedDay && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-sand-border bg-brand-50/75 px-3 py-2 text-xs text-stone-700">
+                  <span className="font-semibold text-stone-900">{inspectedDay.dateLabel}</span>
+                  <span>
+                    <strong className="text-stone-900">{inspectedDay.pageViews}</strong> views
+                    &middot; <strong className="text-stone-900">{inspectedDay.uniqueVisitors}</strong>{' '}
+                    unique &middot;{' '}
+                    <strong className="text-stone-900">{inspectedDay.engagementClicks}</strong> clicks
+                    &middot; <strong className="text-brand-800">{inspectedDay.leadsCount}</strong>{' '}
+                    leads
+                  </span>
                 </div>
               )}
             </div>
           </div>
 
           {/* Row 2: Top Routes & Top Viewed Projects | Engagement Clicks & Consultation Funnel */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className={`${ADMIN_CARD_CLASS} space-y-6 p-6`}>
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+            <div className={`${ADMIN_CARD_CLASS} space-y-6 p-4 sm:p-6`}>
               <div>
                 <h3 className="font-display text-xl font-semibold text-stone-900">
                   Top Viewed Pages
@@ -336,7 +383,7 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </div>
             </div>
 
-            <div className={`${ADMIN_CARD_CLASS} space-y-6 p-6`}>
+            <div className={`${ADMIN_CARD_CLASS} space-y-6 p-4 sm:p-6`}>
               <div>
                 <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-stone-900">
                   <PhoneCall className="h-4 w-4 text-brand-700" />
@@ -358,28 +405,28 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
                 <h4 className="font-display text-lg font-semibold text-stone-900">
                   Scroll Popup Funnel
                 </h4>
-                <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded-sm border border-sand-border bg-brand-50/75 p-3">
-                    <span className="block text-[9.5px] font-semibold uppercase tracking-[0.16em] text-stone-500">
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center sm:gap-3">
+                  <div className="rounded-sm border border-sand-border bg-brand-50/75 p-2.5 sm:p-3">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.1em] text-stone-500 sm:text-[9.5px] sm:tracking-[0.16em]">
                       Shown
                     </span>
-                    <span className="mt-1 block font-display text-2xl font-semibold text-stone-900">
+                    <span className="mt-1 block font-display text-xl font-semibold text-stone-900 sm:text-2xl">
                       {data.traffic.popupShownCount}
                     </span>
                   </div>
-                  <div className="rounded-sm border border-brand-600/35 bg-brand-100/75 p-3">
-                    <span className="block text-[9.5px] font-semibold uppercase tracking-[0.16em] text-brand-800">
+                  <div className="rounded-sm border border-brand-600/35 bg-brand-100/75 p-2.5 sm:p-3">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.1em] text-brand-800 sm:text-[9.5px] sm:tracking-[0.16em]">
                       Submitted
                     </span>
-                    <span className="mt-1 block font-display text-2xl font-semibold text-brand-900">
+                    <span className="mt-1 block font-display text-xl font-semibold text-brand-900 sm:text-2xl">
                       {data.traffic.popupSubmittedCount}
                     </span>
                   </div>
-                  <div className="rounded-sm border border-sand-border bg-travertine/55 p-3">
-                    <span className="block text-[9.5px] font-semibold uppercase tracking-[0.16em] text-stone-500">
+                  <div className="rounded-sm border border-sand-border bg-travertine/55 p-2.5 sm:p-3">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.1em] text-stone-500 sm:text-[9.5px] sm:tracking-[0.16em]">
                       Dismissed
                     </span>
-                    <span className="mt-1 block font-display text-2xl font-semibold text-stone-700">
+                    <span className="mt-1 block font-display text-xl font-semibold text-stone-700 sm:text-2xl">
                       {data.traffic.popupDismissedCount}
                     </span>
                   </div>
@@ -389,8 +436,8 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
           </div>
 
           {/* Row 3: Devices & Sources | Punjab Demand & Lead Action Shortcuts */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className={`${ADMIN_CARD_CLASS} space-y-5 p-6`}>
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-3">
+            <div className={`${ADMIN_CARD_CLASS} space-y-5 p-4 sm:p-6`}>
               <div>
                 <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-stone-900">
                   <MonitorSmartphone className="h-4 w-4 text-brand-700" />
@@ -431,7 +478,7 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </div>
             </div>
 
-            <div className={`${ADMIN_CARD_CLASS} space-y-5 p-6`}>
+            <div className={`${ADMIN_CARD_CLASS} space-y-5 p-4 sm:p-6`}>
               <div>
                 <h3 className="font-display text-xl font-semibold text-stone-900">
                   Consultation Cities
@@ -459,7 +506,7 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
               </div>
             </div>
 
-            <div className={`${ADMIN_CARD_CLASS} flex flex-col justify-between space-y-5 p-6`}>
+            <div className={`${ADMIN_CARD_CLASS} flex flex-col justify-between space-y-5 p-4 sm:p-6`}>
               <div>
                 <h3 className="font-display text-xl font-semibold text-stone-900">
                   Inbox &amp; CMS Health
@@ -524,7 +571,7 @@ export function AnalyticsOverview({ onOpenLeads, onOpenMedia }: AnalyticsOvervie
                 <button
                   type="button"
                   onClick={onOpenMedia}
-                  className="mt-2 flex w-full cursor-pointer items-center justify-between rounded-sm border border-sand-border bg-travertine/55 px-3 py-2 text-xs transition-colors hover:border-brand-700"
+                  className="mt-2 flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-sm border border-sand-border bg-travertine/55 px-3 py-2 text-xs transition-colors hover:border-brand-700"
                 >
                   <span className="inline-flex items-center gap-1.5 font-medium text-stone-700">
                     <HardDrive className="h-3.5 w-3.5 text-brand-700" />
