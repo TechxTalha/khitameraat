@@ -284,7 +284,7 @@ export function TestimonialsManager() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                       <p className="font-display text-lg font-semibold leading-tight text-stone-900">
                         {item.clientName}
                       </p>
@@ -317,13 +317,13 @@ export function TestimonialsManager() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-1.5 line-clamp-1 font-display text-base italic text-stone-600">
+                    <p className="mt-1.5 line-clamp-2 font-display text-base italic text-stone-600 lg:line-clamp-1">
                       &ldquo;{item.quote}&rdquo;
                     </p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5 lg:flex-nowrap">
+                <div className="flex w-full shrink-0 flex-wrap items-center gap-1.5 lg:w-auto lg:flex-nowrap">
                   <button
                     type="button"
                     disabled={idx === 0 || isBusy}
@@ -423,7 +423,7 @@ export function TestimonialsManager() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto p-6">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
               {actionError && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -520,7 +520,7 @@ export function TestimonialsManager() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
+            <div className="flex flex-wrap justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => setEditor(null)}

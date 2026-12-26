@@ -363,7 +363,7 @@ export function TeamManager() {
             onSubmit={handleCreateRole}
             className="flex flex-wrap items-end gap-3 border-b border-sand-border bg-travertine/65 px-4 py-3.5 sm:px-5"
           >
-            <div className="min-w-[200px] flex-1">
+            <div className="min-w-[180px] flex-1">
               <label className={ADMIN_LABEL_CLASS}>New Role Name *</label>
               <input
                 type="text"
@@ -375,7 +375,7 @@ export function TeamManager() {
                 className={ADMIN_INPUT_CLASS}
               />
             </div>
-            <div className="w-28">
+            <div className="w-full sm:w-28">
               <label className={ADMIN_LABEL_CLASS}>Position (2+)</label>
               <input
                 type="number"
@@ -385,7 +385,7 @@ export function TeamManager() {
                 className={ADMIN_INPUT_CLASS}
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <button type="submit" disabled={roleSaving} className={ADMIN_BTN_PRIMARY}>
                 {roleSaving ? 'Creating...' : 'Create Role'}
               </button>
@@ -431,7 +431,7 @@ export function TeamManager() {
                     </span>
 
                     {isEditing ? (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex w-full min-w-0 flex-1 items-center gap-1.5 sm:w-auto sm:flex-none">
                         <input
                           type="text"
                           value={editingRoleLabel}
@@ -445,7 +445,7 @@ export function TeamManager() {
                               setEditingRoleId(null);
                             }
                           }}
-                          className="h-8 rounded-sm border border-brand-600 bg-white px-2.5 text-sm text-stone-900 outline-none"
+                          className="h-8 min-w-0 flex-1 rounded-sm border border-brand-600 bg-white px-2.5 text-sm text-stone-900 outline-none sm:flex-none"
                           autoFocus
                         />
                         <button
@@ -668,7 +668,7 @@ export function TeamManager() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto p-6">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
               {actionError && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -729,7 +729,7 @@ export function TeamManager() {
                   </select>
 
                   {modalNewRoleOpen && (
-                    <div className="mt-2 flex items-center gap-1.5 rounded-sm border border-sand-border bg-brand-50/70 p-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-sm border border-sand-border bg-brand-50/70 p-2 sm:flex-nowrap">
                       <input
                         type="text"
                         placeholder="Role name (e.g. Finance)"
@@ -741,7 +741,7 @@ export function TeamManager() {
                             void handleQuickCreateRoleInModal();
                           }
                         }}
-                        className="h-8 flex-1 rounded-sm border border-sand-border bg-white px-2.5 text-xs text-stone-900 outline-none focus:border-brand-700"
+                        className="h-8 min-w-0 flex-1 rounded-sm border border-sand-border bg-white px-2.5 text-xs text-stone-900 outline-none focus:border-brand-700"
                       />
                       <button
                         type="button"
@@ -793,16 +793,16 @@ export function TeamManager() {
                 </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-sm border border-sand-border bg-brand-50/75 p-3.5">
+              <div className="flex flex-col items-start justify-between gap-3 rounded-sm border border-sand-border bg-brand-50/75 p-3.5 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-3">
                   {editor.photo ? (
                     <img
                       src={mediaUrl(editor.photo.thumbUrl)}
                       alt={editor.name || 'Portrait'}
-                      className="h-12 w-12 rounded-sm border border-sand-border object-cover object-top"
+                      className="h-12 w-12 shrink-0 rounded-sm border border-sand-border object-cover object-top"
                     />
                   ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-sand-border bg-travertine text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-sand-border bg-travertine text-[10px] font-semibold uppercase tracking-wider text-stone-500">
                       None
                     </div>
                   )}
@@ -822,7 +822,7 @@ export function TeamManager() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className={ADMIN_BTN_SECONDARY}
+                  className={`${ADMIN_BTN_SECONDARY} w-full sm:w-auto`}
                 >
                   <ImagePlus className="h-3.5 w-3.5 text-brand-700" />
                   Select / Upload
@@ -840,7 +840,7 @@ export function TeamManager() {
               </label>
             </div>
 
-            <div className="flex justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
+            <div className="flex flex-wrap justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => setEditor(null)}

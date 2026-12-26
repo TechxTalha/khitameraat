@@ -319,7 +319,7 @@ export function ProjectsManager() {
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+              <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
                 <button
                   type="button"
                   onClick={() => void handleTogglePublish(project)}
@@ -409,7 +409,7 @@ export function ProjectsManager() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-6">
+            <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
               {actionError && <div className={ADMIN_ERROR_BANNER}>{actionError}</div>}
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -434,7 +434,7 @@ export function ProjectsManager() {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-4">
+              <div className="grid gap-4 min-[420px]:grid-cols-2 sm:grid-cols-4">
                 <div>
                   <label className={ADMIN_LABEL_CLASS}>Category</label>
                   <select
@@ -623,7 +623,7 @@ export function ProjectsManager() {
                             />
                           </div>
 
-                          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
+                          <div className="flex shrink-0 flex-wrap items-center justify-between gap-1.5 sm:flex-nowrap sm:justify-end">
                             <button
                               type="button"
                               onClick={() => setEditor({ ...editor, coverMediaId: item.media.id })}
@@ -671,7 +671,7 @@ export function ProjectsManager() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => setEditor(null)}
