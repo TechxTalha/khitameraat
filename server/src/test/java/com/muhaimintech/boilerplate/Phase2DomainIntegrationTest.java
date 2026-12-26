@@ -442,6 +442,21 @@ class Phase2DomainIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(leadPayload))
                 .andExpect(status().isTooManyRequests());
+
+        // Email-only inquiry submission without phone succeeds cleanly
+        String emailOnlyPayload = objectMapper.writeValueAsString(Map.of(
+                "name", "Sana Tariq",
+                "email", "sana@example.com",
+                "serviceType", "Collaboration / Partnership",
+                "location", "Islamabad",
+                "message", "Interested in collaborating on architectural finishes supply."
+        ));
+        mockMvc.perform(post("/api/v1/leads")
+                        .header("X-Forwarded-For", "203.0.113.77")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(emailOnlyPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber());
     }
 
     @Test
