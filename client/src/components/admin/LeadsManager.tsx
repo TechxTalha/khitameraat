@@ -135,14 +135,16 @@ export function LeadsManager() {
                     </div>
 
                     <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-600">
-                      <a href={`tel:${lead.phone}`} className="inline-flex items-center gap-1.5 hover:text-brand-800">
-                        <Phone className="h-3.5 w-3.5 text-brand-700" />
-                        {lead.phone}
-                      </a>
                       <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 hover:text-brand-800">
                         <Mail className="h-3.5 w-3.5 text-brand-700" />
                         {lead.email}
                       </a>
+                      {lead.phone && (
+                        <a href={`tel:${lead.phone}`} className="inline-flex items-center gap-1.5 hover:text-brand-800">
+                          <Phone className="h-3.5 w-3.5 text-brand-700" />
+                          {lead.phone}
+                        </a>
+                      )}
                       {lead.location && (
                         <span className="inline-flex items-center gap-1.5">
                           <MapPin className="h-3.5 w-3.5 text-brand-700" />

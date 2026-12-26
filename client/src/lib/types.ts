@@ -96,7 +96,7 @@ export interface Testimonial {
 export interface LeadRequest {
   name: string;
   email: string;
-  phone: string;
+  phone?: string;
   serviceType?: string;
   location?: string;
   message: string;
@@ -190,7 +190,7 @@ export interface LeadRecord {
   id: number;
   name: string;
   email: string;
-  phone: string;
+  phone: string | null;
   serviceType: string | null;
   location: string | null;
   message: string;
