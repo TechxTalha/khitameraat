@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { trackSiteEvent } from '../lib/analytics';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -162,6 +163,9 @@ export function Footer() {
                 <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-display text-lg text-white lg:text-xl">
                   <a
                     href="tel:+923121955286"
+                    onClick={() =>
+                      trackSiteEvent('CALL_CLICK', { targetLabel: 'Footer Phone (+92 312 1955286)' })
+                    }
                     className="whitespace-nowrap transition-colors hover:text-brand-300"
                   >
                     +92 312 1955286
@@ -169,6 +173,9 @@ export function Footer() {
                   <span className="text-stone-600" aria-hidden="true">/</span>
                   <a
                     href="tel:+923111144888"
+                    onClick={() =>
+                      trackSiteEvent('CALL_CLICK', { targetLabel: 'Footer Support Phone (+92 311 1144888)' })
+                    }
                     className="whitespace-nowrap transition-colors hover:text-brand-300"
                   >
                     +92 311 1144888
@@ -183,6 +190,9 @@ export function Footer() {
                   <dd className="mt-1">
                     <a
                       href="mailto:info@khitameraat.com"
+                      onClick={() =>
+                        trackSiteEvent('EMAIL_CLICK', { targetLabel: 'Footer Email (info@khitameraat.com)' })
+                      }
                       className="text-stone-200 transition-colors hover:text-brand-300"
                     >
                       info@khitameraat.com

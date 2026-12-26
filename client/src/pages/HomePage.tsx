@@ -13,6 +13,7 @@ import { ClosingConsultationSection } from '../components/ClosingConsultationSec
 import { EngineeringMethodologySection } from '../components/EngineeringMethodologySection';
 import { EngineeringProjectShowcase } from '../components/EngineeringProjectShowcase';
 import { HeroArchitecturalBackdrop } from '../components/HeroArchitecturalBackdrop';
+import { HomeConsultationPopup } from '../components/HomeConsultationPopup';
 import { PageMeta } from '../components/PageMeta';
 import { PracticeManifestoBackdrop } from '../components/PracticeManifestoBackdrop';
 import { StatusNotice } from '../components/StatusNotice';
@@ -342,7 +343,7 @@ export function HomePage() {
               </div>
 
               <div className="mt-5 grid grid-cols-2 border-t border-sand-border pt-4 text-[11px] font-medium text-stone-600 sm:mt-6 sm:pt-5 sm:text-xs">
-                <Link to="/contact" className="group pr-2 xl:pr-3">
+                <Link to="/consultation" className="group pr-2 xl:pr-3">
                   <span className="inline-flex items-center gap-1 font-display text-[1.12rem] leading-tight font-bold whitespace-nowrap text-stone-900 transition-colors group-hover:text-brand-700 sm:text-[1.2rem] lg:text-[1.1rem] xl:gap-1.5 xl:text-[1.5rem]">
                     Start a Project
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -603,7 +604,7 @@ export function HomePage() {
                       </h3>
 
                       <Link
-                        to="/contact"
+                        to="/consultation"
                         className="group inline-flex shrink-0 self-start items-center gap-1.5 border-b border-brand-300/80 pb-0.5 font-display text-lg italic whitespace-nowrap text-white transition-colors hover:border-brand-300 hover:text-brand-300 sm:self-auto"
                       >
                         <span>Request Scope Quote</span>
@@ -706,6 +707,9 @@ export function HomePage() {
 
       {/* ── SCULPTURAL SPLIT CLOSING COMMISSION ATELIER ── */}
       <ClosingConsultationSection />
+
+      {/* ── SCROLL-TRIGGERED FREE CIVIL CONSULTATION POPUP ── */}
+      <HomeConsultationPopup />
     </div>
   );
 }

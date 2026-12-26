@@ -435,7 +435,7 @@ export function TestimonialsPage() {
                 </div>
 
                 <Link
-                  to="/contact"
+                  to="/consultation"
                   className="group mt-5 flex w-full items-center justify-between gap-3 rounded-sm bg-brand-950 px-5 py-3.5 text-xs font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-brand-800"
                 >
                   <span>Get Started Today</span>

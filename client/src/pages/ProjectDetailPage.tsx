@@ -263,7 +263,7 @@ export function ProjectDetailPage() {
                 directly with our Rawalpindi studio.
               </p>
               <Link
-                to="/contact"
+                to="/consultation"
                 className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3.5 text-xs font-semibold tracking-widest text-brand-950 uppercase transition hover:bg-brand-100"
               >
                 Request Custom Proposal

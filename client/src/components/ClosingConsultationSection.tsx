@@ -1,5 +1,6 @@
 import { ArrowUpRight, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { trackSiteEvent } from '../lib/analytics';
 
 /** Open architectural consultation invitation bookending the homepage with the pitched-gable motif. */
 export function ClosingConsultationSection() {
@@ -46,6 +47,9 @@ export function ClosingConsultationSection() {
                 </span>
                 <a
                   href="tel:+923121955286"
+                  onClick={() =>
+                    trackSiteEvent('CALL_CLICK', { targetLabel: 'Home Phone (+92 312 1955286)' })
+                  }
                   className="mt-1.5 block font-display text-lg font-semibold whitespace-nowrap text-stone-900 transition-colors hover:text-brand-700 xl:text-xl"
                 >
                   +92 312 1955286
@@ -71,7 +75,7 @@ export function ClosingConsultationSection() {
             {/* Restrained Architectural Actions */}
             <div className="mt-9 flex flex-wrap items-center gap-7">
               <Link
-                to="/contact"
+                to="/consultation"
                 className="group inline-flex items-center gap-3 rounded-sm bg-brand-950 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-white transition-colors hover:bg-brand-800"
               >
                 <span>Schedule Consultation</span>
@@ -80,6 +84,9 @@ export function ClosingConsultationSection() {
 
               <a
                 href="tel:+923121955286"
+                onClick={() =>
+                  trackSiteEvent('CALL_CLICK', { targetLabel: 'Home Speak With Engineer (+92 312 1955286)' })
+                }
                 className="inline-flex items-center gap-2.5 border-b border-stone-400 pb-1 font-display text-xl italic text-stone-900 transition-colors hover:border-brand-700 hover:text-brand-700"
               >
                 <Phone className="h-3.5 w-3.5 text-brand-700" />

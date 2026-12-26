@@ -21,6 +21,7 @@ public class SeoController {
             "/projects",
             "/team",
             "/testimonials",
+            "/consultation",
             "/contact"
     );
 

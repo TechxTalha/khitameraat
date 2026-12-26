@@ -4,7 +4,9 @@ import { ArchitecturalIntroCurtain } from './components/ArchitecturalIntroCurtai
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { trackPageView } from './lib/analytics';
 import { ContactPage } from './pages/ContactPage';
+import { ConsultationPage } from './pages/ConsultationPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
@@ -19,6 +21,7 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    trackPageView(pathname);
   }, [pathname]);
   return null;
 }
@@ -41,6 +44,7 @@ export function AppShell() {
             <Route path="/projects/:slug" element={<ProjectDetailPage />} />
             <Route path="/team" element={<TeamPage />} />
             <Route path="/testimonials" element={<TestimonialsPage />} />
+            <Route path="/consultation" element={<ConsultationPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route
               path="/admin"

@@ -352,7 +352,7 @@ export function ServicesPage() {
 
                 <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
                   <Link
-                    to="/contact"
+                    to="/consultation"
                     className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm bg-brand-950 px-6 py-3 text-xs font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-brand-800"
                   >
                     <span>Request Scope Estimate</span>
@@ -440,7 +440,7 @@ export function ServicesPage() {
             </div>
 
             <Link
-              to="/contact"
+              to="/consultation"
               className="group inline-flex shrink-0 items-center gap-2 self-start pb-0.5 font-display text-xl italic text-brand-300 transition-colors hover:text-white sm:self-auto"
             >
               <span>Discuss Your Build Timeline</span>
@@ -753,7 +753,7 @@ export function ServicesPage() {
 
               <div className="mt-6 flex flex-wrap items-center gap-6">
                 <Link
-                  to="/contact"
+                  to="/consultation"
                   className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm bg-brand-950 px-6 py-3 text-xs font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-brand-800"
                 >
                   <span>Schedule Plot Consultation</span>

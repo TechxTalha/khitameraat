@@ -139,7 +139,7 @@ export function EngineeringMethodologySection() {
             Turnkey Civil Practice &middot; All Across Punjab
           </p>
           <Link
-            to="/contact"
+            to="/consultation"
             className="group/cta inline-flex items-center gap-2 font-display text-xl italic text-brand-300 transition-colors hover:text-white"
           >
             <span>Discuss Your Construction Timeline</span>

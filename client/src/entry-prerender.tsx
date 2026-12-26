@@ -44,6 +44,12 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
       'Contact KHI Tameraat (PVT) LTD in Rawalpindi for construction, renovation, and architectural design quotes.',
     canonicalPath: '/contact',
   },
+  '/consultation': {
+    title: 'Free Civil Consultation | KHI Tameraat',
+    description:
+      'Request a free WhatsApp or phone civil engineering consultation across Punjab with KHI Tameraat (PVT) LTD.',
+    canonicalPath: '/consultation',
+  },
   '/404': {
     title: 'Page Not Found | KHI Tameraat',
     description: 'The requested page could not be found on khitameraat.com.',

@@ -1,39 +1,12 @@
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-} from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, CheckCircle2, ChevronDown, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
+import { trackSiteEvent } from '../lib/analytics';
 import { ApiError, submitLead } from '../lib/api';
 import { useGsapReveal } from '../lib/useGsapReveal';
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          callback: (token: string) => void;
-          'expired-callback'?: () => void;
-          'error-callback'?: () => void;
-        }
-      ) => string;
-      reset: (widgetId?: string) => void;
-      remove: (widgetId: string) => void;
-    };
-  }
-}
-
-const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
+import { useTurnstileWidget } from '../lib/useTurnstileWidget';
 
 const INQUIRY_TOPICS = [
   'General Query / Build Advice',
@@ -86,56 +59,15 @@ export function ContactPage() {
   const [serviceType, setServiceType] = useState<string>(INQUIRY_TOPICS[0]);
   const [location, setLocation] = useState('');
   const [message, setMessage] = useState('');
-  const [turnstileToken, setTurnstileToken] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
 
-  const turnstileRef = useRef<HTMLDivElement | null>(null);
-  const widgetIdRef = useRef<string | null>(null);
+  const turnstile = useTurnstileWidget();
 
   useGsapReveal(scopeRef);
-
-  useEffect(() => {
-    if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;
-
-    const renderWidget = () => {
-      if (!window.turnstile || !turnstileRef.current || widgetIdRef.current) return;
-      widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
-        sitekey: TURNSTILE_SITE_KEY,
-        callback: (token) => setTurnstileToken(token),
-        'expired-callback': () => setTurnstileToken(''),
-        'error-callback': () => setTurnstileToken(''),
-      });
-    };
-
-    if (window.turnstile) {
-      renderWidget();
-      return;
-    }
-
-    const scriptId = 'cf-turnstile-script';
-    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement('script');
-      script.id = scriptId;
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
-    script.addEventListener('load', renderWidget);
-
-    return () => {
-      script?.removeEventListener('load', renderWidget);
-      if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
-      }
-    };
-  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -151,7 +83,8 @@ export function ContactPage() {
         serviceType,
         location: location.trim() || undefined,
         message: message.trim(),
-        turnstileToken: turnstileToken || undefined,
+        channel: 'CONTACT_EMAIL',
+        turnstileToken: turnstile.token || undefined,
       });
 
       setSubmittedMsg(response.message);
@@ -159,10 +92,7 @@ export function ContactPage() {
       setEmail('');
       setLocation('');
       setMessage('');
-      setTurnstileToken('');
-      if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.reset(widgetIdRef.current);
-      }
+      turnstile.reset();
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMsg(err.message);
@@ -228,12 +158,18 @@ export function ContactPage() {
               <div className="mt-2.5 space-y-0.5">
                 <a
                   href="tel:+923121955286"
+                  onClick={() =>
+                    trackSiteEvent('CALL_CLICK', { targetLabel: 'Contact Phone Desk (+92 312 1955286)' })
+                  }
                   className="block font-display text-[1.12rem] font-semibold whitespace-nowrap text-stone-900 transition-colors hover:text-brand-700 xl:text-xl"
                 >
                   +92 312 1955286
                 </a>
                 <a
                   href="tel:+923111144888"
+                  onClick={() =>
+                    trackSiteEvent('CALL_CLICK', { targetLabel: 'Contact Support Phone (+92 311 1144888)' })
+                  }
                   className="block text-xs font-medium whitespace-nowrap text-stone-500 transition-colors hover:text-brand-700"
                 >
                   +92 311 1144888
@@ -249,6 +185,9 @@ export function ContactPage() {
               <div className="mt-2.5 space-y-0.5">
                 <a
                   href="mailto:info@khitameraat.com"
+                  onClick={() =>
+                    trackSiteEvent('EMAIL_CLICK', { targetLabel: 'Contact Email (info@khitameraat.com)' })
+                  }
                   className="block truncate font-display text-[1.12rem] font-semibold text-stone-900 transition-colors hover:text-brand-700 xl:text-xl"
                 >
                   info@khitameraat.com
@@ -417,7 +356,7 @@ export function ContactPage() {
                   />
                 </div>
 
-                {TURNSTILE_SITE_KEY && <div ref={turnstileRef} />}
+                {turnstile.enabled && <div ref={turnstile.containerRef} />}
               </div>
 
               <div className="flex flex-col items-start justify-between gap-3 border-t border-sand-border pt-4 sm:flex-row sm:items-center">
