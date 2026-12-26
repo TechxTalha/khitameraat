@@ -72,7 +72,7 @@ export function MediaUploadZone({
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-sm border border-dashed p-7 text-center transition-colors ${
+        className={`flex flex-col items-center justify-center rounded-sm border border-dashed p-5 text-center transition-colors sm:p-7 ${
           dragging
             ? 'border-brand-700 bg-brand-100/60'
             : 'border-stone-400/70 bg-travertine/60 hover:border-brand-700 hover:bg-travertine'

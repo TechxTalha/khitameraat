@@ -74,7 +74,7 @@ export function MediaManager() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2.5 sm:w-auto sm:justify-end">
           <div className="inline-flex rounded-sm border border-sand-border bg-white p-0.5">
             <button
               type="button"

@@ -78,7 +78,7 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto p-6">
+        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-6">
           <MediaUploadZone
             multiple={multiple}
             onUploaded={(uploaded) => {
@@ -108,7 +108,7 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
               ) : assets.length === 0 ? (
                 <p className="text-sm text-stone-500">No media uploaded yet.</p>
               ) : (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                <div className="grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6">
                   {assets.map((asset) => {
                     const selected = selectedIds.includes(asset.id);
                     return (
@@ -169,7 +169,7 @@ export function MediaPickerModal({ multiple = false, onSelect, onClose }: MediaP
         </div>
 
         {multiple && (
-          <div className="flex items-center justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-4 py-3.5 sm:px-6 sm:py-4">
             <button type="button" onClick={onClose} className={ADMIN_BTN_SECONDARY}>
               Cancel
             </button>
