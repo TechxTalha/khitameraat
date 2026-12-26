@@ -27,7 +27,12 @@
     <script>
       try {
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var seen = window.localStorage.getItem('khitameraat_intro_v4');
+        var rawIntro = window.localStorage.getItem('khitameraat_intro_v4');
+        var introExpiresAt = rawIntro ? Number(rawIntro) : 0;
+        var seen = isFinite(introExpiresAt) && introExpiresAt > Date.now();
+        if (rawIntro && !seen) {
+          window.localStorage.removeItem('khitameraat_intro_v4');
+        }
         var force = window.location.search.indexOf('intro=1') !== -1;
         var isAdmin = window.location.pathname.indexOf('/admin') === 0;
         if (!reduced && !isAdmin && (!seen || force)) {

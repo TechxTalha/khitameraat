@@ -93,13 +93,16 @@ export interface Testimonial {
   createdAt: string;
 }
 
+export type LeadChannel = 'CONSULTATION_POPUP' | 'CONTACT_EMAIL';
+
 export interface LeadRequest {
   name: string;
-  email: string;
+  email?: string;
   phone?: string;
   serviceType?: string;
   location?: string;
-  message: string;
+  message?: string;
+  channel?: LeadChannel;
   turnstileToken?: string;
 }
 
@@ -184,17 +187,90 @@ export interface TestimonialInput {
   displayOrder: number;
 }
 
-export type LeadStatus = 'NEW' | 'CONTACTED' | 'ARCHIVED';
+export type LeadStatus = 'NEW' | 'CONTACTED' | 'VERIFIED' | 'ARCHIVED';
 
 export interface LeadRecord {
   id: number;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   serviceType: string | null;
   location: string | null;
-  message: string;
+  message: string | null;
+  adminComment: string | null;
+  channel: LeadChannel;
   status: LeadStatus;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DailyTrafficPoint {
+  isoDate: string;
+  dateLabel: string;
+  pageViews: number;
+  uniqueVisitors: number;
+  engagementClicks: number;
+  leadsCount: number;
+}
+
+export interface RankedMetric {
+  label: string;
+  secondary: string | null;
+  count: number;
+  uniqueCount: number;
+}
+
+export interface DeviceShare {
+  device: string;
+  count: number;
+  percent: number;
+}
+
+export interface TrafficMetrics {
+  totalPageViews: number;
+  uniqueVisitors: number;
+  todayPageViews: number;
+  todayUniqueVisitors: number;
+  whatsappClicks: number;
+  whatsappMenuOpens: number;
+  callClicks: number;
+  emailClicks: number;
+  popupShownCount: number;
+  popupSubmittedCount: number;
+  popupDismissedCount: number;
+  popupConversionRatePercent: number;
+}
+
+export interface LeadPipelineSummary {
+  totalConsultations: number;
+  newConsultations: number;
+  contactedConsultations: number;
+  verifiedConsultations: number;
+  totalEmailInquiries: number;
+  newEmailInquiries: number;
+}
+
+export interface CmsInventory {
+  publishedProjects: number;
+  totalProjects: number;
+  publishedTeamMembers: number;
+  featuredTestimonials: number;
+  totalMediaAssets: number;
+  unusedMediaAssets: number;
+  mediaStorageMb: number;
+}
+
+export interface AnalyticsOverview {
+  rangeDays: number;
+  traffic: TrafficMetrics;
+  leads: LeadPipelineSummary;
+  inventory: CmsInventory;
+  dailySeries: DailyTrafficPoint[];
+  deviceBreakdown: DeviceShare[];
+  topPages: RankedMetric[];
+  topProjects: RankedMetric[];
+  topSources: RankedMetric[];
+  engagementTargets: RankedMetric[];
+  topCities: RankedMetric[];
+  topScopes: RankedMetric[];
 }

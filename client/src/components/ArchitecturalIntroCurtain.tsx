@@ -1,7 +1,12 @@
 import gsap from 'gsap';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  INTRO_STORAGE_KEY,
+  ONE_HOUR_MS,
+  isTimedTokenActive,
+  setTimedToken,
+} from '../lib/timedStorage';
 
-const INTRO_STORAGE_KEY = 'khitameraat_intro_v4';
 const LOGO_WIDTH = 465;
 const LOGO_HEIGHT = 271;
 
@@ -88,7 +93,7 @@ function readInitialPlayDecision(): boolean {
   }
   try {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const seen = window.localStorage.getItem(INTRO_STORAGE_KEY);
+    const seen = isTimedTokenActive(INTRO_STORAGE_KEY);
     const forced = window.location.search.includes('intro=1');
     const isAdmin = window.location.pathname.startsWith('/admin');
     cachedInitialPlayDecision = !reduced && !isAdmin && (!seen || forced);
@@ -98,7 +103,7 @@ function readInitialPlayDecision(): boolean {
   return cachedInitialPlayDecision;
 }
 
-/** Crisp architectural intro folio reconstructing the KHI Tameraat emblem bar-by-bar on first visit. */
+/** Crisp architectural intro folio reconstructing the KHI Tameraat emblem bar-by-bar on first visit or after token expiry. */
 export function ArchitecturalIntroCurtain() {
   const shouldPlay = useSyncExternalStore(noopSubscribe, readInitialPlayDecision, () => false);
   const [dismissed, setDismissed] = useState(false);
@@ -109,11 +114,7 @@ export function ArchitecturalIntroCurtain() {
   const visible = shouldPlay && !dismissed;
 
   const markComplete = useCallback(() => {
-    try {
-      window.localStorage.setItem(INTRO_STORAGE_KEY, '1');
-    } catch {
-      // Ignore storage access errors in restricted privacy modes
-    }
+    setTimedToken(INTRO_STORAGE_KEY, ONE_HOUR_MS);
     document.documentElement.classList.remove('intro-pending');
   }, []);
 
