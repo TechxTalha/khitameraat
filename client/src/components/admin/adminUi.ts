@@ -14,22 +14,22 @@ export const ADMIN_LABEL_CLASS =
   'block text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-500';
 
 export const ADMIN_BTN_PRIMARY =
-  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-950 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-800 disabled:opacity-55';
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-950 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-800 disabled:opacity-55 sm:px-5';
 
 export const ADMIN_BTN_SECONDARY =
-  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-sand-border bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-700 transition-colors hover:border-brand-700 hover:text-brand-800 disabled:opacity-45';
+  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-sand-border bg-white px-3 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-700 transition-colors hover:border-brand-700 hover:text-brand-800 disabled:opacity-45 sm:px-4 sm:text-[11px] sm:tracking-[0.16em]';
 
 export const ADMIN_BTN_DANGER =
-  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-red-200 bg-white px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-red-700 transition-colors hover:bg-red-50';
+  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-red-200 bg-white px-3 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-red-700 transition-colors hover:bg-red-50 sm:px-3.5 sm:text-[11px] sm:tracking-[0.16em]';
 
 export const ADMIN_MODAL_BACKDROP =
-  'fixed inset-0 z-50 flex items-center justify-center bg-brand-950/65 p-4 backdrop-blur-[2px]';
+  'fixed inset-0 z-50 flex items-center justify-center bg-brand-950/65 p-2.5 backdrop-blur-[2px] sm:p-4';
 
 export const ADMIN_MODAL_PANEL =
-  'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-sm border border-sand-border bg-white shadow-2xl';
+  'flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-sm border border-sand-border bg-white shadow-2xl sm:max-h-[92vh]';
 
 export const ADMIN_MODAL_HEADER =
-  'flex items-center justify-between border-b border-sand-border bg-travertine/55 px-6 py-4';
+  'flex items-center justify-between gap-3 border-b border-sand-border bg-travertine/55 px-4 py-3.5 sm:px-6 sm:py-4';
 
 export const ADMIN_ERROR_BANNER =
   'rounded-sm border border-red-200 bg-red-50/90 px-4 py-3 text-xs font-medium text-red-800';

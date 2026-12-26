@@ -41,7 +41,7 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
   return (
     <section className="grid min-h-screen bg-brand-50 lg:grid-cols-12">
       {/* Left Half: Full-Height Architectural Atelier Canvas */}
-      <div className="relative flex min-h-[280px] flex-col justify-between overflow-hidden bg-brand-950 p-8 text-white sm:p-12 lg:col-span-6 lg:min-h-screen lg:p-14">
+      <div className="relative flex min-h-[220px] flex-col justify-between overflow-hidden bg-brand-950 p-6 text-white sm:min-h-[280px] sm:p-12 lg:col-span-6 lg:min-h-screen lg:p-14">
         <img
           src="/images/studio-consultation.jpg"
           alt="KHI Tameraat consultation atelier table and architectural scale model"
@@ -67,11 +67,11 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
           </span>
         </div>
 
-        <div className="relative z-10 my-auto py-8 lg:py-0">
+        <div className="relative z-10 my-auto py-6 lg:py-0">
           <span className="block text-[10.5px] font-semibold uppercase tracking-[0.28em] text-brand-400">
             Admin Portal
           </span>
-          <h1 className="mt-3 flex flex-wrap items-baseline gap-x-3 font-display text-4xl font-semibold tracking-[0.07em] text-white sm:text-5xl">
+          <h1 className="mt-2.5 flex flex-wrap items-baseline gap-x-3 font-display text-3xl font-semibold tracking-[0.07em] text-white sm:mt-3 sm:text-5xl">
             <span>KHI TAMERAAT</span>
             <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.26em] text-brand-400">
               (PVT) LTD
@@ -90,12 +90,12 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
       </div>
 
       {/* Right Half: Centered Sign-In Form on Warm Limestone */}
-      <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-6 lg:px-20">
+      <div className="flex flex-col justify-center px-5 py-9 sm:px-12 sm:py-12 lg:col-span-6 lg:px-20">
         <div className="mx-auto w-full max-w-md">
           <span className="block text-[10.5px] font-semibold uppercase tracking-[0.24em] text-brand-700">
             Staff Account
           </span>
-          <h2 className="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-900">
+          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
             Admin Sign In
           </h2>
           <p className="mt-2 text-sm text-stone-600">

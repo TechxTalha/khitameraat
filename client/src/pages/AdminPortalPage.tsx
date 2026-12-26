@@ -104,7 +104,7 @@ export default function AdminPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen overflow-x-clip bg-brand-50">
       <PageMeta
         title="Admin Portal"
         description="KHI Tameraat content management portal."
@@ -126,12 +126,12 @@ export default function AdminPortalPage() {
         <>
           {/* Dedicated Slim Architectural CMS Top Bar */}
           <header className="sticky top-0 z-30 border-b border-brand-900 bg-brand-950 text-white">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="font-display text-2xl font-semibold tracking-[0.07em] text-white">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 sm:gap-x-4">
+                <span className="font-display text-xl font-semibold tracking-[0.07em] text-white sm:text-2xl">
                   KHI TAMERAAT
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-400">
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-brand-400 sm:text-[10px] sm:tracking-[0.24em]">
                   Admin Portal
                 </span>
                 {activeUser && (
@@ -142,22 +142,23 @@ export default function AdminPortalPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-stone-300 transition-colors hover:border-brand-400 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-300 transition-colors hover:border-brand-400 hover:text-white sm:px-3.5 sm:py-2 sm:text-[10.5px] sm:tracking-[0.16em]"
                 >
                   <span>Live Site</span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-brand-400" />
                 </Link>
                 <button
                   type="button"
+                  aria-label="Change password"
                   onClick={() => {
                     setPwError(null);
                     setPwFeedback(null);
                     setPwOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-stone-200 transition-colors hover:border-brand-300 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-200 transition-colors hover:border-brand-300 hover:text-white sm:px-3.5 sm:py-2 sm:text-[10.5px] sm:tracking-[0.16em]"
                 >
                   <KeyRound className="h-3.5 w-3.5 text-brand-300" />
                   <span className="hidden sm:inline">Password</span>
@@ -165,7 +166,7 @@ export default function AdminPortalPage() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/10 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-red-300/60 hover:bg-red-950/60"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/10 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:border-red-300/60 hover:bg-red-950/60 sm:px-3.5 sm:py-2 sm:text-[10.5px] sm:tracking-[0.16em]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Sign Out</span>
@@ -174,9 +175,9 @@ export default function AdminPortalPage() {
             </div>
           </header>
 
-          <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-            {/* Hairline Architectural Workspace Tabs */}
-            <div className="flex flex-wrap border-b border-sand-border">
+          <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+            {/* Hairline Architectural Workspace Tabs: 2x3 Mobile Grid, 3x2 Tablet Grid, Single Ribbon on Desktop */}
+            <div className="grid grid-cols-2 gap-px border border-sand-border bg-sand-border sm:grid-cols-3 lg:flex lg:flex-nowrap lg:gap-0 lg:border-0 lg:border-b lg:bg-transparent">
               {ADMIN_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -184,8 +185,8 @@ export default function AdminPortalPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative shrink-0 whitespace-nowrap px-4 py-3 text-left transition-colors sm:px-6 ${
-                      tab.utility ? 'sm:ml-auto sm:border-l sm:border-sand-border' : ''
+                    className={`relative shrink-0 bg-white px-3.5 py-2.5 text-left transition-colors sm:px-4 sm:py-3 lg:whitespace-nowrap lg:bg-transparent lg:px-5 xl:px-6 ${
+                      tab.utility ? 'lg:ml-auto lg:border-l lg:border-sand-border' : ''
                     } ${isActive ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'}`}
                   >
                     <span
@@ -195,16 +196,16 @@ export default function AdminPortalPage() {
                       }`}
                     />
                     <span
-                      className={`flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] ${
+                      className={`flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] ${
                         isActive ? 'text-brand-700' : 'text-stone-400'
                       }`}
                     >
-                      {tab.utility && <HardDrive className="h-3 w-3" />}
+                      {tab.utility && <HardDrive className="h-3 w-3 shrink-0" />}
                       <span>{tab.code}</span>
                     </span>
                     <span
-                      className={`mt-0.5 block font-display font-semibold leading-tight ${
-                        tab.utility ? 'text-base text-stone-700' : 'text-lg'
+                      className={`mt-0.5 block truncate font-display font-semibold leading-tight ${
+                        tab.utility ? 'text-[15px] text-stone-700 sm:text-base' : 'text-[16px] sm:text-lg'
                       }`}
                     >
                       {tab.label}
@@ -214,7 +215,7 @@ export default function AdminPortalPage() {
               })}
             </div>
 
-            <div className="mt-8 pb-12">
+            <div className="mt-6 pb-10 sm:mt-8 sm:pb-12">
               {activeTab === 'overview' && (
                 <AnalyticsOverview
                   onOpenLeads={openLeadsChannel}
@@ -258,7 +259,7 @@ export default function AdminPortalPage() {
               </button>
             </div>
 
-            <div className="space-y-4 p-6">
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
               {pwFeedback && <p className={ADMIN_SUCCESS_BANNER}>{pwFeedback}</p>}
               {pwError && <p className={ADMIN_ERROR_BANNER}>{pwError}</p>}
 
@@ -286,7 +287,7 @@ export default function AdminPortalPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-6 py-4">
+            <div className="flex flex-wrap justify-end gap-2.5 border-t border-sand-border bg-brand-50/60 px-4 py-3.5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => setPwOpen(false)}
