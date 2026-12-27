@@ -1,5 +1,6 @@
 package com.muhaimintech.boilerplate.content.controller;
 
+import com.muhaimintech.boilerplate.content.dto.ContentDtos.PartnerBrandResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamRoleGroupResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialResponseDto;
@@ -36,5 +37,10 @@ public class ContentPublicController {
             @RequestParam(required = false) Boolean featured
     ) {
         return ResponseEntity.ok(contentService.listPublishedTestimonials(featured));
+    }
+
+    @GetMapping("/brands")
+    public ResponseEntity<List<PartnerBrandResponseDto>> listBrands() {
+        return ResponseEntity.ok(contentService.listPublishedBrands());
     }
 }

@@ -64,6 +64,7 @@ public class SecurityConfig {
                                 "/api/v1/projects/**",
                                 "/api/v1/team/**",
                                 "/api/v1/testimonials/**",
+                                "/api/v1/brands/**",
                                 "/api/v1/ai/config"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/leads", "/api/v1/events", "/api/v1/ai/chat").permitAll()

@@ -782,4 +782,109 @@ class Phase2DomainIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isNoContent());
     }
+
+    @Test
+    void partnerBrandsUploadMediaProtectionSequencingAndEmptyStateWork() throws Exception {
+        String adminToken = loginAs(UserType.ADMIN);
+        String regularToken = loginAs(UserType.REGULAR);
+
+        // Initially zero brands published
+        mockMvc.perform(get("/api/v1/brands"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        // Regular user cannot manage partner brands
+        mockMvc.perform(get("/api/v1/admin/brands")
+                        .header("Authorization", "Bearer " + regularToken))
+                .andExpect(status().isForbidden());
+
+        byte[] pngBytes = createSamplePng(320, 120);
+        MvcResult uploadRes = mockMvc.perform(multipart("/api/v1/admin/media")
+                        .file(new MockMultipartFile("file", "partner-logo.png", "image/png", pngBytes))
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode mediaJson = objectMapper.readTree(uploadRes.getResponse().getContentAsString());
+        long logoMediaId = mediaJson.get("id").asLong();
+
+        try {
+            // Invalid javascript URL rejected
+            mockMvc.perform(post("/api/v1/admin/brands")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "name", "Maple Leaf Cement",
+                                    "websiteUrl", "javascript:alert(1)",
+                                    "logoMediaId", logoMediaId,
+                                    "displayOrder", 1,
+                                    "published", true
+                            ))))
+                    .andExpect(status().isBadRequest());
+
+            // Valid brand creation normalizes missing scheme and populates public marquee endpoint
+            MvcResult createRes = mockMvc.perform(post("/api/v1/admin/brands")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "name", "Maple Leaf Cement",
+                                    "websiteUrl", "www.mlcf.com.pk",
+                                    "logoMediaId", logoMediaId,
+                                    "displayOrder", 1,
+                                    "published", true
+                            ))))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.name").value("Maple Leaf Cement"))
+                    .andExpect(jsonPath("$.websiteUrl").value("https://www.mlcf.com.pk"))
+                    .andReturn();
+
+            long brandId = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asLong();
+
+            mockMvc.perform(get("/api/v1/brands"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].logo.url").isNotEmpty());
+
+            // Referenced logo media cannot be deleted while attached to partner brand
+            mockMvc.perform(delete("/api/v1/admin/media/" + logoMediaId)
+                            .header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isConflict());
+
+            // Unpublishing removes brand from public marquee bar while keeping it in admin list
+            mockMvc.perform(put("/api/v1/admin/brands/" + brandId)
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "name", "Maple Leaf Cement",
+                                    "websiteUrl", "",
+                                    "logoMediaId", logoMediaId,
+                                    "displayOrder", 1,
+                                    "published", false
+                            ))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.published").value(false))
+                    .andExpect(jsonPath("$.websiteUrl").isEmpty());
+
+            mockMvc.perform(get("/api/v1/brands"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+
+            mockMvc.perform(delete("/api/v1/admin/brands/" + brandId)
+                            .header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isNoContent());
+
+            mockMvc.perform(delete("/api/v1/admin/media/" + logoMediaId)
+                            .header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isNoContent());
+        } finally {
+            String key = mediaJson.get("url").asText();
+            if (key.startsWith("/uploads/")) {
+                Files.deleteIfExists(Paths.get(uploadDir, key.substring("/uploads/".length())));
+            }
+            String thumbKey = mediaJson.get("thumbUrl").asText();
+            if (thumbKey.startsWith("/uploads/")) {
+                Files.deleteIfExists(Paths.get(uploadDir, thumbKey.substring("/uploads/".length())));
+            }
+        }
+    }
 }

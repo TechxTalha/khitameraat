@@ -2,15 +2,19 @@ package com.muhaimintech.boilerplate.content.service;
 
 import com.muhaimintech.boilerplate.common.dto.PagedResponse;
 import com.muhaimintech.boilerplate.common.util.DisplayOrderSequencer;
+import com.muhaimintech.boilerplate.content.dto.ContentDtos.PartnerBrandRequestDto;
+import com.muhaimintech.boilerplate.content.dto.ContentDtos.PartnerBrandResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberRequestDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamMemberResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamRoleGroupRequestDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TeamRoleGroupResponseDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialRequestDto;
 import com.muhaimintech.boilerplate.content.dto.ContentDtos.TestimonialResponseDto;
+import com.muhaimintech.boilerplate.content.model.PartnerBrand;
 import com.muhaimintech.boilerplate.content.model.TeamMember;
 import com.muhaimintech.boilerplate.content.model.TeamRoleGroup;
 import com.muhaimintech.boilerplate.content.model.Testimonial;
+import com.muhaimintech.boilerplate.content.repository.PartnerBrandRepository;
 import com.muhaimintech.boilerplate.content.repository.TeamMemberRepository;
 import com.muhaimintech.boilerplate.content.repository.TeamRoleGroupRepository;
 import com.muhaimintech.boilerplate.content.repository.TestimonialRepository;
@@ -33,17 +37,20 @@ public class ContentService {
     private final TeamMemberRepository teamMemberRepository;
     private final TeamRoleGroupRepository teamRoleGroupRepository;
     private final TestimonialRepository testimonialRepository;
+    private final PartnerBrandRepository partnerBrandRepository;
     private final MediaService mediaService;
 
     public ContentService(
             TeamMemberRepository teamMemberRepository,
             TeamRoleGroupRepository teamRoleGroupRepository,
             TestimonialRepository testimonialRepository,
+            PartnerBrandRepository partnerBrandRepository,
             MediaService mediaService
     ) {
         this.teamMemberRepository = teamMemberRepository;
         this.teamRoleGroupRepository = teamRoleGroupRepository;
         this.testimonialRepository = testimonialRepository;
+        this.partnerBrandRepository = partnerBrandRepository;
         this.mediaService = mediaService;
     }
 
@@ -408,6 +415,114 @@ public class ContentService {
         testimonialRepository.saveAllAndFlush(remaining);
     }
 
+    // ===== Partner Brands =====
+
+    @Transactional(readOnly = true)
+    public List<PartnerBrandResponseDto> listPublishedBrands() {
+        String prefix = mediaService.getPublicUrlPrefix();
+        return partnerBrandRepository.findPublished().stream()
+                .map(b -> PartnerBrandResponseDto.from(b, prefix))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<PartnerBrandResponseDto> listAllBrandsAdmin(Pageable pageable) {
+        String prefix = mediaService.getPublicUrlPrefix();
+        return PagedResponse.from(
+                partnerBrandRepository.findAllBy(pageable).map(b -> PartnerBrandResponseDto.from(b, prefix))
+        );
+    }
+
+    @Transactional
+    public PartnerBrandResponseDto createBrand(PartnerBrandRequestDto request) {
+        List<PartnerBrand> beforeOrdered = partnerBrandRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        PartnerBrand brand = new PartnerBrand();
+        applyBrandFields(brand, request);
+        PartnerBrand saved = partnerBrandRepository.saveAndFlush(brand);
+
+        List<PartnerBrand> compacted = DisplayOrderSequencer.insertAndCompact(
+                beforeOrdered,
+                saved,
+                request.displayOrder(),
+                PartnerBrand::getDisplayOrder,
+                PartnerBrand::setDisplayOrder
+        );
+        partnerBrandRepository.saveAllAndFlush(compacted);
+        return PartnerBrandResponseDto.from(saved, mediaService.getPublicUrlPrefix());
+    }
+
+    @Transactional
+    public PartnerBrandResponseDto updateBrand(Long id, PartnerBrandRequestDto request) {
+        List<PartnerBrand> beforeOrdered = partnerBrandRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        int previousIndex = findIndexById(beforeOrdered.stream().map(PartnerBrand::getId).toList(), id);
+        PartnerBrand existing = partnerBrandRepository.findDetailedById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Partner brand not found."));
+        int previousOrder = existing.getDisplayOrder();
+
+        applyBrandFields(existing, request);
+        List<PartnerBrand> compacted = DisplayOrderSequencer.updateAndCompact(
+                beforeOrdered,
+                existing,
+                previousOrder,
+                previousIndex,
+                request.displayOrder(),
+                PartnerBrand::getId,
+                PartnerBrand::getDisplayOrder,
+                PartnerBrand::setDisplayOrder
+        );
+        partnerBrandRepository.saveAllAndFlush(compacted);
+        return PartnerBrandResponseDto.from(existing, mediaService.getPublicUrlPrefix());
+    }
+
+    @Transactional
+    public void deleteBrand(Long id) {
+        if (!partnerBrandRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Partner brand not found.");
+        }
+        partnerBrandRepository.deleteById(id);
+        partnerBrandRepository.flush();
+        List<PartnerBrand> remaining = partnerBrandRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(remaining, PartnerBrand::getDisplayOrder, PartnerBrand::setDisplayOrder);
+        partnerBrandRepository.saveAllAndFlush(remaining);
+    }
+
+    private void applyBrandFields(PartnerBrand brand, PartnerBrandRequestDto request) {
+        brand.setName(request.name().trim());
+        brand.setWebsiteUrl(normalizeOptionalWebsiteUrl(request.websiteUrl()));
+        brand.setLogoMedia(mediaService.getAssetEntity(request.logoMediaId()));
+        brand.setDisplayOrder(request.displayOrder());
+        brand.setPublished(request.published());
+    }
+
+    private String normalizeOptionalWebsiteUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isBlank()) {
+            return null;
+        }
+        String candidate = rawUrl.trim();
+        if (!candidate.matches("(?i)^[a-z][a-z0-9+.-]*:.*")) {
+            candidate = "https://" + candidate;
+        }
+        try {
+            URI uri = new URI(candidate);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null
+                    || (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))
+                    || host == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Brand website URL must start with https:// or http://."
+                );
+            }
+            return uri.toString();
+        } catch (URISyntaxException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Please enter a valid brand website URL (for example https://example.com)."
+            );
+        }
+    }
+
     @Transactional
     public void normalizeDisplayOrders() {
         compactRoleGroupsAfterChange();
@@ -419,6 +534,10 @@ public class ContentService {
         List<Testimonial> testimonials = testimonialRepository.findAllByOrderByDisplayOrderAscIdAsc();
         DisplayOrderSequencer.compactRemaining(testimonials, Testimonial::getDisplayOrder, Testimonial::setDisplayOrder);
         testimonialRepository.saveAllAndFlush(testimonials);
+
+        List<PartnerBrand> brands = partnerBrandRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        DisplayOrderSequencer.compactRemaining(brands, PartnerBrand::getDisplayOrder, PartnerBrand::setDisplayOrder);
+        partnerBrandRepository.saveAllAndFlush(brands);
     }
 
     private int findIndexById(List<Long> ids, Long targetId) {

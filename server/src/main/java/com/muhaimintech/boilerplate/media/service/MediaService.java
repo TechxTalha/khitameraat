@@ -216,7 +216,7 @@ public class MediaService {
         if (mediaAssetRepository.countReferences(id) > 0) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Media asset is currently referenced by a project or team member."
+                    "Media asset is currently referenced by a project, team member, or partner brand."
             );
         }
         mediaAssetRepository.delete(asset);

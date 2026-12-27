@@ -1,10 +1,12 @@
 package com.muhaimintech.boilerplate.content.dto;
 
+import com.muhaimintech.boilerplate.content.model.PartnerBrand;
 import com.muhaimintech.boilerplate.content.model.TeamMember;
 import com.muhaimintech.boilerplate.content.model.TeamRoleGroup;
 import com.muhaimintech.boilerplate.content.model.Testimonial;
 import com.muhaimintech.boilerplate.media.dto.MediaAssetResponseDto;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -146,6 +148,47 @@ public final class ContentDtos {
                     testimonial.isPublished(),
                     testimonial.getDisplayOrder(),
                     testimonial.getCreatedAt()
+            );
+        }
+    }
+
+    public record PartnerBrandRequestDto(
+            @NotBlank(message = "Brand name is required.")
+            @Size(max = 120, message = "Brand name cannot exceed 120 characters.")
+            String name,
+
+            @Size(max = 500, message = "Website URL cannot exceed 500 characters.")
+            String websiteUrl,
+
+            @NotNull(message = "Brand logo image is required.")
+            Long logoMediaId,
+
+            int displayOrder,
+            boolean published
+    ) {
+    }
+
+    public record PartnerBrandResponseDto(
+            Long id,
+            String name,
+            String websiteUrl,
+            MediaAssetResponseDto logo,
+            int displayOrder,
+            boolean published,
+            Instant updatedAt
+    ) {
+        public static PartnerBrandResponseDto from(PartnerBrand brand, String publicUrlPrefix) {
+            MediaAssetResponseDto logo = brand.getLogoMedia() == null
+                    ? null
+                    : MediaAssetResponseDto.from(brand.getLogoMedia(), publicUrlPrefix);
+            return new PartnerBrandResponseDto(
+                    brand.getId(),
+                    brand.getName(),
+                    brand.getWebsiteUrl(),
+                    logo,
+                    brand.getDisplayOrder(),
+                    brand.isPublished(),
+                    brand.getUpdatedAt()
             );
         }
     }

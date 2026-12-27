@@ -18,7 +18,8 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
             SELECT (
                 (SELECT COUNT(*) FROM project WHERE cover_media_id = :mediaId) +
                 (SELECT COUNT(*) FROM project_image WHERE media_id = :mediaId) +
-                (SELECT COUNT(*) FROM team_member WHERE photo_media_id = :mediaId)
+                (SELECT COUNT(*) FROM team_member WHERE photo_media_id = :mediaId) +
+                (SELECT COUNT(*) FROM partner_brand WHERE logo_media_id = :mediaId)
             )
             """, nativeQuery = true)
     long countReferences(@Param("mediaId") Long mediaId);
@@ -30,6 +31,8 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
                 SELECT media_id AS m_id FROM project_image WHERE media_id IN (:mediaIds)
                 UNION ALL
                 SELECT photo_media_id AS m_id FROM team_member WHERE photo_media_id IN (:mediaIds)
+                UNION ALL
+                SELECT logo_media_id AS m_id FROM partner_brand WHERE logo_media_id IN (:mediaIds)
             ) refs
             GROUP BY m_id
             """, nativeQuery = true)
@@ -40,6 +43,7 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
             WHERE NOT EXISTS (SELECT 1 FROM project p WHERE p.cover_media_id = m.id)
               AND NOT EXISTS (SELECT 1 FROM project_image pi WHERE pi.media_id = m.id)
               AND NOT EXISTS (SELECT 1 FROM team_member tm WHERE tm.photo_media_id = m.id)
+              AND NOT EXISTS (SELECT 1 FROM partner_brand pb WHERE pb.logo_media_id = m.id)
             ORDER BY m.created_at DESC, m.id DESC
             """,
             countQuery = """
@@ -47,6 +51,7 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
             WHERE NOT EXISTS (SELECT 1 FROM project p WHERE p.cover_media_id = m.id)
               AND NOT EXISTS (SELECT 1 FROM project_image pi WHERE pi.media_id = m.id)
               AND NOT EXISTS (SELECT 1 FROM team_member tm WHERE tm.photo_media_id = m.id)
+              AND NOT EXISTS (SELECT 1 FROM partner_brand pb WHERE pb.logo_media_id = m.id)
             """,
             nativeQuery = true)
     Page<MediaAsset> findUnusedAssets(Pageable pageable);
