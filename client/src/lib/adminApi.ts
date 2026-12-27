@@ -13,6 +13,8 @@ import type {
   LeadStatus,
   MediaAsset,
   PagedResponse,
+  PartnerBrand,
+  PartnerBrandInput,
   ProjectDetail,
   ProjectSummary,
   ProjectUpsertInput,
@@ -345,4 +347,31 @@ export function listAdminAiSessions(page = 0, size = 20, signal?: AbortSignal) {
 
 export function getAdminAiSessionDetail(id: number, signal?: AbortSignal) {
   return adminFetch<AiSessionDetail>(`/api/v1/admin/ai/sessions/${id}`, { signal });
+}
+
+// ===== Partner Brands =====
+
+export function listAdminBrands(page = 0, size = 50, signal?: AbortSignal) {
+  return adminFetch<PagedResponse<PartnerBrand>>(
+    `/api/v1/admin/brands?page=${page}&size=${size}`,
+    { signal }
+  );
+}
+
+export function createAdminBrand(input: PartnerBrandInput) {
+  return adminFetch<PartnerBrand>('/api/v1/admin/brands', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateAdminBrand(id: number, input: PartnerBrandInput) {
+  return adminFetch<PartnerBrand>(`/api/v1/admin/brands/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteAdminBrand(id: number) {
+  return adminFetch<void>(`/api/v1/admin/brands/${id}`, { method: 'DELETE' });
 }

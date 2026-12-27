@@ -6,6 +6,7 @@ import { AiAssistantManager } from '../components/admin/AiAssistantManager';
 import { AnalyticsOverview } from '../components/admin/AnalyticsOverview';
 import { LeadsManager } from '../components/admin/LeadsManager';
 import { MediaManager } from '../components/admin/MediaManager';
+import { PartnerBrandsManager } from '../components/admin/PartnerBrandsManager';
 import { ProjectsManager } from '../components/admin/ProjectsManager';
 import { TeamManager } from '../components/admin/TeamManager';
 import { TestimonialsManager } from '../components/admin/TestimonialsManager';
@@ -32,15 +33,16 @@ import { ApiError } from '../lib/api';
 import type { AdminUser, LeadChannel } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 
-type AdminTab = 'overview' | 'projects' | 'team' | 'testimonials' | 'leads' | 'ai' | 'media';
+type AdminTab = 'overview' | 'projects' | 'team' | 'testimonials' | 'brands' | 'leads' | 'ai' | 'media';
 
 const ADMIN_TABS: readonly { id: AdminTab; code: string; label: string; utility?: boolean }[] = [
   { id: 'overview', code: '00', label: 'Analytics' },
   { id: 'projects', code: '01', label: 'Projects' },
   { id: 'team', code: '02', label: 'Team' },
   { id: 'testimonials', code: '03', label: 'Testimonials' },
-  { id: 'leads', code: '04', label: 'Leads Inbox' },
-  { id: 'ai', code: '05', label: 'AI Assistant' },
+  { id: 'brands', code: '04', label: 'Partner Brands' },
+  { id: 'leads', code: '05', label: 'Leads Inbox' },
+  { id: 'ai', code: '06', label: 'AI Assistant' },
   { id: 'media', code: 'Utility', label: 'Media Storage', utility: true },
 ];
 
@@ -50,6 +52,7 @@ function resolveAdminTab(rawTab: string | null): AdminTab {
     rawTab === 'projects' ||
     rawTab === 'team' ||
     rawTab === 'testimonials' ||
+    rawTab === 'brands' ||
     rawTab === 'leads' ||
     rawTab === 'ai' ||
     rawTab === 'media'
@@ -228,6 +231,7 @@ export default function AdminPortalPage() {
               {activeTab === 'projects' && <ProjectsManager />}
               {activeTab === 'team' && <TeamManager />}
               {activeTab === 'testimonials' && <TestimonialsManager />}
+              {activeTab === 'brands' && <PartnerBrandsManager />}
               {activeTab === 'leads' && <LeadsManager />}
               {activeTab === 'ai' && <AiAssistantManager />}
               {activeTab === 'media' && <MediaManager />}
