@@ -6,6 +6,7 @@ import type {
   LeadRequest,
   LeadSubmissionResponse,
   PagedResponse,
+  PartnerBrand,
   ProjectDetail,
   ProjectSummary,
   TeamMember,
@@ -101,6 +102,10 @@ export function fetchTeamRoles(signal?: AbortSignal) {
 export function fetchTestimonials(featured?: boolean, signal?: AbortSignal) {
   const qs = featured !== undefined ? `?featured=${featured}` : '';
   return apiFetch<Testimonial[]>(`/api/v1/testimonials${qs}`, { signal });
+}
+
+export function fetchBrands(signal?: AbortSignal) {
+  return apiFetch<PartnerBrand[]>('/api/v1/brands', { signal });
 }
 
 export function submitLead(payload: LeadRequest) {

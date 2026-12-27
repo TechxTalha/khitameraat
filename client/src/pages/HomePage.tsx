@@ -15,9 +15,10 @@ import { EngineeringProjectShowcase } from '../components/EngineeringProjectShow
 import { HeroArchitecturalBackdrop } from '../components/HeroArchitecturalBackdrop';
 import { HomeConsultationPopup } from '../components/HomeConsultationPopup';
 import { PageMeta } from '../components/PageMeta';
+import { PartnerBrandsMarqueeSection } from '../components/PartnerBrandsMarqueeSection';
 import { PracticeManifestoBackdrop } from '../components/PracticeManifestoBackdrop';
 import { StatusNotice } from '../components/StatusNotice';
-import { fetchProjects, fetchTestimonials } from '../lib/api';
+import { fetchBrands, fetchProjects, fetchTestimonials } from '../lib/api';
 import { selectHomepageTestimonials } from '../lib/testimonials';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
@@ -137,7 +138,10 @@ export function HomePage() {
     fetchTestimonials(undefined, signal)
   );
 
+  const brandsQuery = useAsyncQuery('home-partner-brands', (signal) => fetchBrands(signal));
+
   const featuredProjects = projectsQuery.data?.content ?? [];
+  const brands = brandsQuery.data ?? [];
 
   const safeHeroPlateIdx = heroPlateIdx % HERO_ATELIER_PLATES.length;
   const activeHeroPlate = HERO_ATELIER_PLATES[safeHeroPlateIdx];
@@ -704,6 +708,9 @@ export function HomePage() {
           totalStoriesCount={reviews.length}
         />
       )}
+
+      {/* ── COLLABORATING BRANDS MOVING STRIP (AUTO-HIDDEN WHEN EMPTY) ── */}
+      {!brandsQuery.error && brands.length > 0 && <PartnerBrandsMarqueeSection brands={brands} />}
 
       {/* ── SCULPTURAL SPLIT CLOSING COMMISSION ATELIER ── */}
       <ClosingConsultationSection />

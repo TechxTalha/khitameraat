@@ -366,3 +366,21 @@ export interface AiMessageRecord {
 export interface AiSessionDetail extends AiSessionSummary {
   messages: AiMessageRecord[];
 }
+
+export interface PartnerBrand {
+  id: number;
+  name: string;
+  websiteUrl: string | null;
+  logo: MediaAsset | null;
+  displayOrder: number;
+  published: boolean;
+  updatedAt: string;
+}
+
+export interface PartnerBrandInput {
+  name: string;
+  websiteUrl?: string;
+  logoMediaId: number;
+  displayOrder: number;
+  published: boolean;
+}
