@@ -15,6 +15,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
+import { SERVICES_PAGE_JSONLD } from '../lib/seo';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
 const DISCIPLINES = [
@@ -211,6 +212,9 @@ export function ServicesPage() {
         title="Services"
         description="Explore KHI Tameraat services: residential and commercial construction, renovation and remodeling, and architectural 3D design all across Punjab."
         canonicalPath="/services"
+        ogImage="/images/service-design.jpg"
+        ogImageAlt="3D architectural design and turnkey construction planning by KHI Tameraat"
+        jsonLd={SERVICES_PAGE_JSONLD}
       />
 
       {/* Sculptural Split Masthead With Subtle Drafting Blueprint Backdrop */}

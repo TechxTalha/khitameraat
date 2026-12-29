@@ -15,6 +15,7 @@ import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchProjectBySlug, mediaUrl } from '../lib/api';
+import { ORGANIZATION_ID, SITE_ORIGIN, buildBreadcrumbJsonLd, toAbsoluteSeoUrl } from '../lib/seo';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -64,6 +65,12 @@ export function ProjectDetailPage() {
   if (query.error || !project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <PageMeta
+          title="Project Not Found"
+          description="This architectural project dossier could not be found on khitameraat.com."
+          canonicalPath={slug ? `/projects/${slug}` : '/projects'}
+          noindex
+        />
         <StatusNotice
           variant="error"
           title="Project not found"
@@ -84,6 +91,11 @@ export function ProjectDetailPage() {
   }
 
   const activePhoto = lightboxIdx !== null ? gallery[lightboxIdx] : null;
+  const projectCoverUrl = project.coverImage
+    ? mediaUrl(project.coverImage.url)
+    : gallery[0]?.media
+      ? mediaUrl(gallery[0].media.url)
+      : undefined;
 
   return (
     <div className="bg-brand-50">
@@ -91,6 +103,29 @@ export function ProjectDetailPage() {
         title={project.title}
         description={project.summary}
         canonicalPath={`/projects/${project.slug}`}
+        ogImage={projectCoverUrl}
+        ogImageAlt={`${project.title}${project.location ? ` in ${project.location}` : ''} — KHI Tameraat`}
+        ogType="article"
+        jsonLd={[
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Projects', path: '/projects' },
+            { name: project.title, path: `/projects/${project.slug}` },
+          ]),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CreativeWork',
+            name: project.title,
+            description: project.summary,
+            url: `${SITE_ORIGIN}/projects/${project.slug}`,
+            ...(projectCoverUrl ? { image: toAbsoluteSeoUrl(projectCoverUrl) } : {}),
+            ...(project.location
+              ? { contentLocation: { '@type': 'Place', name: project.location } }
+              : {}),
+            ...(project.completionYear ? { dateCreated: String(project.completionYear) } : {}),
+            creator: { '@id': ORGANIZATION_ID },
+          },
+        ]}
       />
 
       {/* Panoramic Hero Masthead */}

@@ -6,6 +6,7 @@ import { PageMeta } from '../components/PageMeta';
 import { ProjectCard } from '../components/ProjectCard';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchProjects } from '../lib/api';
+import { PROJECTS_PAGE_JSONLD } from '../lib/seo';
 import type { ProjectCategory, ProjectStatus } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
@@ -87,6 +88,9 @@ export function ProjectsPage() {
         title="Portfolio & Built Projects"
         description="Explore completed residential houses, educational complexes, and architectural builds delivered by KHI Tameraat all across Punjab."
         canonicalPath="/projects"
+        ogImage="/images/hero-residence.jpg"
+        ogImageAlt="Completed custom residential villa portfolio by KHI Tameraat in Punjab"
+        jsonLd={PROJECTS_PAGE_JSONLD}
       />
 
       {/* Sculptural Architectural Masthead */}

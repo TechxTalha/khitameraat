@@ -115,6 +115,7 @@ export default function AdminPortalPage() {
         title="Admin Portal"
         description="KHI Tameraat content management portal."
         canonicalPath="/admin"
+        noindex
       />
 
       {!hasToken || (error && !loggedInUser) ? (

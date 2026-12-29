@@ -6,6 +6,7 @@ import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchTestimonials } from '../lib/api';
+import { TESTIMONIALS_PAGE_JSONLD } from '../lib/seo';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
@@ -35,6 +36,9 @@ export function TestimonialsPage() {
         title="Client Testimonials"
         description="Read verified client reviews for KHI Tameraat residential construction, commercial plazas, and home renovations."
         canonicalPath="/testimonials"
+        ogImage="/images/execution-handover.jpg"
+        ogImageAlt="Client handover and verified homeowner reviews for KHI Tameraat"
+        jsonLd={TESTIMONIALS_PAGE_JSONLD}
       />
 
       {/* Sculptural Split Masthead */}

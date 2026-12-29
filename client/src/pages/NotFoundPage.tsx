@@ -1,9 +1,16 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PageMeta } from '../components/PageMeta';
 
 export function NotFoundPage() {
   return (
     <section className="mx-auto flex max-w-4xl flex-col items-center px-4 py-32 text-center sm:px-6">
+      <PageMeta
+        title="Page Not Found"
+        description="The requested page could not be found on khitameraat.com."
+        canonicalPath="/404"
+        noindex
+      />
       <p className="font-display text-3xl italic text-brand-700">404</p>
       <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight text-stone-900 sm:text-6xl">
         Page Not Found

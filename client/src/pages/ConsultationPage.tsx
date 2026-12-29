@@ -5,6 +5,7 @@ import { FreeConsultationForm } from '../components/FreeConsultationForm';
 import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { trackSiteEvent } from '../lib/analytics';
+import { CONSULTATION_PAGE_JSONLD } from '../lib/seo';
 import { useGsapReveal } from '../lib/useGsapReveal';
 
 const CONSULTATION_GUIDES = [
@@ -42,6 +43,9 @@ export function ConsultationPage() {
         title="Free Civil Consultation | WhatsApp & Phone"
         description="Request a free civil engineering consultation by WhatsApp or phone across Punjab with KHI Tameraat (PVT) LTD."
         canonicalPath="/consultation"
+        ogImage="/images/consultation-brief.jpg"
+        ogImageAlt="Free civil engineering and residential plot consultation with KHI Tameraat"
+        jsonLd={CONSULTATION_PAGE_JSONLD}
       />
 
       {/* Sculptural Split Masthead */}

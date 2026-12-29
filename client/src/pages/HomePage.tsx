@@ -19,6 +19,7 @@ import { PartnerBrandsMarqueeSection } from '../components/PartnerBrandsMarqueeS
 import { PracticeManifestoBackdrop } from '../components/PracticeManifestoBackdrop';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchBrands, fetchProjects, fetchTestimonials } from '../lib/api';
+import { HOME_PAGE_JSONLD } from '../lib/seo';
 import { selectHomepageTestimonials } from '../lib/testimonials';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
@@ -163,6 +164,7 @@ export function HomePage() {
         title="KHI Tameraat (PVT) LTD | Architecture, Engineering & Construction"
         description="Building Dreams, Creating Realities. KHI Tameraat delivers bespoke residential homes, commercial buildings, renovation, and 3D architectural design all across Punjab."
         canonicalPath="/"
+        jsonLd={HOME_PAGE_JSONLD}
       />
 
       {/* ── ARTISTIC LOGO-CROWN & PITCHED-GABLE TRIPTYCH HERO (Fills 100vh above Marquee cleanly at 100% zoom) ── */}

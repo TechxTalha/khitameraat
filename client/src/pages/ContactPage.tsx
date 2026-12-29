@@ -5,6 +5,7 @@ import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { trackSiteEvent } from '../lib/analytics';
 import { ApiError, submitLead } from '../lib/api';
+import { CONTACT_PAGE_JSONLD } from '../lib/seo';
 import { useGsapReveal } from '../lib/useGsapReveal';
 import { useTurnstileWidget } from '../lib/useTurnstileWidget';
 
@@ -111,6 +112,9 @@ export function ContactPage() {
         title="Contact & Studio Inquiry"
         description="Reach KHI Tameraat (PVT) LTD in Satellite Town, Rawalpindi for general construction queries, collaborations, architectural advice, or turnkey consultations."
         canonicalPath="/contact"
+        ogImage="/images/studio-consultation.jpg"
+        ogImageAlt="Contact KHI Tameraat Rawalpindi architecture and civil engineering office"
+        jsonLd={CONTACT_PAGE_JSONLD}
       />
 
       {/* Sculptural Split Masthead */}

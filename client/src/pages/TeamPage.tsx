@@ -14,6 +14,7 @@ import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
 import { fetchTeam, fetchTeamRoles, mediaUrl } from '../lib/api';
+import { ABOUT_PAGE_JSONLD } from '../lib/seo';
 import type { TeamMember } from '../lib/types';
 import { useAsyncQuery } from '../lib/useAsyncQuery';
 import { useGsapReveal } from '../lib/useGsapReveal';
@@ -377,6 +378,9 @@ export function TeamPage() {
         title="About Us"
         description="Discover KHI Tameraat (PVT) LTD — our vision, mission, goal, leadership directors, and engineering practice shaping Pakistan."
         canonicalPath="/about"
+        ogImage="/images/execution-architecture.jpg"
+        ogImageAlt="KHI Tameraat leadership, engineering charter, and architectural studio practice"
+        jsonLd={ABOUT_PAGE_JSONLD}
       />
 
       {/* Flagship Company Masthead */}
