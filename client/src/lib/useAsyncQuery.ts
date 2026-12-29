@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { getInitialQueryData, updateClientSsrData } from './ssrData';
 
 interface QueryState<T> {
   resolvedKey: string;
@@ -13,12 +14,14 @@ export function useAsyncQuery<T>(
 ) {
   const [nonce, setNonce] = useState(0);
   const fullKey = `${queryKey}::${nonce}`;
+  const initialData = enabled && nonce === 0 ? getInitialQueryData<T>(queryKey) : undefined;
+  const hasInitialData = initialData !== undefined;
 
-  const [state, setState] = useState<QueryState<T>>({
-    resolvedKey: '',
-    data: null,
-    error: null,
-  });
+  const [state, setState] = useState<QueryState<T>>(() =>
+    initialData !== undefined
+      ? { resolvedKey: fullKey, data: initialData, error: null }
+      : { resolvedKey: '', data: null, error: null }
+  );
 
   useEffect(() => {
     if (!enabled) return;
@@ -27,12 +30,17 @@ export function useAsyncQuery<T>(
     fetcher(controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
+          updateClientSsrData(queryKey, data);
           setState({ resolvedKey: fullKey, data, error: null });
         }
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         if (!controller.signal.aborted) {
+          // Preserve valid SSR-hydrated content if background revalidation transiently fails
+          if (hasInitialData) {
+            return;
+          }
           const message = err instanceof Error ? err.message : 'Unable to load data.';
           setState({ resolvedKey: fullKey, data: null, error: message });
         }
@@ -44,10 +52,14 @@ export function useAsyncQuery<T>(
 
   const retry = useCallback(() => setNonce((n) => n + 1), []);
 
-  const loading = enabled && state.resolvedKey !== fullKey;
+  const isStateResolved = state.resolvedKey === fullKey;
+  const data = isStateResolved ? state.data : (initialData ?? null);
+  const error = isStateResolved ? state.error : null;
+  const loading = enabled && !isStateResolved && !hasInitialData;
+
   return {
-    data: state.resolvedKey === fullKey ? state.data : null,
-    error: state.resolvedKey === fullKey ? state.error : null,
+    data,
+    error,
     loading,
     retry,
   };
