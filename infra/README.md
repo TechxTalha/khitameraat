@@ -79,4 +79,18 @@ Add a daily 3:00 AM backup cron job (`sudo crontab -e`) with MySQL credentials i
 0 3 * * * /opt/khitameraat/repo/infra/scripts/backup.sh >> /var/log/khitameraat-backup.log 2>&1
 ```
 
-> **Initial content & first-login reminder:** On a fresh database, Flyway `V1`–`V12` and the bundled content seeder (`SEED_ENABLED=true` by default) automatically populate the 5 portfolio projects, 10 team members, 5 role categories, 6 featured testimonials, and baseline AI Advisor training settings from bundled offline assets (zero test data, zero external fetch needed). After first boot, immediately log in as `sadmin` / `admin` and rotate default passwords via `/admin` -> Password.
+## 6. Post-Deploy Production SEO Verification
+
+After TLS is issued with Certbot:
+
+1. Uncomment `add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;` in `infra/nginx/khitameraat.conf`, run `sudo nginx -t && sudo systemctl reload nginx`.
+2. Re-run `./infra/scripts/deploy.sh` once backend is up on `:8080` so `prerender.mjs` hydrates live projects, team, testimonials, and partner brands directly into `/var/www/khitameraat/*.html`.
+3. Verify live HTTP & crawler responses from shell:
+   - `curl -I https://khitameraat.com/` -> `301` to `https://www.khitameraat.com/`
+   - `curl -I https://www.khitameraat.com/team` -> `301` to `https://www.khitameraat.com/about`
+   - `curl -I https://www.khitameraat.com/admin` -> includes `X-Robots-Tag: noindex, nofollow`
+   - `curl -I https://www.khitameraat.com/non-existent-path` -> HTTP `404` with `X-Robots-Tag: noindex, nofollow`
+   - `curl -fsS https://www.khitameraat.com/robots.txt` & `https://www.khitameraat.com/sitemap.xml`
+4. Submit `https://www.khitameraat.com/sitemap.xml` in Google Search Console, verify rich snippets in Google Rich Results Test (`HomeAndConstructionBusiness`, `CreativeWork`, `Service`, `Review`, `BreadcrumbList`), and ensure the Google Business Profile (`Office # 431, Block D, Satellite Town, Rawalpindi`) links to `https://www.khitameraat.com`.
+
+> **Initial content & first-login reminder:** On a fresh database, Flyway `V1`–`V13` and the bundled content seeder (`SEED_ENABLED=true` by default) automatically populate the 5 portfolio projects, 10 team members, 5 role categories, 6 featured testimonials, and baseline AI Advisor training settings from bundled offline assets (zero test data, zero external fetch needed). After first boot, immediately log in as `sadmin` / `admin` and rotate default passwords via `/admin` -> Password.
