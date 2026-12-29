@@ -17,9 +17,9 @@ public class SeoController {
 
     private static final List<String> STATIC_ROUTES = List.of(
             "/",
+            "/about",
             "/services",
             "/projects",
-            "/team",
             "/testimonials",
             "/consultation",
             "/contact"

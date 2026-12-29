@@ -45,7 +45,7 @@ public class AiChatService {
     );
 
     private static final List<String> ALLOWED_NAV_PREFIXES = List.of(
-            "/", "/services", "/projects", "/team", "/testimonials", "/consultation", "/contact"
+            "/", "/about", "/services", "/projects", "/team", "/testimonials", "/consultation", "/contact"
     );
 
     private static final List<String> SUPPORT_KEYWORDS = List.of(
@@ -313,7 +313,7 @@ public class AiChatService {
                 .limit(10)
                 .toList();
         if (!publishedTeam.isEmpty()) {
-            sb.append("Published Leadership & Team:\n");
+            sb.append("Published Practice Leadership & Directors (page /about):\n");
             for (TeamMember m : publishedTeam) {
                 sb.append("- ").append(m.getName()).append(" (").append(m.getRoleTitle()).append(")\n");
             }
@@ -333,7 +333,7 @@ public class AiChatService {
                    - WHATSAPP_SUPPORT: when the user wants human support, live WhatsApp chat, or instant inquiry (set target="+923121955286", whatsappMessage="Concise message summarizing what the user asked").
                    - CALLBACK_FORM: when the user asks about prices/quotes/rates, site visits, or wants a civil engineer to call them back (set prefillScope to "Home Build", "Grey Structure", "Commercial", or "Renovation").
                    - CALL_SUPPORT: when the user asks for a phone number or direct call (set target="+923121955286").
-                   - NAVIGATE_PAGE: only use valid routes from /, /services, /projects, /projects/<slug>, /team, /testimonials, /consultation, /contact.
+                   - NAVIGATE_PAGE: only use valid routes from /, /about, /services, /projects, /projects/<slug>, /testimonials, /consultation, /contact.
                 """);
         return sb.toString();
     }
@@ -667,35 +667,36 @@ public class AiChatService {
             );
         }
 
-        if (containsAny(lower, List.of("team", "ceo", "director", "founder", "leadership", "staff", "architects", "who runs"))) {
+        if (containsAny(lower, List.of("vision", "mission", "goal", "company", "about", "team", "ceo", "director", "founder", "leadership", "staff", "architects", "who runs", "who leads"))) {
             List<TeamMember> team = teamRepository.findAll().stream()
                     .filter(TeamMember::isPublished)
                     .sorted(Comparator.comparingInt(TeamMember::getDisplayOrder))
                     .limit(4)
                     .toList();
+            StringBuilder reply = new StringBuilder(romanUrdu
+                    ? "KHI Tameraat (PVT) LTD (est. 2010) ka maqsad zimmedar construction aur transparency ke zariye behtar Pakistan banana hai — jo aane wali naslon ke liye ek behtar misaal bane."
+                    : "**Our Vision:** To shape a better Pakistan through thoughtful development, responsible construction, and spaces that inspire future generations.\n**Our Mission:** To bring transparency, innovation, technical excellence, and accessibility to modern construction while creating lasting value.\n**Our Goal:** To create more than structures — building opportunities, strengthening communities, and leaving a proud legacy.");
             if (!team.isEmpty()) {
-                StringBuilder reply = new StringBuilder(romanUrdu
-                        ? "KHI Tameraat ki leadership aur engineering team mein shamil hain:\n"
-                        : "Our practice is led by seasoned architects, engineers, and project directors including:\n");
+                reply.append(romanUrdu ? "\n\nHamari leadership:\n" : "\n\nPractice Leadership:\n");
                 for (TeamMember m : team) {
                     reply.append("• **").append(m.getName()).append("** — ").append(m.getRoleTitle()).append("\n");
                 }
-                actions.add(new AiActionDto(
-                        AiActionType.NAVIGATE_PAGE,
-                        "Meet Full Team",
-                        null,
-                        "/team",
-                        null,
-                        null
-                ));
-                return new StructuredAiOutput(
-                        reply.toString().trim(),
-                        "TEAM_INQUIRY",
-                        truncate(userMessage, 160),
-                        List.of("Explore completed projects"),
-                        actions
-                );
             }
+            actions.add(new AiActionDto(
+                    AiActionType.NAVIGATE_PAGE,
+                    "About KHI Tameraat",
+                    null,
+                    "/about",
+                    null,
+                    null
+            ));
+            return new StructuredAiOutput(
+                    reply.toString().trim(),
+                    "COMPANY_OVERVIEW",
+                    truncate(userMessage, 160),
+                    List.of("Explore completed projects"),
+                    actions
+            );
         }
 
         if (containsAny(lower, List.of("overseas", "abroad", "dubai", "uk", "saudi", "usa", "canada", "expat", "bahar"))) {
