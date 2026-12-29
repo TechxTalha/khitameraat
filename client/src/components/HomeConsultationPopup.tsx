@@ -147,7 +147,7 @@ export function HomeConsultationPopup() {
             <div className="drop-shadow-[0_20px_34px_rgba(24,32,25,0.14)]">
               <div className="clip-gable-portal relative aspect-[16/11] w-full overflow-hidden bg-brand-950 sm:aspect-[4/3] md:aspect-[3/4]">
                 <img
-                  src="/images/consultation-brief.jpg"
+                  src="/images/consultation-brief.webp"
                   alt="Forest-olive architectural consultation brief folio with specification sheets, CAD floor plan, and brass drafting pen on travertine desk"
                   className="h-full w-full object-cover object-[50%_72%] md:object-center"
                 />

@@ -378,7 +378,7 @@ export function TeamPage() {
         title="About Us"
         description="Discover KHI Tameraat (PVT) LTD — our vision, mission, goal, leadership directors, and engineering practice shaping Pakistan."
         canonicalPath="/about"
-        ogImage="/images/execution-architecture.jpg"
+        ogImage="/images/execution-architecture.webp"
         ogImageAlt="KHI Tameraat leadership, engineering charter, and architectural studio practice"
         jsonLd={ABOUT_PAGE_JSONLD}
       />

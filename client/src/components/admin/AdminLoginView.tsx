@@ -43,7 +43,7 @@ export function AdminLoginView({ onSuccess }: AdminLoginViewProps) {
       {/* Left Half: Full-Height Architectural Atelier Canvas */}
       <div className="relative flex min-h-[220px] flex-col justify-between overflow-hidden bg-brand-950 p-6 text-white sm:min-h-[280px] sm:p-12 lg:col-span-6 lg:min-h-screen lg:p-14">
         <img
-          src="/images/studio-consultation.jpg"
+          src="/images/studio-consultation.webp"
           alt="KHI Tameraat consultation atelier table and architectural scale model"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-30"
         />

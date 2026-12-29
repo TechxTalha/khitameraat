@@ -36,7 +36,7 @@ export function TestimonialsPage() {
         title="Client Testimonials"
         description="Read verified client reviews for KHI Tameraat residential construction, commercial plazas, and home renovations."
         canonicalPath="/testimonials"
-        ogImage="/images/execution-handover.jpg"
+        ogImage="/images/execution-handover.webp"
         ogImageAlt="Client handover and verified homeowner reviews for KHI Tameraat"
         jsonLd={TESTIMONIALS_PAGE_JSONLD}
       />

@@ -112,7 +112,7 @@ export function ContactPage() {
         title="Contact & Studio Inquiry"
         description="Reach KHI Tameraat (PVT) LTD in Satellite Town, Rawalpindi for general construction queries, collaborations, architectural advice, or turnkey consultations."
         canonicalPath="/contact"
-        ogImage="/images/studio-consultation.jpg"
+        ogImage="/images/studio-consultation.webp"
         ogImageAlt="Contact KHI Tameraat Rawalpindi architecture and civil engineering office"
         jsonLd={CONTACT_PAGE_JSONLD}
       />
@@ -533,7 +533,7 @@ export function ContactPage() {
               <div className="border border-sand-border bg-white p-2 shadow-[0_20px_46px_-24px_rgba(24,32,25,0.2)] sm:p-2.5">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-950">
                   <img
-                    src="/images/studio-consultation.jpg"
+                    src="/images/studio-consultation.webp"
                     alt="KHI Tameraat consultation studio table with architectural blueprints, limestone villa scale model, and stone finishes"
                     loading="lazy"
                     className="h-full w-full object-cover object-center"

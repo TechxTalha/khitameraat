@@ -25,7 +25,7 @@ const DISCIPLINES = [
     plateCode: '01',
     title: 'Construction Services',
     subtitle: 'From Foundation to Finish',
-    image: '/images/service-construction.jpg',
+    image: '/images/service-construction.webp',
     imageAlt:
       'Multi-storey RCC frame and red kiln brickwork construction site delivered by KHI Tameraat',
     summary:
@@ -44,7 +44,7 @@ const DISCIPLINES = [
     plateCode: '02',
     title: 'Renovation & Remodeling',
     subtitle: 'Transform Existing Spaces',
-    image: '/images/service-renovation.jpg',
+    image: '/images/service-renovation.webp',
     imageAlt:
       'Remodeled living room with fluted walnut cladding, travertine hearth, and bronze sliders',
     summary:
@@ -63,7 +63,7 @@ const DISCIPLINES = [
     plateCode: '03',
     title: 'Architectural & 3D Design',
     subtitle: 'Visualize Before Building',
-    image: '/images/service-design.jpg',
+    image: '/images/service-design.webp',
     imageAlt:
       'Architectural drafting studio desk with villa CAD plans, scale ruler, model, and material samples',
     summary:
@@ -87,7 +87,7 @@ const EXECUTION_PILLARS = [
     storyHeading: 'Every lasting home begins by reading the land beneath it.',
     description:
       'Before a single trench opens, our engineers survey plot elevations, mark chuna grid lines, study solar orientation, and lock an honest itemized BOQ aligned with municipal by-laws.',
-    image: '/images/service-survey.jpg',
+    image: '/images/service-survey.webp',
     imageAlt:
       'Level corner residential plot marked with chuna grid lines and an optical survey total station on tripod',
     imagePos: 'object-center',
@@ -102,7 +102,7 @@ const EXECUTION_PILLARS = [
     storyHeading: 'Space, light, and steel resolved long before formwork arrives.',
     description:
       'Architects and structural engineers coordinate floor plans, photorealistic 3D massing views, 60-grade rebar schedules, and concealed PPRC/electrical routing in unified submission sets.',
-    image: '/images/execution-architecture.jpg',
+    image: '/images/execution-architecture.webp',
     imageAlt:
       'Architectural studio workstation displaying a 3D villa render alongside rolled CAD drawings, scale model, and limestone swatches',
     imagePos: 'object-center',
@@ -117,7 +117,7 @@ const EXECUTION_PILLARS = [
     storyHeading: 'Daily resident engineering over steel, curing, and kiln brick.',
     description:
       'Resident civil engineers oversee every pour and masonry course on site—checking bar spacing, shuttering props, Class-A kiln brickwork, slump tests, and waterproof membrane curing.',
-    image: '/images/service-construction.jpg',
+    image: '/images/service-construction.webp',
     imageAlt:
       'Two-storey Pakistani residential villa in reinforced concrete frame, steel props, and Class-A kiln brick walls',
     imagePos: 'object-center',
@@ -132,7 +132,7 @@ const EXECUTION_PILLARS = [
     storyHeading: 'Pressure-tested systems and calm architectural living.',
     description:
       'PPRC pressure checks, electrical load balancing, facade finishes, joinery detailing, and a disciplined snag inspection ensure your keys are handed over personally on commitment.',
-    image: '/images/execution-handover.jpg',
+    image: '/images/execution-handover.webp',
     imageAlt:
       'Architect handing home keys and leather handover dossier to smiling homeowner on the travertine portico of a completed villa',
     imagePos: 'object-[50%_32%]',
@@ -149,7 +149,7 @@ const ASSURANCES = [
     text: 'Verified 60-grade steel, Class-A kiln brick, green PPRC pressure pipes, and natural stone tested and sampled before pouring.',
     standard: 'Certified Steel & Lab-Tested Mix',
     plateCaption: 'Verified site materials — Grade-60 steel, kiln brick, PPRC fittings & test cylinder',
-    image: '/images/quality-materials.jpg',
+    image: '/images/quality-materials.webp',
     imageAlt:
       'Construction materials bench showing Grade-60 deformed steel rebar, Class-A red kiln brick, green PPRC brass-valve fittings, concrete test cylinder, and honed travertine slab',
     imagePos: 'object-center',
@@ -162,7 +162,7 @@ const ASSURANCES = [
     text: 'Synchronized multi-storey shuttering, rebar fabrication, and finishing schedules eliminate idle site weeks and keep handovers predictable.',
     standard: 'Milestone-Gated Site Calendar',
     plateCaption: 'Staged Class-A kiln brick pallets, steel props & aligned slab shuttering',
-    image: '/images/quality-schedule.jpg',
+    image: '/images/quality-schedule.webp',
     imageAlt:
       'Organized Pakistani 1-Kanal residential construction site with neatly stacked kiln brick pallets, bundled steel, and aligned shuttering props',
     imagePos: 'object-center',
@@ -175,7 +175,7 @@ const ASSURANCES = [
     text: 'Qualified civil engineers remain stationed on site every day so steel ties, concrete cover, and masonry plumb match approved blueprints.',
     standard: 'Zero Deviation From Blueprints',
     plateCaption: 'Resident civil engineer inspecting 60-grade slab steel against shop drawings',
-    image: '/images/quality-engineering.jpg',
+    image: '/images/quality-engineering.webp',
     imageAlt:
       'Pakistani civil engineer in hard hat and safety vest holding blueprints while checking 60-grade slab steel ties',
     imagePos: 'object-[50%_22%]',
@@ -188,7 +188,7 @@ const ASSURANCES = [
     text: 'Honed travertine feature stone, seamless fluted walnut millwork, linear lighting coves, and passive daylight built to age gracefully.',
     standard: 'Climate-Responsive Detailing',
     plateCaption: 'Finished architectural interior in travertine cladding, walnut joinery & garden glass',
-    image: '/images/quality-craftsmanship.jpg',
+    image: '/images/quality-craftsmanship.webp',
     imageAlt:
       'Completed luxury interior showing travertine wall cladding, seamless fluted walnut cabinetry, cove lighting, and bronze glass opening onto green courtyard',
     imagePos: 'object-center',
@@ -212,7 +212,7 @@ export function ServicesPage() {
         title="Services"
         description="Explore KHI Tameraat services: residential and commercial construction, renovation and remodeling, and architectural 3D design all across Punjab."
         canonicalPath="/services"
-        ogImage="/images/service-design.jpg"
+        ogImage="/images/service-design.webp"
         ogImageAlt="3D architectural design and turnkey construction planning by KHI Tameraat"
         jsonLd={SERVICES_PAGE_JSONLD}
       />

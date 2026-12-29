@@ -43,7 +43,7 @@ export function ConsultationPage() {
         title="Free Civil Consultation | WhatsApp & Phone"
         description="Request a free civil engineering consultation by WhatsApp or phone across Punjab with KHI Tameraat (PVT) LTD."
         canonicalPath="/consultation"
-        ogImage="/images/consultation-brief.jpg"
+        ogImage="/images/consultation-brief.webp"
         ogImageAlt="Free civil engineering and residential plot consultation with KHI Tameraat"
         jsonLd={CONSULTATION_PAGE_JSONLD}
       />
@@ -291,7 +291,7 @@ export function ConsultationPage() {
               <div className="border border-sand-border bg-white p-2 shadow-[0_20px_46px_-24px_rgba(24,32,25,0.2)] sm:p-2.5">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-950">
                   <img
-                    src="/images/consultation-brief.jpg"
+                    src="/images/consultation-brief.webp"
                     alt="Forest-olive architectural consultation brief folio with CAD floor plans and brass pen"
                     loading="lazy"
                     className="h-full w-full object-cover object-center"

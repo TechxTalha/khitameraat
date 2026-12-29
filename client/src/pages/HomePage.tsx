@@ -30,19 +30,19 @@ const ArchitecturalBuildStage = lazy(
 
 const HERO_ATELIER_PLATES = [
   {
-    src: '/images/hero-residence.jpg',
+    src: '/images/hero-residence.webp',
     alt: '1-Kanal travertine residence courtyard with cedar louvers and water court',
     tag: 'Custom Residences',
     caption: 'Travertine courts & private living.',
   },
   {
-    src: '/images/hero-plaza.jpg',
+    src: '/images/hero-plaza.webp',
     alt: 'Contemporary multi-storey commercial plaza facade with sandstone piers',
     tag: 'Commercial Architecture',
     caption: 'Limestone piers & bronze curtain glazing.',
   },
   {
-    src: '/images/hero-interior.jpg',
+    src: '/images/hero-interior.webp',
     alt: 'Sunlit double-height residential living lounge and travertine staircase',
     tag: 'Interior Craft',
     caption: 'Cantilevered stone & sunlit volume.',
@@ -90,7 +90,7 @@ const SERVICE_DISCIPLINES = [
     subtitle: 'From Foundation to Finish',
     description:
       'Complete grey-structure engineering and luxury turnkey finishing for modern residences, farmhouses, educational campuses, and commercial plazas.',
-    image: '/images/service-construction.jpg',
+    image: '/images/service-construction.webp',
     focalClass: 'object-center',
     imageAlt: 'Multi-storey RCC frame and red kiln brickwork construction site by KHI Tameraat',
     specs: ['5 Marla to 2+ Kanal Villas', 'Commercial & Civic Builds', 'Resident Engineer Oversight'],
@@ -103,7 +103,7 @@ const SERVICE_DISCIPLINES = [
     subtitle: 'Transform Existing Spaces',
     description:
       'Structural modifications, contemporary elevation transformations, concealed MEP modernization, and warm interior fit-outs that renew existing buildings.',
-    image: '/images/service-renovation.jpg',
+    image: '/images/service-renovation.webp',
     focalClass: 'object-center',
     imageAlt: 'Remodeled living room with fluted walnut cladding, travertine hearth, and bronze sliders',
     specs: ['Facade & Elevation Uplifts', 'Structural Re-engineering', 'Custom Joinery & MEP'],
@@ -116,7 +116,7 @@ const SERVICE_DISCIPLINES = [
     subtitle: 'Visualize Before Building',
     description:
       'Thoughtful spatial planning, photorealistic 3D exterior and interior visualizations, municipal submission sets, and transparent itemized BOQ costing.',
-    image: '/images/service-design.jpg',
+    image: '/images/service-design.webp',
     focalClass: 'object-center',
     imageAlt: 'Architectural drafting studio desk with villa CAD plans, scale ruler, model, and material samples',
     specs: ['CDA, RDA & DHA Drawings', 'Photorealistic 3D Views', 'Structural & Itemized BOQ'],

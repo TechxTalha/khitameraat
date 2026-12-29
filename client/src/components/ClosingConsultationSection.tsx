@@ -101,7 +101,7 @@ export function ClosingConsultationSection() {
               <div className="drop-shadow-[0_22px_36px_rgba(24,32,25,0.12)]">
                 <div className="clip-gable-portal relative aspect-[3/4] overflow-hidden bg-travertine">
                   <img
-                    src="/images/studio-consultation.jpg"
+                    src="/images/studio-consultation.webp"
                     alt="KHI Tameraat consultation studio table holding architectural blueprints, limestone villa scale model, and brass and stone material samples"
                     loading="lazy"
                     data-reveal-photo

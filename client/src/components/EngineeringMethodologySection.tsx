@@ -19,7 +19,7 @@ const METHODOLOGY_STAGES: MethodologyStage[] = [
     title: 'Consultation & Feasibility',
     description:
       'On-site plot inspection, solar orientation analysis, municipal by-law guidance, and clear baseline costing before commitment.',
-    image: '/images/service-survey.jpg',
+    image: '/images/service-survey.webp',
     alt: 'Level residential corner plot in Pakistan marked with chuna grid lines and an optical survey total station on tripod',
     imagePosition: '50% 50%',
   },
@@ -29,7 +29,7 @@ const METHODOLOGY_STAGES: MethodologyStage[] = [
     title: 'Spatial & 3D Architecture',
     description:
       'Tailored floor layouts, massing elevations, and coordinated structural and MEP drawings prepared prior to excavation.',
-    image: '/images/service-design.jpg',
+    image: '/images/service-design.webp',
     alt: 'Architectural drafting studio desk with elevation sheets, brass scale, structural plans, and travertine material samples',
     imagePosition: '50% 50%',
     staggered: true,
@@ -40,7 +40,7 @@ const METHODOLOGY_STAGES: MethodologyStage[] = [
     title: 'Supervised Site Execution',
     description:
       'Daily civil oversight governing 60-grade rebar tying, RCC pours, slab curing, kiln brick masonry, and finish trades.',
-    image: '/images/service-construction.jpg',
+    image: '/images/service-construction.webp',
     alt: 'Multi-storey residential structure in reinforced concrete and kiln brick under active site supervision',
     imagePosition: '50% 50%',
   },
@@ -50,7 +50,7 @@ const METHODOLOGY_STAGES: MethodologyStage[] = [
     title: 'Testing & Final Handover',
     description:
       'PPRC pressure checks, electrical load balancing, waterproofing verification, snag clearance, and key handover on commitment.',
-    image: '/images/hero-residence.jpg',
+    image: '/images/hero-residence.webp',
     alt: 'Completed 1-Kanal travertine clad Pakistani courtyard residence framed with warm cedar louvers and reflecting pool',
     imagePosition: '50% 42%',
     staggered: true,

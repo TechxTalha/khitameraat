@@ -3,7 +3,7 @@ import { GOOGLE_REVIEWS } from '../data/googleReviews';
 export const SITE_ORIGIN = 'https://www.khitameraat.com';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
-export const DEFAULT_OG_IMAGE = '/images/homepageimage.jpg';
+export const DEFAULT_OG_IMAGE = '/images/homepageimage.webp';
 export const DEFAULT_OG_IMAGE_ALT =
   'KHI Tameraat (PVT) LTD luxury residential architecture and civil construction in Punjab';
 

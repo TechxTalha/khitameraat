@@ -6,7 +6,7 @@ const clientRoot = process.cwd();
 const distDir = path.join(clientRoot, 'dist');
 const ssrDir = path.join(clientRoot, 'dist-ssr');
 const siteOrigin = 'https://www.khitameraat.com';
-const defaultOgImage = '/images/homepageimage.jpg';
+const defaultOgImage = '/images/homepageimage.webp';
 const defaultOgImageAlt =
   'KHI Tameraat (PVT) LTD luxury residential architecture and civil construction in Punjab';
 

@@ -39,7 +39,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
     description:
       'Explore KHI Tameraat services: residential and commercial construction, renovation and remodeling, and architectural 3D design all across Punjab.',
     canonicalPath: '/services',
-    ogImage: '/images/service-design.jpg',
+    ogImage: '/images/service-design.webp',
     ogImageAlt: '3D architectural design and turnkey construction planning by KHI Tameraat',
     jsonLd: SERVICES_PAGE_JSONLD,
   },
@@ -48,7 +48,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
     description:
       'Explore completed residential houses, educational complexes, and architectural builds delivered by KHI Tameraat all across Punjab.',
     canonicalPath: '/projects',
-    ogImage: '/images/hero-residence.jpg',
+    ogImage: '/images/hero-residence.webp',
     ogImageAlt: 'Completed custom residential villa portfolio by KHI Tameraat in Punjab',
     jsonLd: PROJECTS_PAGE_JSONLD,
   },
@@ -57,7 +57,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
     description:
       'Discover KHI Tameraat (PVT) LTD — our vision, mission, goal, leadership directors, and engineering practice shaping Pakistan.',
     canonicalPath: '/about',
-    ogImage: '/images/execution-architecture.jpg',
+    ogImage: '/images/execution-architecture.webp',
     ogImageAlt: 'KHI Tameraat leadership, engineering charter, and architectural studio practice',
     jsonLd: ABOUT_PAGE_JSONLD,
   },
@@ -66,7 +66,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
     description:
       'Read verified client reviews for KHI Tameraat residential construction, commercial plazas, and home renovations.',
     canonicalPath: '/testimonials',
-    ogImage: '/images/execution-handover.jpg',
+    ogImage: '/images/execution-handover.webp',
     ogImageAlt: 'Client handover and verified homeowner reviews for KHI Tameraat',
     jsonLd: TESTIMONIALS_PAGE_JSONLD,
   },
@@ -75,7 +75,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
     description:
       'Reach KHI Tameraat (PVT) LTD in Satellite Town, Rawalpindi for general construction queries, collaborations, architectural advice, or turnkey consultations.',
     canonicalPath: '/contact',
-    ogImage: '/images/studio-consultation.jpg',
+    ogImage: '/images/studio-consultation.webp',
     ogImageAlt: 'Contact KHI Tameraat Rawalpindi architecture and civil engineering office',
     jsonLd: CONTACT_PAGE_JSONLD,
   },
@@ -84,7 +84,7 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
     description:
       'Request a free civil engineering consultation by WhatsApp or phone across Punjab with KHI Tameraat (PVT) LTD.',
     canonicalPath: '/consultation',
-    ogImage: '/images/consultation-brief.jpg',
+    ogImage: '/images/consultation-brief.webp',
     ogImageAlt: 'Free civil engineering and residential plot consultation with KHI Tameraat',
     jsonLd: CONSULTATION_PAGE_JSONLD,
   },

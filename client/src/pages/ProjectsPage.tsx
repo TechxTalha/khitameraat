@@ -88,7 +88,7 @@ export function ProjectsPage() {
         title="Portfolio & Built Projects"
         description="Explore completed residential houses, educational complexes, and architectural builds delivered by KHI Tameraat all across Punjab."
         canonicalPath="/projects"
-        ogImage="/images/hero-residence.jpg"
+        ogImage="/images/hero-residence.webp"
         ogImageAlt="Completed custom residential villa portfolio by KHI Tameraat in Punjab"
         jsonLd={PROJECTS_PAGE_JSONLD}
       />
