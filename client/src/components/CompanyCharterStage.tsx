@@ -169,21 +169,61 @@ function CharterGeometricEmblem({ id }: { id: CharterPillar['id'] }) {
   );
 }
 
+interface CardMotionControls {
+  rotX: gsap.QuickToFunc;
+  rotY: gsap.QuickToFunc;
+  moveX: gsap.QuickToFunc;
+  moveY: gsap.QuickToFunc;
+  liftZ: gsap.QuickToFunc;
+}
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
 /**
- * Symmetric 3-column animated dark architectural charter with centered typography and geometric emblems.
+ * Symmetric 3-column animated dark architectural charter where cards move and rotate facing the cursor.
  */
 export function CompanyCharterStage() {
   const sectionRef = useRef<HTMLElement>(null);
+  const cardElsRef = useRef<(HTMLElement | null)[]>([]);
+  const spotElsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const motionControlsRef = useRef<(CardMotionControls | null)[]>([]);
+  const canTiltRef = useRef(false);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
+    const resetCards = () => {
+      motionControlsRef.current.forEach((ctrl, idx) => {
+        if (ctrl) {
+          ctrl.rotX(0);
+          ctrl.rotY(0);
+          ctrl.moveX(0);
+          ctrl.moveY(0);
+          ctrl.liftZ(0);
+        }
+        const spotEl = spotElsRef.current[idx];
+        if (spotEl) {
+          spotEl.style.opacity = '0';
+        }
+      });
+    };
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const syncMotionPreference = () => {
+      canTiltRef.current = motionQuery.matches;
+      if (!canTiltRef.current) {
+        resetCards();
+      }
+    };
+    syncMotionPreference();
+    motionQuery.addEventListener('change', syncMotionPreference);
+
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        const cards = gsap.utils.toArray<HTMLElement>('[data-charter-card]', section);
-        gsap.from(cards, {
+        const reveals = gsap.utils.toArray<HTMLElement>('[data-charter-reveal]', section);
+        gsap.from(reveals, {
           y: 26,
           opacity: 0,
           duration: 0.75,
@@ -195,6 +235,18 @@ export function CompanyCharterStage() {
             start: 'top 95%',
             once: true,
           },
+        });
+
+        motionControlsRef.current = cardElsRef.current.map((cardEl) => {
+          if (!cardEl) return null;
+          gsap.set(cardEl, { transformOrigin: 'center center' });
+          return {
+            rotX: gsap.quickTo(cardEl, 'rotateX', { duration: 0.35, ease: 'power2.out' }),
+            rotY: gsap.quickTo(cardEl, 'rotateY', { duration: 0.35, ease: 'power2.out' }),
+            moveX: gsap.quickTo(cardEl, 'x', { duration: 0.35, ease: 'power2.out' }),
+            moveY: gsap.quickTo(cardEl, 'y', { duration: 0.35, ease: 'power2.out' }),
+            liftZ: gsap.quickTo(cardEl, 'z', { duration: 0.35, ease: 'power2.out' }),
+          };
         });
 
         const strokes = gsap.utils.toArray<SVGGeometryElement>('[data-card-stroke]', section);
@@ -236,10 +288,81 @@ export function CompanyCharterStage() {
         );
       }, section);
 
-      return () => ctx.revert();
+      return () => {
+        motionControlsRef.current = [];
+        ctx.revert();
+      };
     });
 
-    return () => mm.revert();
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      if (!canTiltRef.current || e.pointerType === 'touch') return;
+
+      const sectionRect = section.getBoundingClientRect();
+      if (sectionRect.bottom < -120 || sectionRect.top > window.innerHeight + 120) {
+        return;
+      }
+
+      cardElsRef.current.forEach((cardEl, idx) => {
+        const ctrl = motionControlsRef.current[idx];
+        if (!cardEl || !ctrl) return;
+
+        const rect = cardEl.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const rawX = (e.clientX - centerX) / Math.max(rect.width * 0.5, 1);
+        const rawY = (e.clientY - centerY) / Math.max(rect.height * 0.5, 1);
+
+        const isHovered =
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom;
+
+        const dx = isHovered ? clamp(rawX, -1, 1) : clamp(rawX * 0.48, -1, 1);
+        const dy = isHovered ? clamp(rawY, -1, 1) : clamp(rawY * 0.48, -1, 1);
+
+        const maxYaw = isHovered ? 16 : 10;
+        const maxPitch = isHovered ? 13 : 8;
+        const maxMoveX = isHovered ? 14 : 8;
+        const maxMoveY = isHovered ? 10 : 6;
+
+        ctrl.rotY(dx * maxYaw);
+        ctrl.rotX(-dy * maxPitch);
+        ctrl.moveX(dx * maxMoveX);
+        ctrl.moveY(dy * maxMoveY);
+        ctrl.liftZ(isHovered ? 24 : 0);
+
+        const spotEl = spotElsRef.current[idx];
+        if (spotEl) {
+          if (isHovered) {
+            spotEl.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+            spotEl.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+            spotEl.style.opacity = '1';
+          } else {
+            spotEl.style.opacity = '0';
+          }
+        }
+      });
+    };
+
+    const handleWindowScroll = () => {
+      const sectionRect = section.getBoundingClientRect();
+      if (sectionRect.bottom < -120 || sectionRect.top > window.innerHeight + 120) {
+        resetCards();
+      }
+    };
+
+    window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+    document.addEventListener('mouseleave', resetCards);
+
+    return () => {
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('scroll', handleWindowScroll);
+      document.removeEventListener('mouseleave', resetCards);
+      motionQuery.removeEventListener('change', syncMotionPreference);
+      mm.revert();
+    };
   }, []);
 
   return (
@@ -277,71 +400,103 @@ export function CompanyCharterStage() {
         </header>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3 lg:gap-7">
-          {CHARTER_PILLARS.map((item) => (
-            <article
+          {CHARTER_PILLARS.map((item, idx) => (
+            <div
               key={item.id}
-              data-charter-card
-              className="group relative flex flex-col items-center overflow-hidden rounded-sm border border-white/12 bg-white/[0.025] px-6 py-8 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[0.05] sm:px-7 sm:py-9"
+              data-charter-reveal
+              className="relative z-10 flex hover:z-20"
+              style={{ perspective: '720px' }}
             >
-              {/* Soft Ambient Radial Glow Behind Geometric Emblem */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(circle_at_50%_42%,rgba(142,201,63,0.08),transparent_70%)] opacity-80 transition-opacity duration-500 group-hover:opacity-100"
-              />
-
-              {/* Subtle Corner Drafting Marks */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 left-3 h-2.5 w-2.5 border-t border-l border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 right-3 h-2.5 w-2.5 border-t border-r border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3 bottom-3 h-2.5 w-2.5 border-r border-b border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
-              />
-
-              {/* Animated Emerald Top Highlight */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-center scale-x-0 bg-brand-400 transition-transform duration-500 ease-out group-hover:scale-x-100"
-              />
-
-              {/* Centered Geometric Architectural Figure */}
-              <div className="relative z-10 flex h-28 w-full items-center justify-center">
-                <CharterGeometricEmblem id={item.id} />
-              </div>
-
-              {/* Centered Pillar Heading */}
-              <h3 className="relative z-10 mt-4 font-display text-[2rem] leading-none font-semibold tracking-tight text-white sm:text-[2.2rem]">
-                <span className="italic font-normal text-brand-300">{item.prefix}</span>{' '}
-                <span>{item.heading}</span>
-              </h3>
-
-              {/* Centered Architectural Diamond Rule */}
-              <div
-                aria-hidden="true"
-                className="relative z-10 my-4 flex w-24 items-center justify-center gap-2.5"
+              <article
+                ref={(el) => {
+                  cardElsRef.current[idx] = el;
+                }}
+                data-charter-card
+                style={{ transformStyle: 'preserve-3d' }}
+                className="group relative flex w-full flex-col items-center rounded-sm border border-white/12 bg-white/[0.025] px-6 py-8 text-center transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand-400/55 hover:bg-white/[0.05] hover:shadow-[0_24px_48px_-18px_rgba(0,0,0,0.65)] sm:px-7 sm:py-9"
               >
-                <span className="h-px flex-1 bg-white/15" />
-                <span className="h-1.5 w-1.5 rotate-45 bg-brand-400/85 transition-transform duration-500 group-hover:rotate-[225deg]" />
-                <span className="h-px flex-1 bg-white/15" />
-              </div>
+                {/* Surface Effects Clipped Cleanly Without Flattening Preserve-3D */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-sm"
+                >
+                  {/* Soft Ambient Radial Glow Behind Geometric Emblem */}
+                  <div className="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(circle_at_50%_42%,rgba(142,201,63,0.08),transparent_70%)] opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
 
-              {/* Elevated Main Statement Typography */}
-              <p className="relative z-10 font-display text-[1.32rem] leading-[1.42] font-medium tracking-[0.005em] text-brand-50 sm:text-[1.42rem]">
-                {item.statementLead}
-                <span className="italic font-semibold text-brand-300">
-                  {item.statementAccent}
-                </span>
-              </p>
-            </article>
+                  {/* Dynamic Cursor-Following Emerald Spotlight */}
+                  <div
+                    ref={(el) => {
+                      spotElsRef.current[idx] = el;
+                    }}
+                    className="absolute inset-0 opacity-0 transition-opacity duration-300"
+                    style={{
+                      background:
+                        'radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 35%), rgba(142, 201, 63, 0.14), rgba(142, 201, 63, 0.04) 45%, transparent 72%)',
+                    }}
+                  />
+
+                  {/* Animated Emerald Top Highlight */}
+                  <span className="absolute inset-x-0 top-0 h-[2px] origin-center scale-x-0 bg-brand-400 transition-transform duration-500 ease-out group-hover:scale-x-100" />
+                </div>
+
+                {/* Subtle Corner Drafting Marks */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 left-3 h-2.5 w-2.5 border-t border-l border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 right-3 h-2.5 w-2.5 border-t border-r border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 bottom-3 h-2.5 w-2.5 border-r border-b border-white/20 transition-colors duration-300 group-hover:border-brand-400/70"
+                />
+
+                {/* Centered Geometric Architectural Figure Elevated in 3D Space */}
+                <div
+                  className="relative z-10 flex h-28 w-full items-center justify-center"
+                  style={{ transform: 'translateZ(36px)' }}
+                >
+                  <CharterGeometricEmblem id={item.id} />
+                </div>
+
+                {/* Centered Pillar Heading */}
+                <h3
+                  className="relative z-10 mt-4 font-display text-[2rem] leading-none font-semibold tracking-tight text-white sm:text-[2.2rem]"
+                  style={{ transform: 'translateZ(22px)' }}
+                >
+                  <span className="italic font-normal text-brand-300">{item.prefix}</span>{' '}
+                  <span>{item.heading}</span>
+                </h3>
+
+                {/* Centered Architectural Diamond Rule */}
+                <div
+                  aria-hidden="true"
+                  className="relative z-10 my-4 flex w-24 items-center justify-center gap-2.5"
+                  style={{ transform: 'translateZ(14px)' }}
+                >
+                  <span className="h-px flex-1 bg-white/15" />
+                  <span className="h-1.5 w-1.5 rotate-45 bg-brand-400/85 transition-transform duration-500 group-hover:rotate-[225deg]" />
+                  <span className="h-px flex-1 bg-white/15" />
+                </div>
+
+                {/* Elevated Main Statement Typography */}
+                <p
+                  className="relative z-10 font-display text-[1.32rem] leading-[1.42] font-medium tracking-[0.005em] text-brand-50 sm:text-[1.42rem]"
+                  style={{ transform: 'translateZ(22px)' }}
+                >
+                  {item.statementLead}
+                  <span className="italic font-semibold text-brand-300">
+                    {item.statementAccent}
+                  </span>
+                </p>
+              </article>
+            </div>
           ))}
         </div>
       </div>
