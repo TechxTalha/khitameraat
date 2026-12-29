@@ -176,7 +176,7 @@ public class ProjectSeoHtmlService {
                 return firstGalleryUrl;
             }
         }
-        return "/images/hero-residence.jpg";
+        return "/images/hero-residence.webp";
     }
 
     private String buildProjectJsonLd(
@@ -307,12 +307,12 @@ public class ProjectSeoHtmlService {
                     <meta property="og:url" content="https://www.khitameraat.com/" />
                     <meta property="og:title" content="KHI Tameraat" />
                     <meta property="og:description" content="KHI Tameraat architectural portfolio." />
-                    <meta property="og:image" content="https://www.khitameraat.com/images/homepageimage.jpg" />
+                    <meta property="og:image" content="https://www.khitameraat.com/images/homepageimage.webp" />
                     <meta property="og:image:alt" content="KHI Tameraat architectural portfolio" />
                     <meta name="twitter:card" content="summary_large_image" />
                     <meta name="twitter:title" content="KHI Tameraat" />
                     <meta name="twitter:description" content="KHI Tameraat architectural portfolio." />
-                    <meta name="twitter:image" content="https://www.khitameraat.com/images/homepageimage.jpg" />
+                    <meta name="twitter:image" content="https://www.khitameraat.com/images/homepageimage.webp" />
                     <link rel="canonical" href="https://www.khitameraat.com/" />
                   </head>
                   <body>
