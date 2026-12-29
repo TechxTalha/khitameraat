@@ -40,6 +40,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -271,6 +272,25 @@ class Phase2DomainIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("https://www.khitameraat.com/projects/1-kanal-house-samundri")))
                 .andExpect(content().string(not(containsString("draft-commercial-plaza"))));
+
+        // Dynamic SEO HTML endpoint renders per-project metadata, CreativeWork schema & SSR hydration data, and 404s missing/draft slugs
+        mockMvc.perform(get("/projects/1-kanal-house-samundri"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
+                .andExpect(content().string(containsString("<title>1 Kanal House Samundri | KHI Tameraat</title>")))
+                .andExpect(content().string(containsString("rel=\"canonical\" href=\"https://www.khitameraat.com/projects/1-kanal-house-samundri\"")))
+                .andExpect(content().string(containsString("\"@type\":\"CreativeWork\"")))
+                .andExpect(content().string(containsString("id=\"__KHI_SSR_DATA__\"")))
+                .andExpect(content().string(containsString("\"project-detail:1-kanal-house-samundri\"")));
+
+        mockMvc.perform(get("/projects/draft-commercial-plaza"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"))
+                .andExpect(content().string(containsString("content=\"noindex, nofollow\"")));
+
+        mockMvc.perform(get("/projects/non-existent-slug"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"));
 
         // Unpublish removes it from public and sitemap
         mockMvc.perform(patch("/api/v1/admin/projects/" + projectId + "/publish")

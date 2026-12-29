@@ -1,16 +1,21 @@
 package com.muhaimintech.boilerplate.seo.controller;
 
+import com.muhaimintech.boilerplate.portfolio.dto.ProjectSummaryDto.ProjectDetailDto;
 import com.muhaimintech.boilerplate.portfolio.model.Project;
 import com.muhaimintech.boilerplate.portfolio.service.ProjectService;
+import com.muhaimintech.boilerplate.seo.service.ProjectSeoHtmlService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 public class SeoController {
@@ -26,16 +31,34 @@ public class SeoController {
     );
 
     private final ProjectService projectService;
+    private final ProjectSeoHtmlService projectSeoHtmlService;
     private final String siteBaseUrl;
 
     public SeoController(
             ProjectService projectService,
+            ProjectSeoHtmlService projectSeoHtmlService,
             @Value("${app.site.base-url:https://www.khitameraat.com}") String siteBaseUrl
     ) {
         this.projectService = projectService;
+        this.projectSeoHtmlService = projectSeoHtmlService;
         this.siteBaseUrl = siteBaseUrl.endsWith("/")
                 ? siteBaseUrl.substring(0, siteBaseUrl.length() - 1)
                 : siteBaseUrl;
+    }
+
+    @GetMapping(value = {"/projects/{slug}", "/projects/{slug}/"}, produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> projectDetailPage(@PathVariable String slug) {
+        Optional<ProjectDetailDto> project = projectService.findPublishedBySlugOptional(slug);
+        if (project.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .header("X-Robots-Tag", "noindex, nofollow")
+                    .contentType(MediaType.TEXT_HTML)
+                    .body(projectSeoHtmlService.renderNotFoundHtml());
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.TEXT_HTML)
+                .body(projectSeoHtmlService.renderProjectPageHtml(project.get()));
     }
 
     @GetMapping(value = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)

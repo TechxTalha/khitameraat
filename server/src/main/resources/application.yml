@@ -47,6 +47,7 @@ jwt:
 app:
   site:
     base-url: ${SITE_BASE_URL:https://www.khitameraat.com}
+    web-root: ${SITE_WEB_ROOT:/var/www/khitameraat}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
   media:

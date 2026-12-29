@@ -60,6 +60,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/robots.txt",
                                 "/sitemap.xml",
+                                "/projects/*",
+                                "/projects/*/",
                                 "/uploads/**",
                                 "/api/v1/projects/**",
                                 "/api/v1/team/**",

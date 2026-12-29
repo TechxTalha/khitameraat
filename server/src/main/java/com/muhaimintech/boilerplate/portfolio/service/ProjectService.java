@@ -54,9 +54,18 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public ProjectDetailDto getPublishedBySlug(String slug) {
-        Project project = projectRepository.findBySlugAndPublishedTrue(slug)
+        return findPublishedBySlugOptional(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found."));
-        return ProjectDetailDto.from(project, mediaService.getPublicUrlPrefix());
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProjectDetailDto> findPublishedBySlugOptional(String slug) {
+        if (slug == null || slug.isBlank()) {
+            return Optional.empty();
+        }
+        String prefix = mediaService.getPublicUrlPrefix();
+        return projectRepository.findBySlugAndPublishedTrue(slug.trim())
+                .map(project -> ProjectDetailDto.from(project, prefix));
     }
 
     @Transactional(readOnly = true)

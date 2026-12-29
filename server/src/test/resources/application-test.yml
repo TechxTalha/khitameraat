@@ -21,6 +21,7 @@ jwt:
 app:
   site:
     base-url: https://www.khitameraat.com
+    web-root: ${java.io.tmpdir}/khitameraat-test-web-root
   cors:
     allowed-origins: http://localhost:5173
   media:
