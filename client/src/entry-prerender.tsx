@@ -27,11 +27,11 @@ export const PRERENDER_ROUTES: Record<string, PrerenderMeta> = {
       'Browse completed, ongoing, and upcoming residential & commercial construction projects by KHI Tameraat.',
     canonicalPath: '/projects',
   },
-  '/team': {
-    title: 'Our Team | KHI Tameraat',
+  '/about': {
+    title: 'About Us | KHI Tameraat',
     description:
-      'Meet the leadership, civil engineers, project managers, and architects driving KHI Tameraat (PVT) LTD.',
-    canonicalPath: '/team',
+      'Discover KHI Tameraat (PVT) LTD — our vision, mission, goal, leadership directors, and civil engineering practice across Punjab.',
+    canonicalPath: '/about',
   },
   '/testimonials': {
     title: 'Client Testimonials | KHI Tameraat',

@@ -456,10 +456,10 @@ export function HomePage() {
               className="mb-5 h-8 w-px bg-gradient-to-b from-sand-border to-brand-700/60"
             />
             <Link
-              to="/team"
+              to="/about"
               className="group relative inline-flex items-center gap-2.5 pb-1 font-display text-2xl font-medium italic tracking-tight text-stone-900 transition-colors hover:text-brand-700 sm:text-[1.65rem]"
             >
-              <span>Meet Our Leadership &amp; Engineers</span>
+              <span>About Us &amp; Leadership</span>
               <ArrowUpRight className="h-4 w-4 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               <span
                 aria-hidden="true"
@@ -516,27 +516,24 @@ export function HomePage() {
                       onFocus={() => setActiveDisciplineIdx(idx)}
                       onClick={() => setActiveDisciplineIdx(idx)}
                       aria-expanded={isActive}
-                      className={`group relative w-full cursor-pointer border-b border-sand-border py-4 text-left transition-colors duration-300 sm:py-5 ${
-                        isActive
+                      className={`group relative w-full cursor-pointer border-b border-sand-border py-4 text-left transition-colors duration-300 sm:py-5 ${isActive
                           ? 'bg-brand-50/90 px-4 sm:px-5'
                           : 'px-1 hover:bg-brand-50/45 hover:px-4'
-                      }`}
+                        }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-y-0 left-0 w-[3px] bg-brand-700 transition-transform duration-300 ${
-                          isActive ? 'scale-y-100' : 'scale-y-0'
-                        }`}
+                        className={`absolute inset-y-0 left-0 w-[3px] bg-brand-700 transition-transform duration-300 ${isActive ? 'scale-y-100' : 'scale-y-0'
+                          }`}
                       />
 
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2.5">
                           <span
-                            className={`font-display text-xl italic transition-colors ${
-                              isActive
+                            className={`font-display text-xl italic transition-colors ${isActive
                                 ? 'text-brand-700'
                                 : 'text-stone-400 group-hover:text-brand-700'
-                            }`}
+                              }`}
                           >
                             {service.roman}.
                           </span>
@@ -545,18 +542,16 @@ export function HomePage() {
                           </span>
                         </div>
                         <Icon
-                          className={`h-4 w-4 shrink-0 transition-colors duration-300 ${
-                            isActive
+                          className={`h-4 w-4 shrink-0 transition-colors duration-300 ${isActive
                               ? 'text-brand-700'
                               : 'text-stone-400 group-hover:text-brand-700'
-                          }`}
+                            }`}
                         />
                       </div>
 
                       <h3
-                        className={`mt-1.5 font-display text-2xl font-semibold tracking-tight transition-colors sm:text-[1.6rem] ${
-                          isActive ? 'text-stone-900' : 'text-stone-700 group-hover:text-stone-900'
-                        }`}
+                        className={`mt-1.5 font-display text-2xl font-semibold tracking-tight transition-colors sm:text-[1.6rem] ${isActive ? 'text-stone-900' : 'text-stone-700 group-hover:text-stone-900'
+                          }`}
                       >
                         {service.title}
                       </h3>
@@ -579,11 +574,10 @@ export function HomePage() {
                       key={service.plateCode}
                       src={service.image}
                       alt={service.imageAlt}
-                      className={`absolute inset-0 h-full w-full object-cover ${service.focalClass} transition-all duration-700 ease-out ${
-                        idx === activeDisciplineIdx
+                      className={`absolute inset-0 h-full w-full object-cover ${service.focalClass} transition-all duration-700 ease-out ${idx === activeDisciplineIdx
                           ? 'scale-100 opacity-100'
                           : 'pointer-events-none scale-105 opacity-0'
-                      }`}
+                        }`}
                     />
                   ))}
 

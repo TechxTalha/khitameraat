@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AiAdvisorWidget } from './components/AiAdvisorWidget';
 import { ArchitecturalIntroCurtain } from './components/ArchitecturalIntroCurtain';
 import { Footer } from './components/Footer';
@@ -43,7 +43,8 @@ export function AppShell() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-            <Route path="/team" element={<TeamPage />} />
+            <Route path="/about" element={<TeamPage />} />
+            <Route path="/team" element={<Navigate to="/about" replace />} />
             <Route path="/testimonials" element={<TestimonialsPage />} />
             <Route path="/consultation" element={<ConsultationPage />} />
             <Route path="/contact" element={<ContactPage />} />

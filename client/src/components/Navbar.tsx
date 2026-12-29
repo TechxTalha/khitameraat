@@ -29,9 +29,9 @@ const EXHIBITION_CHAPTERS = [
   {
     roman: 'IV.',
     drawingTitle: 'Architectural Compass & Proportion',
-    to: '/team',
-    label: 'Practice & Leadership',
-    subtitle: 'Registered engineers & project directors',
+    to: '/about',
+    label: 'About Us',
+    subtitle: 'Vision, mission, leadership & core practice',
   },
   {
     roman: 'V.',

@@ -451,10 +451,10 @@ export function TestimonialsPage() {
                     <span>+92 312 1955286</span>
                   </a>
                   <Link
-                    to="/team"
+                    to="/about"
                     className="group inline-flex items-center gap-1 border-b border-stone-400 pb-0.5 font-display text-[17px] italic whitespace-nowrap text-stone-900 transition-colors hover:border-brand-700 hover:text-brand-700"
                   >
-                    <span>Meet Our Engineers</span>
+                    <span>About Our Practice</span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-brand-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>
                 </div>

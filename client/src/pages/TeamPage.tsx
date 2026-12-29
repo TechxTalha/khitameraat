@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CompanyCharterStage } from '../components/CompanyCharterStage';
 import { PageHeaderBackdrop } from '../components/PageHeaderBackdrop';
 import { PageMeta } from '../components/PageMeta';
 import { StatusNotice } from '../components/StatusNotice';
@@ -47,8 +48,8 @@ const CORE_VALUES = [
   },
   {
     tag: 'Unified Supervision',
-    title: 'Teamwork',
-    text: 'Principals, architects, resident engineers, and skilled trades united on every build.',
+    title: 'Collaboration',
+    text: 'Principals, architects, resident engineers, and skilled trades aligned on every build.',
     icon: Users,
   },
 ] as const;
@@ -373,46 +374,73 @@ export function TeamPage() {
   return (
     <div ref={scopeRef} className="overflow-x-clip bg-brand-50">
       <PageMeta
-        title="Practice & Leadership"
-        description="Meet the leadership executives, civil engineers, and project managers driving KHI Tameraat (PVT) LTD."
-        canonicalPath="/team"
+        title="About Us"
+        description="Discover KHI Tameraat (PVT) LTD — our vision, mission, goal, leadership directors, and engineering practice shaping Pakistan."
+        canonicalPath="/about"
       />
 
-      {/* Sculptural Split Masthead */}
+      {/* Flagship Company Masthead */}
       <section className="relative overflow-hidden border-b border-sand-border bg-travertine py-12 sm:py-16 lg:py-20">
         <PageHeaderBackdrop variant="team" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-end gap-6 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-7">
               <p
                 data-hero-stagger
                 className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.15em] text-brand-700 uppercase sm:text-[11px] sm:tracking-[0.22em]"
               >
                 <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-brand-700" aria-hidden="true" />
-                Practice &amp; Leadership &middot; All Across Punjab
+                About KHI Tameraat (PVT) LTD &middot; Est. 2010
               </p>
               <h1
                 data-hero-stagger
                 className="mt-3 font-display text-4xl leading-[1.04] font-semibold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.35rem]"
               >
-                The Engineers &amp; Leaders Behind{' '}
-                <span className="italic font-medium text-brand-700">Every Structure.</span>
+                Shaping a Better Pakistan,{' '}
+                <span className="italic font-medium text-brand-700">
+                  Space by Enduring Space.
+                </span>
               </h1>
             </div>
 
-            <div data-hero-stagger className="lg:col-span-4">
+            <div data-hero-stagger className="lg:col-span-5">
               <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
-                Registered civil engineers, operations directors, and experienced project managers
-                united by structural integrity and client transparency.
+                Founded in 2010, KHI Tameraat unites architectural foresight, disciplined civil
+                engineering, and transparent execution across private residences, campuses, and
+                commercial landmarks all across Punjab &amp; Islamabad.
               </p>
+
+              <div className="mt-5 grid grid-cols-3 border-t border-sand-border pt-4 text-xs">
+                <div className="pr-2">
+                  <span className="block font-display text-lg font-bold text-stone-900 sm:text-xl">
+                    2010
+                  </span>
+                  <span className="text-[11px] text-stone-500">Founded</span>
+                </div>
+                <div className="border-l border-sand-border px-3">
+                  <span className="block font-display text-lg font-bold text-brand-700 sm:text-xl">
+                    100+
+                  </span>
+                  <span className="text-[11px] text-stone-500">Built Works</span>
+                </div>
+                <div className="border-l border-sand-border pl-3">
+                  <span className="block font-display text-lg font-bold text-stone-900 sm:text-xl">
+                    30+
+                  </span>
+                  <span className="text-[11px] text-stone-500">Field Engineers</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Animated Company Charter: Vision, Mission & Goal */}
+      <CompanyCharterStage />
+
       {/* Unnumbered Serif Role Selector Strip */}
-      <section aria-label="Filter practice divisions" className="border-b border-sand-border bg-white">
+      <section aria-label="Filter company leadership and practice divisions" className="border-b border-sand-border bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
             <div
@@ -487,7 +515,7 @@ export function TeamPage() {
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <StatusNotice
             variant="error"
-            title="Could not load team directory"
+            title="Could not load practice directory"
             message={query.error}
             onRetry={query.retry}
           />
@@ -498,8 +526,8 @@ export function TeamPage() {
         <section className="mx-auto max-w-7xl space-y-5 px-4 py-14 sm:px-6 lg:px-8">
           <StatusNotice
             variant="empty"
-            title="No team members in this division"
-            message="Select another role tab to view our active studio personnel."
+            title="No specialists listed in this division"
+            message="Select another division tab to view our active directors and engineers."
           />
           {activeDept !== 'ALL' && (
             <div className="text-center">
@@ -793,7 +821,7 @@ export function TeamPage() {
                       Satellite Town Atelier
                     </span>
                     <p className="mt-1 font-display text-xl font-semibold text-stone-900">
-                      Work With Our Team
+                      Partner With KHI Tameraat
                     </p>
                     <p className="mt-0.5 text-xs text-stone-500">
                       Office # 431, Block D, Satellite Town, Rawalpindi

@@ -15,7 +15,7 @@ const PRACTICE_ROUTES = [
   { label: 'Home', to: '/' },
   { label: 'Services & Process', to: '/services' },
   { label: 'Selected Works', to: '/projects' },
-  { label: 'Leadership & Engineers', to: '/team' },
+  { label: 'About Us', to: '/about' },
   { label: 'Client Stories', to: '/testimonials' },
   { label: 'Contact Atelier', to: '/contact' },
 ] as const;
